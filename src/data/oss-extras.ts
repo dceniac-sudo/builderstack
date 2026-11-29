@@ -399,6 +399,45 @@ const ALL_EXTRAS: Record<string, OssExtras> = {
       confirmed: true,
     },
   },
+  flagsmith: {
+    fit: {
+      considerIf: '开发团队只需要稳定的特性开关、用户分群与百分比灰度，希望用宽松的 BSD-3-Clause 核心自建免去按席位或高流量 API 账单（仅付 Postgres + API 服务器），或初创团队选 Cloud Start-Up $40/月。',
+      considerIfEn: 'Your engineers want feature flags, segments and percentage rollouts without LaunchDarkly seat taxes on a permissive BSD-3-Clause core (or $40/mo Cloud Start-Up with 1M requests and Scheduled Flags).',
+      lookElsewhereIf: '要在自有私有云或内网服务器开启 SAML 2.0、LDAP、RBAC 与变更审批流：这些模块只存在于私有商业镜像，必须联系官方签约自建 Enterprise（Cloud 的 $250/月 Scale-Up 并不涵盖自建端解锁）。',
+      lookElsewhereIfEn: 'Compliance requires SAML 2.0, LDAP, RBAC, Change Requests or Audit Logs on self-hosted servers: those modules live inside private Enterprise images (Contact Sales; Cloud’s $250/mo Scale-Up does not unlock on-prem EE).',
+      confirmed: true,
+    },
+  },
+  'uptime-kuma': {
+    fit: {
+      considerIf: '中小团队需要一台 $5–$12/月 VPS 跑通上百条 HTTP/TCP/证书监控，同时拥有无限自定义域名、完全无官方角标的状态页，并满足纯 MIT 协议无任何闭源隐藏目录。',
+      considerIfEn: 'A lean engineering team wants unlimited HTTP/TCP monitors and zero-branding custom status pages on a $5–$12/mo Linux VPS under a pure MIT license with zero paid gates.',
+      lookElsewhereIf: '需要开箱即用的多地域探针投票防误报、全球运营商语音电话/短信叫醒排班、内置状态页访客 SSO 与邮件订阅者列表，或存储卷只能挂载 NFS（官方明确不支持 NFS）。',
+      lookElsewhereIfEn: 'You need turnkey multi-region quorum probing, carrier PSTN phone/SMS on-call schedules, built-in status-page SSO or subscriber mailers, or can only run containers on NFS mounts (explicitly unsupported).',
+      confirmed: true,
+    },
+  },
+  directus: {
+    fit: {
+      considerIf: '团队需要直接在现有 PostgreSQL / MySQL 库之上生成管理员面板与 REST/GraphQL API，且要么控制在 3 席位与 25 张表内（Core 免费无 SSO），要么满足年营收 <$5M 且员工 <50 人的 Open Innovation Grant 免付费条件。',
+      considerIfEn: 'You want an instant admin studio and REST/GraphQL API over an existing SQL database, and either fit within Core’s 3-seat / 25-collection limit (no SSO) or qualify for the free <$5M revenue & <50 staff Open Innovation Grant.',
+      lookElsewhereIf: '公司年营收已达 $5M 或员工满 50 人且业务表超过 25 张（或成员超 3 人 / 需 SSO），否则自建直接撞上 $499/月年付（$5,988/年）Team 断崖；同时留意 Grant 版本强制开启不可关闭的遥测统计。',
+      lookElsewhereIfEn: 'Your company exceeds $5M revenue or 50 staff and uses >3 seats, >25 collections, or SSO (triggering the $499/mo annual Team cliff)—Appsmith Apache-2.0 CE avoids seat and collection caps on an 8 GB RAM host—or compliance bars the Grant’s mandatory telemetry.',
+      confirmed: true,
+    },
+    comparisons: [
+      {
+        otherId: 'appsmith',
+        heading: 'Directus 对比 Appsmith：在自有数据库上搭内部管理后台选谁？',
+        headingEn: 'Directus vs Appsmith: building internal admin panels over SQL',
+        pickThis: '需要直接围绕现成 PostgreSQL/MySQL 表结构自动生成后台与 REST/GraphQL/MCP 数据接口，且符合 3 席 / 25 表或 <$5M & <50 人资助门槛时选 Directus。',
+        pickThisEn: 'Pick Directus when you want auto-generated CRUD admin views plus REST/GraphQL APIs directly over existing SQL tables and fit Core (3 seats / 25 collections) or the <$5M & <50 staff Grant.',
+        pickOther: '公司超过 $5M / 50 人且需要给几十名客服/财务不限席位与表数量做审批后台（谷歌登录或标准角色即可），Appsmith Apache-2.0 CE 在 8 GB 内存主机上完全免费无席位墙。',
+        pickOtherEn: 'Pick Appsmith Apache-2.0 CE on an 8 GB RAM host when >50 staff companies need unlimited internal users and SQL tables without MSCL seat/collection cliffs ($2,500/mo only if SAML/OIDC SSO is mandatory).',
+        confirmed: true,
+      },
+    ],
+  },
 };
 
 // 英文详情页在搜索结果里显示的摘要：先说结论（免不免费、什么许可证、要花多少、最要紧的一条注意事项），160 个字符以内。
@@ -432,6 +471,9 @@ const SEARCH_SUMMARY_EN: Record<string, string> = {
   papermark: 'Papermark Cloud starts at €24/mo Pro and €59–€99/mo for Business/Data Rooms. Self-hosting AGPL core requires Postgres, S3/Blob, Resend and Tinybird.',
   activepieces: 'Activepieces core is free under MIT; production self-hosting needs Postgres, Redis and S3. Team is $200/mo for 25 users + SSO, capped at 50,000 credits/mo.',
   windmill: 'Windmill source is AGPLv3, but official CE images bundle proprietary code. CE: OAuth SSO for 10 users, no SAML/SCIM. Enterprise from $120/mo.',
+  flagsmith: 'BSD-3-Clause core is $0 to self-host, but SAML SSO, RBAC & Audit Logs use closed Enterprise images. Cloud starts at $0, $40 Start-Up & $250/mo Scale-Up.',
+  'uptime-kuma': '100% free under MIT: unlimited monitors, custom status pages & 90+ alerts on a $5 VPS. Watch single-node limits, no NFS mounts & BYO voice/SMS paging.',
+  directus: 'MSCL-1.0-GPL Core is $0 self-hosted up to 3 Studio seats & 25 collections (no SSO); Team jumps to $499/mo annual ($0 grant if <$5M rev & <50 staff).',
 };
 
 // 英文详情页的标题默认是“Is 项目名 free? Pricing, license and caveats”。名字里已经带 open source 的不适合这么问，在这里单独写。
@@ -464,6 +506,9 @@ const PRICE_ANSWER_EN: Record<string, string> = {
   papermark: 'Self-hosting the AGPLv3 core has no license fee, though you pay for PostgreSQL, S3/Vercel Blob storage, Resend emails and Tinybird analytics pipelines. Official Papermark Cloud lists Free at €0/mo (1 user, 50 docs), Pro at €24/mo (1 user), Business at €59/mo (3 seats, +€20/extra seat) and Data Rooms Base Plus at €99/mo (3 seats, +€33/extra seat) billed annually. Prices checked November 15, 2026.',
   activepieces: 'Self-hosting the MIT Community edition costs $0 in software fees (production architecture requires PostgreSQL, Redis and S3 object storage). Official pricing lists Free at $0/mo (1,000 credits, up to 5 users), Plus at $20/mo (10,000 credits, up to 5 users) and Team at $200/mo on Cloud or on-prem ($166.67/mo billed annually; 25 users, unlimited projects, standard roles and SSO), capped at 50,000 credits/mo with $0.007/credit overage. Audit logs, custom RBAC, SCIM and Git Sync need Ultimate (custom quote); white-label Embed is about $36k/yr. Prices checked November 19, 2026.',
   windmill: 'Windmill source is AGPLv3, but the official ghcr.io/windmill-labs/windmill CE images and GitHub binaries bundle proprietary non-public code (no resale, wrapping or modification); pure AGPL means building from source without the enterprise flag. CE is $0/month on a Postgres-only stack (2 GB RAM per worker) with caps: 3 workspaces, 50 users, 4 groups, 10 GiB storage, 100 email triggers/day, ≤30-day logs, built-in OAuth SSO for up to 10 users and no SAML, SCIM or custom OAuth. Self-Hosted Enterprise starts at $120/month (1 builder at $20 + 2 workers at $100); a 10-engineer team runs $300+/month. Prices checked November 19, 2026.',
+  flagsmith: 'Self-hosting BSD-3-Clause core is $0/mo (unlimited flags/calls); on-prem SAML SSO, LDAP, RBAC, Change Requests & Audit Logs use closed Enterprise images (Contact Sales). Flagsmith Cloud: Free $0 (50k calls, 1 user), Start-Up $40/mo yearly ($45 monthly; 1M calls, 3 users, Scheduled Flags) & Scale-Up $250/mo yearly ($300 monthly; 5M+ calls, 5–20 users +$50/mo each, Cloud SSO/RBAC/Audit). Checked Nov 29, 2026.',
+  'uptime-kuma': '100% free forever under MIT: unlimited monitors, zero-branding status pages and 90+ alert channels on a ~$5–$12/mo Linux VPS (plus optional Twilio SMS/voice or a second VPS for cross-checks). No NFS mounts, native SAML SSO or subscriber mailers. Checked Nov 29, 2026.',
+  directus: 'Under MSCL-1.0-GPL, Self-Hosted Core is $0/mo (Cloud $89/mo yearly) with 3 Studio seats, 25 Collections, 5 Flows and zero SSO. Team jumps to $499/mo yearly ($5,988/yr; $599 monthly) with 10 SAML/OIDC seats & 50 Collections; 200+ tables or telemetry opt-out need Enterprise. Orgs <$5M rev & <50 staff get $0 Grant ($99 Cloud) with mandatory telemetry. Checked Nov 29, 2026.',
 };
 
 export function ossSearchSummaryEn(id: string): string | undefined {

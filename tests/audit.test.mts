@@ -21,9 +21,9 @@ registerHooks({
   },
 });
 
-const { evaluateVsCalculator, ossVsComparison, ossVsSlugs } = await import('@/data/oss-vs');
-const { OSS_PROJECTS, ossProject } = await import('@/data/oss');
-const { ossExtras } = await import('@/data/oss-extras');
+const { evaluateVsCalculator, ossVsComparison, ossVsPairForProject, ossVsSlugs } = await import('@/data/oss-vs');
+const { OSS_PROJECTS, OSS_USES, ossProject } = await import('@/data/oss');
+const { ossExtras, ossPriceAnswerEn, ossSearchSummaryEn } = await import('@/data/oss-extras');
 const { guideArticle, guideSummaries } = await import('@/data/guides');
 const { buildLlmsFullTxt, buildLlmsTxt } = await import('@/lib/llms');
 const { buildRssXml } = await import('@/lib/rss');
@@ -554,9 +554,136 @@ test('S2-05: llms-full.txt carries the paywall matrix, n8n telemetry and calcula
   assert.ok(full.includes('https://dceniac.com/rss.xml'));
 });
 
-test('S2-06: all 60 sitemap entries emit lastModified derived from data', () => {
+test('BS-05: Batch-3 calculators (uptime-kuma-vs-better-stack, windmill-vs-n8n) stay consistent and zero-CJK in EN', () => {
+  for (const lang of ['en', 'zh'] as const) {
+    // 1) Uptime Kuma vs Better Stack
+    const ukView = ossVsComparison('uptime-kuma-vs-better-stack', lang)!;
+    assert.ok(ukView, 'uptime-kuma-vs-better-stack must exist');
+    assert.equal(ukView.checkedAt, '2026-11-29');
+    assert.deepEqual(ukView.calc.toggles.map((t) => t.key), ['whiteLabel', 'visitorSso', 'haPair']);
+
+    const ukTeam4 = evaluateVsCalculator('uptime-kuma-vs-better-stack', 4, { whiteLabel: true, visitorSso: false, haPair: true }, lang);
+    assert.equal(ukTeam4.bars[0].costLabel, lang === 'zh' ? '$15/月' : '$15/mo');
+    assert.equal(ukTeam4.bars[1].costLabel, lang === 'zh' ? '$324/月' : '$324/mo');
+    assert.ok(ukTeam4.deltaText.includes('$309'), ukTeam4.deltaText);
+    assert.ok(ukTeam4.copyText.includes(lang === 'zh' ? '$15/月' : '$15/mo') && ukTeam4.copyText.includes(lang === 'zh' ? '$324/月' : '$324/mo'), ukTeam4.copyText);
+    if (lang === 'zh') {
+      assert.equal(/Annual|\u5e74\u4ed8\uff0c\u5e74\u4ed8/.test(ukTeam4.copyText), false, `ZH copyText must not leak English Annual or duplicate 年付: ${ukTeam4.copyText}`);
+    } else {
+      const ukSolo = evaluateVsCalculator('uptime-kuma-vs-better-stack', 1, { whiteLabel: false, visitorSso: false, haPair: false }, 'en');
+      assert.match(ukSolo.copyText, /\b1 responder\b/);
+    }
+
+    const ukCorp10 = evaluateVsCalculator('uptime-kuma-vs-better-stack', 10, { whiteLabel: true, visitorSso: true, haPair: true }, lang);
+    assert.equal(ukCorp10.bars[1].costLabel, lang === 'zh' ? '$706/月' : '$706/mo');
+    assert.ok(ukCorp10.deltaText.includes('$691'), ukCorp10.deltaText);
+    assert.ok(/Cloudflare Access|反代/.test(ukCorp10.deltaText), 'visitorSso toggle must surface external proxy caveat');
+
+    // 2) Windmill vs n8n
+    const wmView = ossVsComparison('windmill-vs-n8n', lang)!;
+    assert.ok(wmView, 'windmill-vs-n8n must exist');
+    assert.equal(wmView.checkedAt, '2026-11-29');
+    assert.deepEqual(wmView.calc.toggles.map((t) => t.key), ['sharing', 'saml', 'externalSecrets', 'startup']);
+
+    const wmTeam8 = evaluateVsCalculator('windmill-vs-n8n', 8, { sharing: true, saml: false, externalSecrets: false, startup: false }, lang);
+    assert.match(wmTeam8.bars[0].costLabel, /\$24/);
+    assert.match(wmTeam8.bars[1].costLabel, /\$744/);
+    assert.match(wmTeam8.deltaText, /\$720/);
+
+    // Parity edge case at 13 builders + n8n Startup ($384 == $384): must NEVER print $24/mo solo VPS copy
+    const wmTie13 = evaluateVsCalculator('windmill-vs-n8n', 13, { sharing: true, saml: false, externalSecrets: false, startup: true }, lang);
+    assert.match(wmTie13.bars[0].costLabel, /\$384/);
+    assert.match(wmTie13.bars[1].costLabel, /\$384/);
+    assert.match(wmTie13.deltaText, /break even|持平/);
+    assert.doesNotMatch(wmTie13.deltaText, /Without team sharing|无需共享/);
+
+    const wmStartup15 = evaluateVsCalculator('windmill-vs-n8n', 15, { sharing: true, saml: false, externalSecrets: false, startup: true }, lang);
+    assert.match(wmStartup15.bars[0].costLabel, /\$424/);
+    assert.match(wmStartup15.bars[1].costLabel, /\$384/);
+    assert.match(wmStartup15.deltaText, /\$40/);
+    assert.equal(wmStartup15.bars[1].tone, 'ink');
+
+    const wmSecrets = evaluateVsCalculator('windmill-vs-n8n', 20, { sharing: true, saml: true, externalSecrets: true, startup: true }, lang);
+    const expectedQuote = lang === 'zh' ? 'Enterprise（联系销售报价）' : 'Enterprise (Custom quote)';
+    assert.match(wmSecrets.bars[0].costLabel, /\$524/);
+    assert.equal(wmSecrets.bars[1].costLabel, expectedQuote);
+    assert.equal(wmSecrets.bars[1].percent, 0);
+    assert.ok(wmSecrets.deltaText.includes(expectedQuote));
+    assert.ok(wmSecrets.copyText.includes(expectedQuote));
+
+    if (lang === 'en') {
+      const wmSolo = evaluateVsCalculator('windmill-vs-n8n', 1, { sharing: true, saml: true, externalSecrets: false, startup: false }, 'en');
+      assert.match(wmSolo.copyText, /\b1 builder\b/);
+      assertNoCjk(ukView, 'uptime-kuma-vs-better-stack EN view');
+      assertNoCjk(ukTeam4, 'uptime-kuma-vs-better-stack ukTeam4 EN');
+      assertNoCjk(ukCorp10, 'uptime-kuma-vs-better-stack ukCorp10 EN');
+      assertNoCjk(wmView, 'windmill-vs-n8n EN view');
+      assertNoCjk(wmTeam8, 'windmill-vs-n8n wmTeam8 EN');
+      assertNoCjk(wmTie13, 'windmill-vs-n8n wmTie13 EN');
+      assertNoCjk(wmStartup15, 'windmill-vs-n8n wmStartup15 EN');
+      assertNoCjk(wmSecrets, 'windmill-vs-n8n wmSecrets EN');
+    }
+  }
+
+  // Primary comparison resolution order must preserve n8n-vs-activepieces on n8n while assigning windmill-vs-n8n to windmill.
+  assert.equal(ossVsPairForProject('n8n', 'en')?.slug, 'n8n-vs-activepieces');
+  assert.equal(ossVsPairForProject('windmill', 'en')?.slug, 'windmill-vs-n8n');
+  assert.equal(ossVsPairForProject('uptime-kuma', 'en')?.slug, 'uptime-kuma-vs-better-stack');
+});
+
+test('GEO-07: Batch-3 projects (flagsmith, uptime-kuma, directus) enforce primary-source guardrails & clean metadata', () => {
+  const PUBLIC_DIR = path.resolve(SRC_DIR, '../public');
+  assert.ok(OSS_USES.some((u) => u.id === 'feature-flags'));
+  assert.ok(OSS_USES.some((u) => u.id === 'monitoring'));
+
+  for (const id of ['flagsmith', 'uptime-kuma', 'directus']) {
+    const project = ossProject(id)!;
+    assert.ok(project, `${id} must exist in OSS_PROJECTS`);
+    assert.equal(project.confirmed, true);
+    assert.equal(project.checkedAt, '2026-11-29');
+    assert.ok(project.logo && existsSync(path.join(PUBLIC_DIR, project.logo.replace(/^\//, ''))), `missing logo on disk for ${id}`);
+
+    const summary = ossSearchSummaryEn(id)!;
+    const priceAnswer = ossPriceAnswerEn(id)!;
+    assert.ok(summary && summary.length <= 158, `${id} SEARCH_SUMMARY_EN missing or >158 chars (${summary?.length})`);
+    assert.ok(priceAnswer && priceAnswer.length >= 60, `${id} PRICE_ANSWER_EN missing`);
+    assertNoCjk(summary, `${id} SEARCH_SUMMARY_EN`);
+    assertNoCjk(priceAnswer, `${id} PRICE_ANSWER_EN`);
+    assertNoCjk(
+      {
+        whatEn: project.whatEn,
+        commercialEn: project.facts.commercial.detailEn,
+        deployEn: project.facts.deploy.detailEn,
+        costEn: project.facts.cost.detailEn,
+        caveatsEn: project.facts.caveats.detailEn,
+      },
+      `${id} EN facts`,
+    );
+  }
+
+  const flagsmith = ossProject('flagsmith')!;
+  assert.equal(flagsmith.use, 'feature-flags');
+  assert.match(flagsmith.facts.cost.detailEn!, /Contact Sales/i);
+  assert.match(flagsmith.facts.cost.detailEn!, /no \$250\/month self-hosted/i);
+
+  const uptimeKuma = ossProject('uptime-kuma')!;
+  assert.equal(uptimeKuma.use, 'monitoring');
+  assert.match(uptimeKuma.facts.deploy.detailEn!, /NFS.*NOT supported/i);
+  assert.match(uptimeKuma.facts.caveats.detailEn!, /single-instance/i);
+
+  const directus = ossProject('directus')!;
+  assert.equal(directus.use, 'internal-tools');
+  assert.match(directus.facts.commercial.detailEn!, /MSCL-1\.0-GPL/);
+  assert.match(directus.facts.cost.detailEn!, /3 Studio user seats.*25 Collections/);
+  assert.match(directus.facts.cost.detailEn!, /\$499\/mo/);
+  assert.doesNotMatch(directus.facts.cost.detailEn!, /custom SAML/i);
+  assert.match(directus.facts.caveats.detailEn!, /mandatory telemetry/i);
+  assert.equal(ossExtras('directus').comparisons?.[0]?.otherId, 'appsmith');
+});
+
+test('S2-06: all 67 sitemap entries emit lastModified derived from data', () => {
   const entries = sitemap();
-  assert.equal(entries.length, 60, `expected 60 EN sitemap URLs, got ${entries.length}`);
+  assert.equal(entries.length, 67, `expected 67 EN sitemap URLs, got ${entries.length}`);
   const urls = new Set(entries.map((e) => e.url));
   assert.equal(urls.size, entries.length, 'sitemap URLs must be unique');
   for (const e of entries) {

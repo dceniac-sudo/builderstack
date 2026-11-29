@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { localePath, SPONSOR_EMAIL, useI18n, X_HANDLE, type Language } from '@/lib/i18n';
 import { OFFICIAL_CHANNELS, ORG_ID, pageGraph, SITE_URL, webPageNode } from '@/lib/schema';
 import { OSS_PROJECTS } from '@/data/oss';
+import { ossVsSlugs } from '@/data/oss-vs';
 import { guideSummaries } from '@/data/guides';
 import type { OssVerdict } from '@/types/oss';
 import { cn } from '@/lib/utils';
@@ -20,6 +21,7 @@ import { cn } from '@/lib/utils';
 // Live counts so /about/ never drifts from the actual directory size.
 const PROJECT_COUNT = OSS_PROJECTS.length;
 const GUIDE_COUNT = guideSummaries('en').length;
+const VS_COUNT = ossVsSlugs().length;
 const SPEC_UPDATED = '2026-11-19';
 
 interface AboutPageProps {
@@ -89,7 +91,7 @@ const EN_COPY: AboutCopy = {
   kicker: 'Technical Specification · Verification & Commercial Disclosure',
   h1: 'How BuilderStack Audits Software & Discloses Revenue',
   abstract:
-    `BuilderStack (dceniac.com) is an independent open-source software audit directory operated under a strict primary-source specification. Every verdict across our ${PROJECT_COUNT} evaluated projects, ${GUIDE_COUNT} flagship guides and 5 head-to-head TCO calculators is grounded in repository files and official docs—never vendor marketing copy—and any commercial link stays isolated from editorial ratings.`,
+    `BuilderStack (dceniac.com) is an independent open-source software audit directory operated under a strict primary-source specification. Every verdict across our ${PROJECT_COUNT} evaluated projects, ${GUIDE_COUNT} flagship guides and ${VS_COUNT} head-to-head TCO calculators is grounded in repository files and official docs—never vendor marketing copy—and any commercial link stays isolated from editorial ratings.`,
   railMeta: { doc: 'EDITORIAL-SPEC', updated: SPEC_UPDATED, status: 'NORMATIVE' },
   railNavTitle: 'Specification',
   quickCardTitle: 'Entity Quick-Card',
@@ -292,7 +294,7 @@ const ZH_COPY: AboutCopy = {
   kicker: '技术编辑规范 · 一手核验口径与商业披露',
   h1: 'BuilderStack 如何核验开源软件与披露商业关系',
   abstract:
-    `BuilderStack（dceniac.com）是由独立工程编辑实体维护的开源商业软件核验目录。全站 ${PROJECT_COUNT} 个已核验项目、${GUIDE_COUNT} 篇旗舰指南与 5 组 SaaS 成本裁决台均直接对照仓库许可证原文、提交记录与官方部署文档撰写——拒绝搬运厂商宣传页，任何商业链接都与内容裁决物理隔离。`,
+    `BuilderStack（dceniac.com）是由独立工程编辑实体维护的开源商业软件核验目录。全站 ${PROJECT_COUNT} 个已核验项目、${GUIDE_COUNT} 篇旗舰指南与 ${VS_COUNT} 组 SaaS 成本裁决台均直接对照仓库许可证原文、提交记录与官方部署文档撰写——拒绝搬运厂商宣传页，任何商业链接都与内容裁决物理隔离。`,
   railMeta: { doc: 'EDITORIAL-SPEC', updated: SPEC_UPDATED, status: '现行规范' },
   railNavTitle: '规范目录',
   quickCardTitle: '发布主体联络',

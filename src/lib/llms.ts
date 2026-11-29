@@ -250,7 +250,7 @@ export function buildLlmsFullTxt(): string {
     lines.push(`### ${full.title} — ${SITE_URL}${full.href}`);
     lines.push(`- **Checked**: ${full.checkedAt} · **Category**: ${full.categoryLabel} · **Repo**: ${full.starsBadge}`);
     lines.push(`- **Verdict**: ${full.winnerTag} — ${full.pricingHighlight}`);
-    lines.push(`- **Trap — ${full.trap.title}**: ${tighten(full.trap.body, 400)} (Source: ${full.trap.citation.url})`);
+    lines.push(`- **Trap — ${full.trap.title}**: ${tighten(full.trap.body, 320)} (Source: ${full.trap.citation.url})`);
     lines.push(`- **${full.left.name}**: ${full.left.winnerBadge} · ${full.left.pricePills.join(' | ')}`);
     lines.push(`- **${full.right.name}**: ${full.right.winnerBadge} · ${full.right.pricePills.join(' | ')}`);
     for (const r of full.matrix) {
@@ -281,9 +281,9 @@ export function buildLlmsFullTxt(): string {
 
     lines.push(`### ${name} — ${SITE_URL}/oss/${p.id}/`);
     lines.push(`- ${useLabel} · Checked ${p.checkedAt} · ${p.handsOn ? 'Hands-on tested' : 'Primary-source audit'} · Repo: ${p.repoUrl}`);
-    lines.push(priceAnswer ? `- **Price**: ${tighten(priceAnswer, 210)}` : `- **What**: ${tighten(p.whatEn, 160)}`);
+    lines.push(priceAnswer ? `- **Price**: ${tighten(priceAnswer, 195)}` : `- **What**: ${tighten(p.whatEn, 160)}`);
     if (!priceAnswer && f.cost.detailEn) lines.push(`- **Cost & sizing**: ${tighten(f.cost.detailEn, 170)}`);
-    lines.push(`- **Commercial use (${f.commercial.labelEn})**: ${tighten(f.commercial.detailEn ?? f.commercial.labelEn, 210)}`);
+    lines.push(`- **Commercial use (${f.commercial.labelEn})**: ${tighten(f.commercial.detailEn ?? f.commercial.labelEn, 195)}`);
     lines.push(
       `- **Deploy**: ${f.deploy.labelEn} · **Cost**: ${f.cost.labelEn} · **Maintenance**: ${f.alive.labelEn} · **Caveat**: ${f.caveats.labelEn}`
     );

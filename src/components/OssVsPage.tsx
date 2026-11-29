@@ -133,7 +133,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
       kicker: 'BS-GUIDE-01',
       title: zh ? '2026 Open-Core 付费墙横向矩阵（12 款工具）' : '2026 Open-Core Paywall Matrix (12 tools)',
     },
-    ...(data.slug === 'n8n-vs-activepieces'
+    ...(data.slug === 'n8n-vs-activepieces' || data.slug === 'windmill-vs-n8n'
       ? [
           {
             href: localePath(lang, '/guides/self-hosting-n8n-vps-ram-benchmark/'),
@@ -236,7 +236,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
             </div>
           ))}
 
-          <div className="pt-2 font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--warn)]">
+          <div className="pt-2 font-mono text-[11px] font-medium uppercase tracking-wider text-[#9a5200]">
             {o.watchOutPrefix}
           </div>
           {side.watchOut.map((warnText) => (
@@ -539,7 +539,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                     <CardTitle as="h2" className="text-[17px]">{o.matrixTitle}</CardTitle>
                     <p className="mt-0.5 text-[12.5px] text-[var(--sub)]">{o.matrixSub}</p>
                   </div>
-                  <Tabs value={matrixTab} onValueChange={(v) => setMatrixTab(v as AuditGroup)}>
+                  <Tabs className="min-w-0 max-w-full" value={matrixTab} onValueChange={(v) => setMatrixTab(v as AuditGroup)}>
                     <TabsList>
                       <SpringTabsTrigger value="all" active={matrixTab === 'all'} layoutId={`matrix-tab-${data.slug}`}>
                         {o.tabAllDimensions}

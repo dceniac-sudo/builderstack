@@ -1978,6 +1978,723 @@ const ALL_VS_RAW: VsPairRaw[] = [
       },
     ],
   },
+
+  // =========================================================================
+  // 6. Uptime Kuma vs Better Stack
+  // =========================================================================
+  {
+    slug: 'uptime-kuma-vs-better-stack',
+    categoryId: 'monitoring',
+    categoryLabel: { en: 'Uptime monitoring', zh: '拨测监控与状态页' },
+    checkedAt: '2026-11-29',
+    metaTitle: {
+      en: 'Uptime Kuma vs Better Stack: Status Page & On-Call TCO',
+      zh: 'Uptime Kuma 对比 Better Stack：监控与状态页算账',
+    },
+    metaDescription: {
+      en: 'Uptime Kuma vs Better Stack audit (Nov 2026): $0 MIT Docker monitor & free custom status pages vs $29/responder paging and $208/mo white-label add-ons.',
+      zh: '2026年11月实测 Uptime Kuma 对比 Better Stack：MIT 免费自建无限拨测与自定义状态页，对比按 $29/值班员语音电话告警及每页 $208/月去品牌费。',
+    },
+    title: { en: 'Uptime Kuma vs Better Stack', zh: 'Uptime Kuma 对比 Better Stack' },
+    subtitle: {
+      en: 'Uptime Kuma gives you unlimited MIT monitors and zero-branding status pages on a $5–$12 VPS; Better Stack charges $29/responder and $208/mo each to remove branding or gate status-page SSO.',
+      zh: 'Uptime Kuma 在 $5–$12 VPS 上免费提供不限监控与去品牌状态页；Better Stack 语音值班按 $29/人/月，去状态页底部标与状态页访客 SSO 各自加收 $208/页/月。',
+    },
+    winnerTag: { en: 'MIT TCO & White-Label: Uptime Kuma', zh: '去品牌状态页与低成本胜出：Uptime Kuma' },
+    pricingHighlight: { en: '$0 MIT ($6–$15 VPS) vs $29/responder + $208/mo WL', zh: '$0 MIT（$6–$15 VPS）对 $29/值班 + $208/月去标' },
+    starsBadge: 'louislam/uptime-kuma · 95,025 ★ MIT',
+    stickyWinnerBadge: { en: '$0 software · Free white-label pages', zh: '零软件费 · 免费去品牌状态页' },
+    stickyCtaLabel: { en: 'Check Uptime Kuma Audit', zh: '看 Uptime Kuma 核对' },
+    stickyCtaUrl: '/oss/uptime-kuma/',
+    stickyCtaSponsored: false,
+    linkedProjectIds: ['uptime-kuma'],
+    left: {
+      id: 'uptime-kuma',
+      name: 'Uptime Kuma',
+      monogram: 'UK',
+      projectId: 'uptime-kuma',
+      highlighted: true,
+      winnerBadge: { en: 'Winner: White-label & lean TCO', zh: '零许可费与白标状态页胜出' },
+      tagline: { en: 'Pure MIT single container · SQLite / MariaDB', zh: '纯 MIT 单容器 · SQLite / MariaDB' },
+      pricePills: {
+        en: ['$0 MIT unlimited monitors', '$0 white-label status pages', '$6–$15/mo VPS'],
+        zh: ['$0 MIT 不限监控项', '$0 自定义域名无角标', '$6–$15/月 VPS'],
+      },
+      chooseIf: {
+        en: [
+          'You want unlimited custom-domain status pages without "Powered by" footers or $208/mo add-ons.',
+          'Slack, Discord, Telegram, Email, or PagerDuty/Twilio webhooks satisfy your alerting workflow.',
+          'You can run 1–2 cheap local-SSD VPS nodes (cross-monitoring each other) instead of NFS mounts.',
+        ],
+        zh: [
+          '需要免费配置无限自定义域名且无“Powered by”版权角标的状态页，拒绝 $208/页/月加价。',
+          '团队主要用 Slack、Telegram、邮件或自接 Webhook/Twilio 告警，不需要内置值班电话轮换台。',
+          '能用 1–2 台本地 SSD 的廉价 VPS 互监部署（绝不挂 NFS 网络卷）。',
+        ],
+      },
+      watchOut: {
+        en: [
+          'Single-node architecture (no multi-region probe quorum), NFS volumes unsupported, no native status-page visitor SSO or subscriber mailer.',
+        ],
+        zh: [
+          '单节点无多区域仲裁、官方明文禁止挂 NFS 卷，且无内置状态页访客 SSO 与邮件订阅名单管理。',
+        ],
+      },
+      ctaLabel: { en: 'View Uptime Kuma GitHub', zh: '查看 Uptime Kuma 仓库' },
+      ctaUrl: 'https://github.com/louislam/uptime-kuma',
+      ctaSponsored: false,
+      secondaryLabel: { en: 'BuilderStack Kuma Audit', zh: '看 Uptime Kuma 五项核对' },
+      secondaryUrl: '/oss/uptime-kuma/',
+      disclosure: {
+        en: 'Standard reference link · Checked against README & MIT LICENSE (2026-11-29).',
+        zh: '普通参考链接 · 核对自 README 与 MIT LICENSE（2026-11-29）。',
+      },
+    },
+    right: {
+      id: 'better-stack',
+      name: 'Better Stack',
+      monogram: 'BS',
+      highlighted: false,
+      winnerBadge: { en: 'Winner: Multi-region & PSTN on-call', zh: '多地拨测与全球电话值班' },
+      tagline: { en: 'Closed SaaS · Uptime + On-call + Status', zh: '闭源托管 SaaS · 拨测 + 排班电话' },
+      pricePills: {
+        en: ['Free (10 monitors)', '$29/responder ann', '$208/mo white-label'],
+        zh: ['Free (10 个监控)', '$29/值班年付', '$208/月去品牌'],
+      },
+      chooseIf: {
+        en: [
+          'SREs need turnkey unlimited PSTN phone call + SMS escalation rotations and screenshots on downtime.',
+          'Multi-region probe consensus matters and 10 monitors + Google SSO on the $0 Free tier cover your startup.',
+          'Enterprise compliance already pays $208/page/mo for status-page visitor SSO & custom email domains.',
+        ],
+        zh: [
+          'SRE 团队需要开箱即用的全球 PSTN 语音电话/SMS 值班升级与故障页面截图取证。',
+          '需要多区域探针联合防误报，或目前不到 10 个监控、用官网 $0 免费版（含团队谷歌登录）即可覆盖。',
+          '公司预算充足，愿为状态页访客 SSO 或自定义发信域支付单项 $208/月插件费。',
+        ],
+      },
+      watchOut: {
+        en: [
+          'Removing "Powered by Better Stack", visitor SSO, and IP allowlists cost $208/page/mo each ($250 monthly).',
+        ],
+        zh: [
+          '移除“Powered by Better Stack”角标、状态页访客 SSO、IP 白名单每项年付 $208/页/月（月付 $250）。',
+        ],
+      },
+      ctaLabel: { en: 'View Better Stack Pricing', zh: '查看 Better Stack 定价' },
+      ctaUrl: 'https://betterstack.com/pricing',
+      ctaSponsored: false,
+      secondaryLabel: { en: 'Compare On-Call TCO Below', zh: '用下方计算器算账' },
+      secondaryUrl: '#tco-section',
+      disclosure: {
+        en: 'Standard reference link · Checked against betterstack.com/pricing (2026-11-29).',
+        zh: '普通参考链接 · 核对自 betterstack.com/pricing（2026-11-29）。',
+      },
+    },
+    trap: {
+      title: {
+        en: 'Hidden Cost vs Self-Host Cliff: $208/mo white-label add-ons vs single-node limits',
+        zh: '双方真实边界：$208/月白标插件税 对比 单节点无多地仲裁',
+      },
+      body: {
+        en: 'Better Stack looks cheap at $29/responder/month, yet small SaaS founders hit an abrupt $208/page/month ($250 monthly) wall just to hide the "Powered by Better Stack" footer or add status-page visitor SSO. Uptime Kuma gives white-label status pages at $0, but runs single-instance without NFS support or multi-region quorum—budget two independent VPS hosts so one host blip does not mute your alerts.',
+        zh: 'Better Stack 看起来仅 $29/值班员/月，但小团队想去掉状态页“Powered by Better Stack”底标或开状态页 SSO 时每项都要年付 $208/页/月（月付 $250）。Uptime Kuma 白标状态页全免费，但属单节点且禁挂 NFS——务必在不同机房部署两台廉价主机互检以防漏报。',
+      },
+      citation: {
+        label: 'Better Stack Pricing',
+        url: 'https://betterstack.com/pricing',
+        date: '2026-11-29',
+        quote: 'Responder $29/mo annual ($34 monthly). Remove Powered by Better Stack footer $208/page/mo annual ($250 monthly); Status-page SSO $208/page/mo.',
+      },
+    },
+    calcMeta: {
+      title: { en: 'Status Page & On-Call Monitoring Estimator', zh: '拨测状态页与值班告警月成本对照试算' },
+      subtitle: {
+        en: 'Compares Uptime Kuma VPS + BYO Twilio vs Better Stack annual rates across responder seats and status-page add-ons.',
+        zh: '按值班电话告警人数、状态页去品牌与访客 SSO 等高频付费项，对照 Uptime Kuma 自建与 Better Stack 年付标价。',
+      },
+      sliderLabel: { en: 'On-call responders (phone/SMS)', zh: '需要语音/SMS值班人数' },
+      min: 1,
+      max: 20,
+      step: 1,
+      defaultSlider: 4,
+      scaleTicks: {
+        en: ['1 Dev', '4 On-Call', '10', '15', '20 SRE'],
+        zh: ['1 个人', '4 值班', '10', '15', '20 SRE'],
+      },
+      presets: [
+        { id: 'indie', labelEn: '1 Dev + WL Page', labelZh: '1人+去标页', sliderValue: 1, toggles: { whiteLabel: true, visitorSso: false, haPair: false } },
+        { id: 'team4', labelEn: '4 On-Call + WL', labelZh: '4人+去标页', sliderValue: 4, toggles: { whiteLabel: true, visitorSso: false, haPair: true } },
+        { id: 'plain4', labelEn: '4 Paging Only', labelZh: '4人仅电话告警', sliderValue: 4, toggles: { whiteLabel: false, visitorSso: false, haPair: true } },
+        { id: 'corp10', labelEn: '10 + Private SSO', labelZh: '10人+访客SSO', sliderValue: 10, toggles: { whiteLabel: true, visitorSso: true, haPair: true } },
+      ],
+      toggles: [
+        {
+          key: 'whiteLabel',
+          labelEn: 'White-label status page (no vendor footer)',
+          labelZh: '状态页彻底去品牌版权底标',
+          hintEn: 'Uptime Kuma is $0; Better Stack adds $208/page/mo (annual)',
+          hintZh: 'Uptime Kuma 原生 $0 去标；Better Stack 需加收年付 $208/页/月',
+          defaultValue: true,
+        },
+        {
+          key: 'visitorSso',
+          labelEn: 'Private status-page visitor SSO',
+          labelZh: '私有状态页访客单点登录（SSO）',
+          hintEn: 'Better Stack adds $208/page/mo; Uptime Kuma relies on external reverse-proxy auth',
+          hintZh: 'Better Stack 加收 $208/页/月；Uptime Kuma 须在反代前置接入 Cloudflare Access 等鉴权',
+          defaultValue: false,
+        },
+        {
+          key: 'haPair',
+          labelEn: '2-region VPS cross-check + Twilio SMS buffer',
+          labelZh: '双区独立 VPS 互监 + Twilio 短信备用 ($15)',
+          hintEn: 'Two $6/mo VPS hosts cross-monitor each other (~$3 SMS); turn off for 1× $6 VPS',
+          hintZh: '用两台 $6 异地 VPS 互检避免单机误报漏报并含约 $3 Twilio 短信；关闭按单台 $6 计',
+          defaultValue: true,
+        },
+      ],
+    },
+    matrix: [
+      {
+        group: 'license',
+        dimension: { en: 'License & Code Ownership', zh: '开源协议与闭源边界' },
+        citations: [
+          {
+            label: 'Uptime Kuma LICENSE',
+            url: 'https://github.com/louislam/uptime-kuma/blob/master/LICENSE',
+            date: '2026-11-29',
+            quote: 'Permissive MIT license with no ee/ split or per-monitor caps.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: '100% MIT (zero ee/ gates)', zh: '100% 纯 MIT（无任何 ee 闭源墙）' },
+        leftDetail: {
+          en: 'All monitors, custom-domain status pages and webhooks ship free under MIT.',
+          zh: '全量代码基于 MIT 协议，没有任何企业版功能锁或按探针收费门槛。',
+        },
+        rightVerdict: 'bad',
+        rightHeadline: { en: 'Closed SaaS platform', zh: '纯闭源托管商业 SaaS' },
+        rightDetail: {
+          en: 'Proprietary cloud service; no source access or on-prem Docker option.',
+          zh: '完全闭源，只提供官网云服务，不支持私有化自建。',
+        },
+      },
+      {
+        group: 'license',
+        dimension: { en: 'Infrastructure & Quorum Reality', zh: '架构与多区域防误报' },
+        citations: [
+          {
+            label: 'Uptime Kuma README',
+            url: 'https://github.com/louislam/uptime-kuma#readme',
+            date: '2026-11-29',
+            quote: 'NFS (Network File System) is NOT supported. Single-instance architecture with local disk volume.',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: 'Single-node · NFS unsupported', zh: '单节点容器 · 明确禁用 NFS' },
+        leftDetail: {
+          en: 'Fits in 1 GB RAM on local SSD; use 2 independent VPS instances to avoid single-node blind spots.',
+          zh: '1 GB 内存本地盘即可稳跑，但无内置多区仲裁且禁挂 NFS，高可用须双机互监。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: 'Multi-region probes + error screenshots', zh: '多区域探针仲裁 + 故障截图取证' },
+        rightDetail: {
+          en: 'Re-checks from multiple regions before paging and captures page screenshots + traceroute.',
+          zh: '从全球多节点复核再触发电话告警，附带超时截图、响应日志与路由追踪。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'On-Call Phone Calls & SMS Paging', zh: '值班语音电话与短信叫醒' },
+        citations: [
+          {
+            label: 'Better Stack Pricing',
+            url: 'https://betterstack.com/pricing',
+            date: '2026-11-29',
+            quote: 'Responder license $29/mo annual ($34 monthly) includes unlimited phone/SMS alerts; Slack-only responder $9/mo; viewers $0.',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: '90+ webhooks free · BYO Twilio for PSTN', zh: '内置 90+ 通知免费 · 电话短信须自接 Twilio' },
+        leftDetail: {
+          en: 'No native shift calendar or PSTN bundle; pair with Twilio or PagerDuty if phone wakeups are needed.',
+          zh: '无开箱即用的值班排班表或电话呼出包，语音电话与短信须自行绑定 Twilio 等第三方渠道。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: '$29/responder/mo (unlimited voice/SMS)', zh: '$29/值班员/月（无限电话短信）' },
+        rightDetail: {
+          en: 'Team teammates without paging duties are $0; Slack-only responders run $9/mo.',
+          zh: '非值班普通团队成员 $0，只收 Slack 告警者 $9/月，开启电话短信 $29/人/月年付。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'White-Label Status Pages', zh: '自定义域名与去品牌状态页' },
+        citations: [
+          {
+            label: 'Status Page Add-ons',
+            url: 'https://betterstack.com/pricing',
+            date: '2026-11-29',
+            quote: 'Extra status page $12/mo annual ($15 monthly); Remove "Powered by Better Stack" footer $208/page/mo annual ($250 monthly).',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: '$0 unlimited custom white-label pages', zh: '$0 无限自定义白标状态页' },
+        leftDetail: {
+          en: 'Create unlimited status pages on custom domains with zero forced footer badge.',
+          zh: '可建任意多个状态页并绑定自定义域名，默认即可自定义展示、无高额版权角标费。',
+        },
+        rightVerdict: 'bad',
+        rightHeadline: { en: '$208/page/mo to remove footer ($250 monthly)', zh: '去除官网底标需 $208/页/月（月付 $250）' },
+        rightDetail: {
+          en: '1 branded page is free (extra page $12/mo); white-label removal jumps sharply to $208/page/mo.',
+          zh: '免费送 1 个带官网角标的状态页（加购每页 $12/月），去品牌即跨入 $208/页/月高阶附加项。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'Private Status SSO & Subscribers', zh: '状态页访客 SSO 与邮箱订阅' },
+        citations: [
+          {
+            label: 'Better Stack Status Add-ons',
+            url: 'https://betterstack.com/pricing',
+            date: '2026-11-29',
+            quote: 'Password auth $42/page/mo annual; Visitor SSO $208/page/mo; IP allowlist $208/page/mo; >1,000 subscribers +$40/1,000/mo.',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: 'Omitted natively (use reverse proxy auth)', zh: '原生缺失（须在外层反代挂 SSO / 自建通知）' },
+        leftDetail: {
+          en: 'No built-in public subscriber list or SAML page gate; put Cloudflare Access / OAuth2-Proxy in front.',
+          zh: '没有面向用户的订阅者邮件列表与 SAML 访客网关，私有页通常由反代层前置鉴权拦截。',
+        },
+        rightVerdict: 'caution',
+        rightHeadline: { en: '$42/mo password · $208/mo SSO · $40/1k subs', zh: '密码访问 $42 · 访客 SSO $208 · 订阅加量 $40' },
+        rightDetail: {
+          en: 'Bundles turnkey customer subscriptions (1k free) and audited enterprise page gating at add-on rates.',
+          zh: '原生自带 1,000 名状态页订阅配额与安全网关，但密码/SSO/IP 白名单均按页叠加高额月费。',
+        },
+      },
+      {
+        group: 'license',
+        dimension: { en: 'Team Workspace SSO', zh: '后台团队成员单点登录' },
+        citations: [
+          {
+            label: 'Better Stack Security',
+            url: 'https://betterstack.com/pricing',
+            date: '2026-11-29',
+            quote: 'Google SSO included free; Azure AD / Okta $5/user/mo; Generic SAML SSO on Enterprise custom plan.',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: 'Local username/password + 2FA only', zh: '仅内置本地账号与 2FA 两步验证' },
+        leftDetail: {
+          en: 'No built-in SAML/OIDC IdP sync inside Uptime Kuma itself.',
+          zh: '应用本身无原生 SAML/OIDC 团队管理接口，靠内置登录加两步验证或前置反代解决。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: 'Google SSO $0 · Azure/Okta $5/u · SAML Ent', zh: 'Google SSO 免费 · Azure/Okta $5/人 · SAML 企业版' },
+        rightDetail: {
+          en: 'Free Google Workspace SSO avoids paywalls for small teams; Okta/Azure sit at $5/member/mo.',
+          zh: '团队 Google 登录完全免费，Azure AD 与 Okta 为每人每月 $5，通用 SAML 2.0 需企业版。',
+        },
+      },
+    ],
+    faqs: [
+      {
+        q: { en: 'Is Uptime Kuma safe to run on shared NFS or EFS storage?', zh: '能把 Uptime Kuma 数据卷挂载在 NFS 或云共享盘上吗？' },
+        a: {
+          en: 'No. Uptime Kuma’s official GitHub README states in bold that Network File Systems (NFS) are NOT supported because SQLite locking breaks over network mounts. Always bind /app/data to local block storage.',
+          zh: '不能。Uptime Kuma 官方 README 明确加粗警告不支持 NFS 网络文件系统（会导致 SQLite 锁损坏），必须将 /app/data 映射至本地块存储目录或磁盘卷。',
+        },
+      },
+      {
+        q: { en: 'How do you make self-hosted Uptime Kuma reliable against single-node outages?', zh: '既然 Uptime Kuma 是单节点架构，怎样避免这台主机自己宕机导致漏报？' },
+        a: {
+          en: 'Deploy two independent $5–$6/month VPS nodes in separate cloud regions, point each instance at your core production endpoints plus a heartbeat monitor checking the peer Kuma node.',
+          zh: '常见做法是在两个不同云区域或不同服务商各买一台 $5–$6/月小机器运行独立 Kuma，除拨测线上业务外互设一条健康检查或心跳探针，一机失联另一机立刻告警。',
+        },
+      },
+      {
+        q: { en: 'When does Better Stack cost more than self-hosting Uptime Kuma?', zh: '什么情况下用 Better Stack 会比自建 Uptime Kuma 贵出很多？' },
+        a: {
+          en: 'Whenever you need white-label status pages without the "Powered by Better Stack" badge ($208/page/mo annual), status-page visitor SSO ($208/mo), or 4+ on-call engineers receiving phone/SMS paging ($29/responder/mo).',
+          zh: '只要需要去掉状态页底部“Powered by Better Stack”角标（年付 $208/页/月）、开启状态页 SSO（$208/页/月），或值班需要接听电话短信的人数超过 3–4 名（$29/人/月）时，年花费很快来到数千美元。',
+        },
+      },
+      {
+        q: { en: 'Does Better Stack charge for team members who do not receive phone alerts?', zh: 'Better Stack 里只看不接值班电话的团队同事也要按 $29 付费吗？' },
+        a: {
+          en: 'No. Better Stack lists $0/member/mo for teammates without an On-Call Responder license (and free Google SSO), while Slack-only responders run $9/mo and unlimited phone/SMS responders cost $29/mo billed annually.',
+          zh: '不用。无需语音/短信排班的普通团队成员与 Google 登录本身为 $0/月；只用 Slack 接告警的值班员 $9/月，需要无限语音电话与短信的才按 $29/人/月年付计费。',
+        },
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 7. Windmill vs n8n
+  // =========================================================================
+  {
+    slug: 'windmill-vs-n8n',
+    categoryId: 'automation',
+    categoryLabel: { en: 'Workflow automation', zh: '工作流自动化' },
+    checkedAt: '2026-11-29',
+    metaTitle: {
+      en: 'Windmill vs n8n: Self-Host License, SSO & Worker TCO',
+      zh: 'Windmill 对比 n8n：自建协议、SSO 与成本算账',
+    },
+    metaDescription: {
+      en: 'Windmill vs n8n self-hosted audit (Nov 2026): AGPLv3 + proprietary CE builds (10-user OAuth SSO) vs n8n SUL single-owner CE and €667/mo Business.',
+      zh: '2026年11月实测 Windmill 对比 n8n：AGPLv3 源码+专有 CE 镜像（免费含 10 人 OAuth SSO）对比 n8n SUL 单人社区版与 €667/月 Business 断层。',
+    },
+    title: { en: 'Windmill vs n8n', zh: 'Windmill 对比 n8n' },
+    subtitle: {
+      en: 'Windmill CE includes built-in OAuth SSO for up to 10 users and shared workspaces at $0 on Postgres-only stacks, while n8n locks sharing and SSO behind €667/mo Business (Enterprise for Vault/HA).',
+      zh: 'Windmill 社区版免装 Redis 且 $0 内置 10 人 OAuth SSO 与 3 个共享工作区；n8n 社区版仅限单人个人工作区，团队共享与 SSO 直跳 €667/月 Business（外部密钥须再升 Enterprise）。',
+    },
+    winnerTag: { en: '≤10 devs & External Secrets: Windmill', zh: '10人内工程团队与密钥集成：Windmill' },
+    pricingHighlight: { en: 'Windmill $0 CE (≤10 SSO) / $120+ EE vs n8n €667/mo Biz', zh: 'Windmill $0 CE（含10人SSO）/ $120+ 对 n8n €667/月' },
+    starsBadge: 'windmill-labs/windmill AGPLv3 · n8n-io/n8n SUL 1.0',
+    stickyWinnerBadge: { en: '10-user OAuth SSO free on Windmill CE', zh: 'Windmill CE 免费含 10 人 OAuth SSO' },
+    stickyCtaLabel: { en: 'Read n8n RAM Benchmark', zh: '查看 n8n 内存实测' },
+    stickyCtaUrl: '/guides/self-hosting-n8n-vps-ram-benchmark/',
+    stickyCtaSponsored: false,
+    linkedProjectIds: ['windmill', 'n8n'],
+    left: {
+      id: 'windmill',
+      name: 'Windmill',
+      monogram: 'WM',
+      projectId: 'windmill',
+      highlighted: true,
+      winnerBadge: { en: 'Winner: Code-first & 10-user SSO', zh: '工程脚本流与 10 人内 SSO 胜出' },
+      tagline: { en: 'AGPLv3 source · Official CE builds bundle non-public code', zh: 'AGPLv3 源码 · 官方 CE 镜像含非公开专有代码' },
+      pricePills: {
+        en: ['CE $0 (≤10 OAuth SSO)', 'EE from $120/mo', '$20/builder + $50/worker'],
+        zh: ['CE $0（含10人 OAuth SSO）', 'EE $120/月起', '$20/开发 + $50/Worker'],
+      },
+      chooseIf: {
+        en: [
+          'Engineers prefer writing Python, TypeScript, Go or SQL with Git-friendly diffs over node graphs.',
+          'A team of ≤10 developers wants shared workspaces and built-in OAuth SSO at $0 on Postgres-only hosting.',
+          'You need Vault/AWS/Azure external secrets & audit logs at predictable $20/builder + $50/worker EE pricing.',
+        ],
+        zh: [
+          '工程师更愿意直接写 Python / TypeScript / Go / SQL，而不是在画布上拖几十个连线节点。',
+          '10 人以内技术团队希望免 Redis 仅靠 Postgres 自建，且 $0 就拿到共享工作区与内置 OAuth SSO。',
+          '合规需要 HashiCorp Vault / AWS 外部密钥库与审计日志，不希望遇上企业询价黑盒。',
+        ],
+      },
+      watchOut: {
+        en: [
+          'Official ghcr.io CE images bundle proprietary non-public code (pure AGPL needs source build); SAML/SCIM & >10 SSO need EE ($120+/mo).',
+        ],
+        zh: [
+          '注意官方 ghcr.io CE 镜像含不可转售/修改的专有代码（纯 AGPL 需自编译）；SAML/SCIM 与 >10 人 SSO 须升 EE。',
+        ],
+      },
+      ctaLabel: { en: 'View Windmill Official Pricing', zh: '查看 Windmill 官方定价' },
+      ctaUrl: 'https://www.windmill.dev/pricing',
+      ctaSponsored: false,
+      secondaryLabel: { en: 'BuilderStack Windmill Audit', zh: '看 Windmill 五项核对' },
+      secondaryUrl: '/oss/windmill/',
+      disclosure: {
+        en: 'Standard reference link · Checked against Windmill LICENSE & pricing (2026-11-29).',
+        zh: '普通参考链接 · 核对自 Windmill LICENSE 与定价页（2026-11-29）。',
+      },
+    },
+    right: {
+      id: 'n8n',
+      name: 'n8n',
+      monogram: 'N8',
+      projectId: 'n8n',
+      highlighted: false,
+      winnerBadge: { en: 'Winner: Solo ops & visual connectors', zh: '单人无代码连线与长尾 SaaS 胜出' },
+      tagline: { en: 'Sustainable Use License 1.0 · Node + Postgres', zh: 'SUL 1.0 源码可用 · 400+ SaaS 连接器' },
+      pricePills: {
+        en: ['CE $0 (single-owner)', 'Self-Host Biz €667/mo', 'Startup ~€333.50/mo'],
+        zh: ['CE $0（单人使用）', '自建 Business €667/月', 'Startup 五折 ~€333.50'],
+      },
+      chooseIf: {
+        en: [
+          'Solo builders or ops leads want visual node debugging, pin data and 400+ prebuilt SaaS/LangChain nodes.',
+          'You only need single-owner personal workflows at $0, or qualify for the <20 staff Startup Plan (~€333.50/mo).',
+          'Non-developers need to inspect executions visually without reading TypeScript or Python scripts.',
+        ],
+        zh: [
+          '业务/增长同学重度依赖可视化连线调试与 400+ 现成 SaaS/AI Agent 节点，而非手写脚本。',
+          '单人运维只需 $0 个人版自建，或员工 <20 人的初创公司符合 Startup Plan 五折资格（~€333.50/月）。',
+          '主要使用者是非研发成员，需要可视化查看每步入参出参而非维护代码库。',
+        ],
+      },
+      watchOut: {
+        en: [
+          'Free CE has zero workflow sharing and zero SSO (€667/mo Biz); External Secrets, multi-main HA & S3 binary storage sit higher.',
+        ],
+        zh: [
+          '社区版无流程共享与 SSO（Business €667/月年付）；外部密钥库、多主 HA 与 S3 二进制存储均属更高付费授权。',
+        ],
+      },
+      ctaLabel: { en: 'View n8n Official Pricing', zh: '查看 n8n 官方报价' },
+      ctaUrl: 'https://n8n.io/pricing/',
+      ctaSponsored: false,
+      secondaryLabel: { en: 'BuilderStack n8n Audit', zh: '看 n8n 五项核对' },
+      secondaryUrl: '/oss/n8n/',
+      disclosure: {
+        en: 'Standard reference link · Checked against n8n.io/pricing (2026-11-19).',
+        zh: '普通参考链接 · 核对自 n8n.io/pricing（2026-11-19）。',
+      },
+    },
+    trap: {
+      title: {
+        en: 'Binary Purity vs Team Paywall: 10-user OAuth SSO vs €667/mo cliff & Startup cross',
+        zh: '架构与门槛交叉点：10 人 OAuth SSO 免付费 对比 €667/月团队墙',
+      },
+      body: {
+        en: 'Windmill CE lets teams of up to 10 developers share 3 workspaces and OAuth SSO at $0 software cost—avoiding n8n Business’s €667/mo (~$720/mo) wall. Two caveats to weigh: official Windmill ghcr.io CE images bundle proprietary code (unlike pure-AGPL source builds), and once builders exceed 10, Windmill EE ($20/builder + $100 workers) can actually pass n8n’s 50% Startup Plan (~€333.50/mo for <20 staff).',
+        zh: 'Windmill 社区版允许最多 10 人用内置 OAuth SSO 共享 3 个工作区，直接避开 n8n Business 年付 €667/月（~$720）的大额墙；但须权衡两点：1) 官方 ghcr.io CE 镜像本身带专有代码，并非纯 AGPL；2) 一旦工程师超 10 人，Windmill EE（$20/人+$100起）反而可能高过 20 人以下初创半价的 n8n Startup（~€333.50/月）。',
+      },
+      citation: {
+        label: 'Windmill Pricing',
+        url: 'https://www.windmill.dev/pricing',
+        date: '2026-11-29',
+        quote: 'Windmill Free self-hosted: 3 workspaces, 50 users, 4 groups, max 10 SSO users. Enterprise from $120/mo ($20/builder + $50/worker compute unit).',
+      },
+    },
+    calcMeta: {
+      title: { en: 'Self-Hosted Team, SSO & Worker TCO Estimator', zh: '自建工作流团队规模、SSO 与安全成本试算' },
+      subtitle: {
+        en: 'Compares self-hosted Windmill (CE vs EE $20/builder + $100 worker floor) against n8n (Community vs Business €667/mo, Startup 50%, or Enterprise quote; €1 ≈ $1.08 + $24 4 GB VPS).',
+        zh: '按工程搭建人数与安全/合规需求，对比自建 Windmill（$20/开发 + $100 双 Worker 起）与 n8n（社区版 / €667 Business / 半价 Startup / 企业询价；均含 $24 4GB VPS）。',
+      },
+      sliderLabel: { en: 'Engineering builders & editors', zh: '流程开发 / 编辑人员数' },
+      min: 1,
+      max: 30,
+      step: 1,
+      defaultSlider: 8,
+      scaleTicks: {
+        en: ['1 Solo', '8 Team', '10 SSO Cap', '19', '30 Team'],
+        zh: ['1 单人', '8 团队', '10 SSO上限', '19', '30 人'],
+      },
+      presets: [
+        { id: 'solo', labelEn: '1 Solo Dev', labelZh: '1 个人开发者', sliderValue: 1, toggles: { sharing: false, saml: false, externalSecrets: false, startup: false } },
+        { id: 'team8', labelEn: '8 Devs + OAuth SSO', labelZh: '8人+OAuth共享', sliderValue: 8, toggles: { sharing: true, saml: false, externalSecrets: false, startup: false } },
+        { id: 'startup15', labelEn: '15 Devs (n8n Startup)', labelZh: '15人+初创五折', sliderValue: 15, toggles: { sharing: true, saml: false, externalSecrets: false, startup: true } },
+        { id: 'sec20', labelEn: '20 + Vault + SAML', labelZh: '20人+Vault+SAML', sliderValue: 20, toggles: { sharing: true, saml: true, externalSecrets: true, startup: false } },
+      ],
+      toggles: [
+        {
+          key: 'sharing',
+          labelEn: 'Team shared workspaces & OAuth SSO',
+          labelZh: '需要多人工作区共享与 OAuth SSO',
+          hintEn: 'Windmill CE includes built-in OAuth SSO up to 10 users ($0); n8n requires Business (€667/mo)',
+          hintZh: 'Windmill CE 免费含 10 人内建 OAuth SSO；n8n 社区版不含共享与 SSO，须升 €667/月',
+          defaultValue: true,
+        },
+        {
+          key: 'saml',
+          labelEn: 'SAML 2.0 / SCIM & custom OAuth',
+          labelZh: '需要 SAML 2.0 / SCIM 或自定义 OAuth',
+          hintEn: 'Moves Windmill to EE ($20/builder + $100 workers) and n8n to Business/Enterprise',
+          hintZh: '开启后 Windmill 升企业版（$20/人+$100 Worker），n8n 需 Business 以上授权',
+          defaultValue: false,
+        },
+        {
+          key: 'externalSecrets',
+          labelEn: 'External Secrets (Vault/AWS) & Audit Logs',
+          labelZh: '需要 Vault/AWS 外部密钥库与审计日志',
+          hintEn: 'Included in standard Windmill EE ($120+/mo); n8n requires Enterprise (custom quote)',
+          hintZh: 'Windmill 标准 EE（$120/月起）已含外接密钥与审计日志；n8n 需联系销售签 Enterprise',
+          defaultValue: false,
+        },
+        {
+          key: 'startup',
+          labelEn: 'Company under 20 total staff (n8n Startup Plan)',
+          labelZh: '公司总员工少于 20 人（n8n Startup 五折）',
+          hintEn: 'Applies 50% off n8n self-hosted Business (~€333.50/mo) when under 20 staff',
+          hintZh: '员工少于 20 人可享 n8n Business 五折（约 €333.50/月）；10 人内且无 SAML 时 Windmill 仍免费',
+          defaultValue: false,
+        },
+      ],
+    },
+    matrix: [
+      {
+        group: 'license',
+        dimension: { en: 'License & Official Binary Purity', zh: '协议与官方镜像纯净度' },
+        citations: [
+          {
+            label: 'Windmill LICENSE',
+            url: 'https://github.com/windmill-labs/windmill/blob/main/LICENSE',
+            date: '2026-11-29',
+            quote: 'Official ghcr.io CE Docker images & binaries contain proprietary non-public code with no-resale/no-wrapping terms; pure AGPL requires source build without enterprise flag.',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: 'AGPLv3 source + proprietary CE builds', zh: 'AGPLv3 源码 + 官方 CE 镜像含专有代码' },
+        leftDetail: {
+          en: 'Prebuilt CE Docker images disallow resale/wrapping; pure AGPL needs compiling from source.',
+          zh: '官方预编译 CE 镜像禁止包装转售，想获纯 AGPL 需不加 enterprise 开关自行源码编译。',
+        },
+        rightVerdict: 'caution',
+        rightHeadline: { en: 'Sustainable Use License 1.0 (fair-code)', zh: 'Sustainable Use License 1.0（源码可用）' },
+        rightDetail: {
+          en: 'Internal business use free; prohibits external customers configuring flows via UI or API.',
+          zh: '允许内部商用，但禁止外部付费客户登录配置流程或作为托管 SaaS 转售。',
+        },
+      },
+      {
+        group: 'license',
+        dimension: { en: 'Free CE Sharing & OAuth SSO', zh: '免费社区版多人共享与 SSO' },
+        citations: [
+          {
+            label: 'Windmill vs n8n CE',
+            url: 'https://docs.n8n.io/deploy/host-n8n/community-edition-features',
+            date: '2026-11-19',
+            quote: 'Windmill CE: 3 workspaces, 50 users, OAuth SSO for 10 users. n8n CE: single-owner Personal workspace, no credential sharing or SSO.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: '$0: 3 workspaces, 50 users, 10 OAuth SSO', zh: '$0：3 工作区 / 50 用户 / 10 人 OAuth SSO' },
+        leftDetail: {
+          en: 'Small engineering teams collaborate cleanly at $0 until needing SAML/SCIM or >10 SSO seats.',
+          zh: '10 人内开发团队即可 $0 用上共享空间与 OAuth 登录，超 10 人或 SAML 才入企业版。',
+        },
+        rightVerdict: 'bad',
+        rightHeadline: { en: 'Single-owner Personal only (0 SSO)', zh: '仅单人个人工作区（0 共享 / 0 SSO）' },
+        rightDetail: {
+          en: 'Community blocks credential/project sharing and SSO, forcing Business (€667/mo) early.',
+          zh: '免费自建不支持项目或凭据共享，一旦协作就面临 €667/月年付跳档。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'Self-Hosted Stack & Binary Storage', zh: '自建架构与外部存储限制' },
+        citations: [
+          {
+            label: 'Stack & Storage Docs',
+            url: 'https://docs.n8n.io/deploy/host-n8n/configure-n8n/scaling/use-external-storage',
+            date: '2026-11-19',
+            quote: 'Windmill needs PostgreSQL only (no Redis). n8n Queue Mode needs Redis; S3 external binary storage requires a paid n8n license.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: 'PostgreSQL only (no Redis) · 2 GB/worker', zh: '仅依赖 PostgreSQL（免 Redis）· 2GB/Worker' },
+        leftDetail: {
+          en: 'Simpler 2 GB/worker Compose setup; S3 distributed dependency cache sits in Enterprise.',
+          zh: 'Postgres 一库兼具状态与队列、架构轻简；S3 分布式依赖缓存在 Enterprise 版。',
+        },
+        rightVerdict: 'caution',
+        rightHeadline: { en: 'Node + PG (+ Redis Queue; S3 is paid)', zh: 'Node + PG（队列需 Redis · S3 须付费）' },
+        rightDetail: {
+          en: 'Budget 4 GB RAM for Postgres + Queue Mode; never rely on S3 binary storage on free CE.',
+          zh: '建议 4 GB 内存跑 PG 与 Redis 队列；S3 外部二进制存储属付费授权，CE 应留默认库存储。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'Self-Hosted Paid Floor', zh: '自建商业版起步门槛' },
+        citations: [
+          {
+            label: 'Official Self-Host Pricing',
+            url: 'https://www.windmill.dev/pricing',
+            date: '2026-11-29',
+            quote: 'Windmill EE starts at $120/mo (1 builder $20 + 2 workers $100; non-builders $10). n8n Business is €667/mo annual (~€333.50 Startup <20 staff).',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: '$120/mo EE ($20/builder + $50/worker)', zh: '$120/月起（$20/开发 + $50/Worker）' },
+        leftDetail: {
+          en: '10 builders + 2 workers runs $300/mo; Pro discounts exist for <10 staff & <$250k revenue.',
+          zh: '10 位开发+双 Worker 为 $300/月；<10 人且年收 <$250k 小队有 Pro 档可选。',
+        },
+        rightVerdict: 'caution',
+        rightHeadline: { en: '€667/mo annual (~€333.50 Startup <20)', zh: '€667/月年付（20人内初创五折 ~€333.50）' },
+        rightDetail: {
+          en: 'Business covers up to 100 employees & 40k runs with 6 shared projects and SAML/Git.',
+          zh: 'Business 含 4 万月执行与 6 共享项目，超过 100 人或高并发需再转企业谈判。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'External Secrets, Audit Logs & HA', zh: '外部密钥库、审计日志与多主高可用' },
+        citations: [
+          {
+            label: 'Enterprise Boundaries',
+            url: 'https://n8n.io/pricing/',
+            date: '2026-11-19',
+            quote: 'Windmill EE bundles Vault/AWS/Azure external secrets & audit logs; n8n restricts External Secrets, log streaming and multi-main HA to Enterprise.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: 'Included in standard $120+/mo EE', zh: '标准 $120+/月 EE 直接标配' },
+        leftDetail: {
+          en: 'Vault / AWS / Azure Secrets, SAML SCIM and audit logs stay on published per-seat EE rates.',
+          zh: 'Vault / AWS / Azure 密钥集成、审计日志、SAML/SCIM 全部按公开标价直接开通。',
+        },
+        rightVerdict: 'bad',
+        rightHeadline: { en: 'Enterprise custom quote only (not Biz)', zh: '仅限联系销售签 Enterprise（非 Business）' },
+        rightDetail: {
+          en: 'External Secrets, log streaming and multi-main HA sit above €667/mo Business.',
+          zh: '外部密钥库、日志流推送与多主节点高可用不包含在 Business 档内，须单独签约。',
+        },
+      },
+      {
+        group: 'license',
+        dimension: { en: 'Developer vs Ops Ergonomics', zh: '工程脚本 vs 可视化门槛' },
+        citations: [
+          {
+            label: 'Windmill Docs',
+            url: 'https://www.windmill.dev/docs/enterprise/plans_details',
+            date: '2026-11-29',
+            quote: 'Windmill runs Python, TypeScript, Go, Bash & SQL directly and generates UIs; n8n provides 400+ GUI connectors and LangChain agents.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: 'Python / TS / Go / SQL + auto UIs', zh: '直接写 Python/TS/Go/SQL 并生成后台界面' },
+        leftDetail: {
+          en: 'Ideal for developers wanting real git-tracked code, typing and internal admin panels.',
+          zh: '极适合想保留代码评审、Git 版本管理与强类型的研发团队。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: 'Visual node debugging + 400+ SaaS', zh: '可视化节点调试 + 400+ SaaS 连接器' },
+        rightDetail: {
+          en: 'Faster for ops/growth staff connecting CRMs, Slack, Notion and webhook retries visually.',
+          zh: '运营、营销或非全职开发更容易用拖拽画布直接串接业务 SaaS 接口。',
+        },
+      },
+    ],
+    faqs: [
+      {
+        q: { en: 'Is Windmill’s official Docker image pure AGPLv3?', zh: 'Windmill 官方 Docker Hub / ghcr.io CE 镜像是纯正 AGPLv3 吗？' },
+        a: {
+          en: 'No. Windmill’s LICENSE explicitly states that official ghcr.io/windmill-labs/windmill CE Docker images and binaries bundle proprietary non-public code with no-resale and no-modification clauses. A pure AGPLv3 build requires compiling from source without the enterprise flag.',
+          zh: '不完全是。仓库根目录 LICENSE 写明：官方预编译 CE 镜像与二进制包含非公开专有代码并附带禁转售与禁修改条款；需要纯 AGPLv3 构建必须自己拉源码且关闭 enterprise 编译标志。',
+        },
+      },
+      {
+        q: { en: 'When does self-hosted Windmill beat n8n on total cost?', zh: '什么团队配置下自建 Windmill 明显比 n8n 省钱？' },
+        a: {
+          en: 'Any team of 2 to 10 developers needing shared workspaces and OAuth SSO pays $0 in license fees on Windmill CE versus €667/month (~$720) on n8n Business, or teams needing External Secrets / Audit Logs pay predictable $120+/mo EE rates instead of n8n Enterprise quotes.',
+          zh: '10 人以内的研发团队需共享空间与 OAuth SSO 时，Windmill CE 授权费为 $0，对比 n8n Business 的 €667/月；若公司需 Vault/AWS 外部密钥与审计日志，Windmill 按 $120/月起可算价，而 n8n 须签自定义企业合同。',
+        },
+      },
+      {
+        q: { en: 'Can n8n ever cost less than Windmill Enterprise for larger teams?', zh: '超过 10 人后会出现 n8n 反而比 Windmill 便宜的情况吗？' },
+        a: {
+          en: 'Yes. Above 10 SSO users, Windmill moves to $20/builder + $100 for 2 workers ($400/mo at 15 builders), which passes n8n’s Startup Plan (~€333.50/mo, ~$360 USD incl. SSO/SAML for companies under 20 staff) when External Secrets are not needed.',
+          zh: '会的。若公司总员工少于 20 人但参与开发流程的人超 10 名（如 15 名）且无需 Vault 等外部密钥库，Windmill 须按 EE 计费 $400/月（不含机器），反而可能略高于已含 SAML 的 n8n Startup 五折（约 €333.50/月 ≈ $360）。',
+        },
+      },
+      {
+        q: { en: 'Do I need Redis or S3 to self-host Windmill vs n8n?', zh: '自建 Windmill 和 n8n 分别需要 Redis 和 S3 对象存储吗？' },
+        a: {
+          en: 'Windmill needs only PostgreSQL (handling state and job queues, no Redis); S3 is optional for Enterprise dependency caching. n8n uses PostgreSQL plus Redis once enabling Queue Mode, and reserves S3 external binary storage for paid licenses.',
+          zh: 'Windmill 只需 PostgreSQL（免 Redis），S3 仅企业版依赖缓存可选；n8n 开启 Queue Mode 队列需配 Redis，且 S3 外部二进制存储仅向付费授权开放，社区版应保持数据库存储。',
+        },
+      },
+    ],
+  },
 ];
 
 // =========================================================================
@@ -2544,6 +3261,241 @@ export function evaluateVsCalculator(
       copyText: zh
         ? `Appsmith 对比 Retool（${staff} 人）：Appsmith ${asCostLabel}（${asPlan}）对 Retool ${retoolCopy}。https://dceniac.com/zh/oss/vs/appsmith-vs-retool/`
         : `Appsmith vs Retool (${staff} staff): Appsmith ${asCostLabel} (${asPlan}) vs Retool ${retoolCopy}. https://dceniac.com/oss/vs/appsmith-vs-retool/`,
+    };
+  }
+
+  // =========================================================================
+  // 6. Uptime Kuma vs Better Stack
+  // =========================================================================
+  if (slug === 'uptime-kuma-vs-better-stack') {
+    const responders = sliderValue;
+    const whiteLabel = toggles.whiteLabel ?? true;
+    const visitorSso = toggles.visitorSso ?? false;
+    const haPair = toggles.haPair ?? true;
+
+    const ukCost = haPair ? 15 : 6;
+    const ukPlan = haPair
+      ? zh
+        ? 'MIT 自建 ($0 + 2×$6 VPS + SMS)'
+        : 'MIT ($0 + 2×$6 VPS + SMS)'
+      : zh
+        ? 'MIT 自建 ($0 + $6 VPS)'
+        : 'MIT ($0 + 1×$6 VPS)';
+    const ukCostLabel = zh ? `$${ukCost}/月` : `$${ukCost}/mo`;
+    const ukNote = visitorSso
+      ? zh
+        ? '纯 MIT 无限监控与去品牌状态页免软件费；访客 SSO 须前置接入 Cloudflare Access 等反代鉴权（禁挂 NFS）。'
+        : 'Unlimited MIT monitors & zero-branding pages; add Cloudflare Access / OAuth2-Proxy in front for status-page SSO (never mount NFS).'
+      : haPair
+        ? zh
+          ? '按两台异地 $6 本地 SSD 小主机互检防单点漏报 + ~$3 Twilio 短信计入（禁挂 NFS，不含电话轮班表）。'
+          : '2 independent $6 local-SSD VPS hosts cross-monitoring + ~$3/mo Twilio SMS buffer (NFS unsupported; no native phone rotation calendar).'
+        : zh
+          ? '单台 $6 本地 SSD VPS 自建可满足基础监控，但单节点断网时会有误报与漏报风险（禁挂 NFS）。'
+          : 'Single $6 local-SSD VPS covers basic checks at $0 software cost; single-node outage or blip can still miss/noise alerts (no NFS).';
+
+    const wlCost = whiteLabel ? 208 : 0;
+    const ssoCost = visitorSso ? 208 : 0;
+    const bsCost = responders * 29 + wlCost + ssoCost;
+    const bsAddonParts = [
+      whiteLabel ? (zh ? '+去标$208' : '+$208 WL') : '',
+      visitorSso ? (zh ? '+访客SSO$208' : '+$208 SSO') : '',
+    ].filter(Boolean);
+    const bsPlan = bsAddonParts.length > 0
+      ? `${zh ? '年付' : 'Annual'} ($29×${responders} ${bsAddonParts.join(' ')})`
+      : zh
+        ? `年付 ($29×${responders} 值班)`
+        : `Annual ($29×${responders} resp)`;
+    const bsCostLabel = zh ? `$${bsCost.toLocaleString()}/月` : `$${bsCost.toLocaleString()}/mo`;
+    const bsNote = zh
+      ? `按值班响应者年付 $29/人/月（月付 $34）算无限电话/SMS（仅 Slack 值班 $9）；${whiteLabel ? '含 $208/页去底部标；' : ''}${visitorSso ? '含 $208/页访客 SSO。' : '普通只读同事与 Google 登录 $0。'}`
+      : `$29/responder/mo annual ($34 monthly) for unlimited voice/SMS alerts ($9 Slack-only, $0 non-responders)${whiteLabel ? ' + $208/mo white-label' : ''}${visitorSso ? ' + $208/mo status-page SSO' : ''}.`;
+
+    const maxVal = Math.max(ukCost, bsCost, 120);
+    const diff = bsCost - ukCost;
+    const ssoCaveat = visitorSso
+      ? zh
+        ? '（注：Uptime Kuma 须前置 Cloudflare Access 等反代做访客 SSO）'
+        : ' (front Uptime Kuma with Cloudflare Access / OAuth2-Proxy for SSO)'
+      : '';
+    const deltaText = zh
+      ? `自建 Uptime Kuma（${ukCostLabel}）对比 Better Stack（${bsCostLabel} 年付）：每月少花 $${diff.toLocaleString()}，年省 $${(diff * 12).toLocaleString()}${ssoCaveat}`
+      : `Uptime Kuma (${ukCostLabel}) vs Better Stack (${bsCostLabel} annual): save $${diff.toLocaleString()}/mo ($${(diff * 12).toLocaleString()}/yr)${ssoCaveat}`;
+    const respWord = responders === 1 ? 'responder' : 'responders';
+
+    return {
+      sliderFormatted: zh ? `${responders} 名值班员` : `${responders} ${respWord}`,
+      bars: [
+        {
+          id: 'uk',
+          name: 'Uptime Kuma',
+          planBadge: ukPlan,
+          costLabel: ukCostLabel,
+          note: ukNote,
+          percent: Math.max(6, (ukCost / maxVal) * 100),
+          dot: 'good',
+          tone: 'ink',
+        },
+        {
+          id: 'bs',
+          name: zh ? 'Better Stack (年付)' : 'Better Stack (Annual)',
+          planBadge: bsPlan,
+          costLabel: bsCostLabel,
+          note: bsNote,
+          percent: Math.max(6, (bsCost / maxVal) * 100),
+          dot: 'caution',
+          tone: 'muted',
+        },
+      ],
+      deltaText,
+      copyText: zh
+        ? `Uptime Kuma 对比 Better Stack（${responders} 名值班${whiteLabel ? '，去品牌状态页' : ''}${visitorSso ? '，访客SSO' : ''}）：Uptime Kuma ${ukCostLabel}（${ukPlan}）对 Better Stack ${bsCostLabel}（${bsPlan}）。https://dceniac.com/zh/oss/vs/uptime-kuma-vs-better-stack/`
+        : `Uptime Kuma vs Better Stack (${responders} ${respWord}${whiteLabel ? ', white-label page' : ''}${visitorSso ? ', status-page SSO' : ''}): Uptime Kuma ${ukCostLabel} (${ukPlan}) vs Better Stack ${bsCostLabel} (${bsPlan}). https://dceniac.com/oss/vs/uptime-kuma-vs-better-stack/`,
+    };
+  }
+
+  // =========================================================================
+  // 7. Windmill vs n8n
+  // =========================================================================
+  if (slug === 'windmill-vs-n8n') {
+    const builders = sliderValue;
+    const sharing = toggles.sharing ?? true;
+    const saml = toggles.saml ?? false;
+    const externalSecrets = toggles.externalSecrets ?? false;
+    const startup = toggles.startup ?? false;
+
+    const vpsCost = 24;
+    const eurToUsd = 1.08;
+
+    const wmNeedsEe = saml || externalSecrets || (sharing && builders > 10);
+    const wmLicense = wmNeedsEe ? builders * 20 + 100 : 0; // $20/builder + 2 standard workers ($100)
+    const wmCost = wmLicense + vpsCost;
+    const wmPlan = wmNeedsEe
+      ? zh
+        ? `EE 自建 ($20×${builders} + $100 Worker + VPS)`
+        : `EE Self-Host ($20×${builders} + $100 workers + VPS)`
+      : zh
+        ? 'CE 自建 ($0 授权 + $24 VPS)'
+        : 'CE Self-Host ($0 + $24 VPS)';
+    const wmCostLabel = zh ? `$${wmCost.toLocaleString()}/月` : `$${wmCost.toLocaleString()}/mo`;
+    const builderWord = builders === 1 ? 'builder' : 'builders';
+    const wmNote = wmNeedsEe
+      ? zh
+        ? `含 2 个 2 GB Worker（$100/月）、${builders} 位开发（$${builders * 20}）、SAML/SCIM、审计日志与 Vault/AWS 外部密钥。${startup && builders < 10 ? '（若总员工<10且年收<$250k 可看官方 Pro 档）' : ''}`
+        : `Includes 2× 2 GB workers ($100/mo), ${builders} ${builderWord} ($${builders * 20}/mo), SAML/SCIM, audit logs & Vault/AWS external secrets.${startup && builders < 10 ? ' Pro plan available if <10 staff & <$250k revenue.' : ''}`
+      : sharing
+        ? zh
+          ? 'CE 免费含 3 个工作区、50 用户与最多 10 人内建 OAuth SSO（仅需 PG，官方 CE 镜像含专有代码）。'
+          : 'Windmill CE includes 3 workspaces, 50 users & built-in OAuth SSO for up to 10 users on a Postgres-only VPS (CE image bundles proprietary code).'
+        : zh
+          ? '单人自建仅付 4 GB Postgres VPS 费用；注意官方预编译 CE 镜像带专有条款。'
+          : 'Solo self-hosting pays only for your 4 GB Postgres VPS (note official CE images bundle non-public code).';
+
+    const n8nQuoteText = zh ? 'Enterprise（联系销售报价）' : 'Enterprise (Custom quote)';
+    let n8nCost: number | null = vpsCost;
+    let n8nPlan = '';
+    let n8nCostLabel = '';
+    let n8nNote = '';
+
+    if (externalSecrets) {
+      n8nCost = null;
+      n8nPlan = n8nQuoteText;
+      n8nCostLabel = n8nQuoteText;
+      n8nNote = zh
+        ? 'n8n 将 Vault/AWS 外部密钥库、日志流与多主 HA 划归 Enterprise（须联系销售报价，€667 Business 不含）。'
+        : 'n8n gates External Secrets (Vault/AWS/Azure), log streaming & multi-main HA to Enterprise (contact sales; not included in €667 Business).';
+    } else if (sharing || saml) {
+      const startupEligible = startup && builders < 20;
+      const licenseUsd = startupEligible ? Math.round(333.5 * eurToUsd) : Math.round(667 * eurToUsd); // ~€333.50 Startup vs €667 Biz
+      n8nCost = licenseUsd + vpsCost;
+      n8nPlan = startupEligible
+        ? zh
+          ? 'Startup 五折自建 (~€333.50/月 + VPS)'
+          : 'Startup 50% Off (~€333.50/mo + VPS)'
+        : zh
+          ? 'Business 自建 (€667/月年付 + VPS)'
+          : 'Business Self-Host (€667/mo ann + VPS)';
+      n8nCostLabel = zh ? `~$${n8nCost.toLocaleString()}/月（含 $24 VPS）` : `~$${n8nCost.toLocaleString()}/mo (incl. $24 VPS)`;
+      n8nNote = startupEligible
+        ? zh
+          ? '总员工 <20 人可申请 n8n Startup Plan 五折 Business（约 €333.50/月年付），含共享项目与 SAML SSO；S3 二进制存储仍限付费版。'
+          : 'Eligible under-20-staff teams halve Business to ~€333.50/mo annual (~$360) for shared projects & SAML SSO; External Secrets still require Enterprise.'
+        : zh
+          ? `自建 Business €667/月年付（<100 员工）解锁 6 共享项目与 SSO${startup && builders >= 20 ? '（20+ 编辑人数已超 <20 人初创门槛）' : ''}；外部密钥须 Enterprise。`
+          : `Self-hosted Business (€667/mo annual, <100 staff) unlocks 6 shared projects & SAML SSO${startup && builders >= 20 ? ' (20+ builders exceeds the <20 total-staff Startup cap)' : ''}.`;
+    } else {
+      n8nCost = vpsCost;
+      n8nPlan = zh ? 'Community 自建 ($24 VPS)' : 'Community Self-Host ($24 VPS)';
+      n8nCostLabel = zh ? '$24/月 (VPS)' : '$24/mo (VPS)';
+      n8nNote = zh
+        ? 'SUL 1.0 内部自建免授权费（限单人工作区、无共享/SSO）；社区队列模式勿用 S3 二进制存储。'
+        : 'SUL 1.0 internal self-hosting has $0 software fee (single-owner workspace, no SSO; omit paid-only S3 binary storage).';
+    }
+
+    const maxVal = Math.max(wmCost, n8nCost ?? 0, 260);
+    let deltaText: string;
+    if (n8nCost === null) {
+      deltaText = zh
+        ? `启用外部密钥库时，Windmill ${wmCostLabel}（${wmPlan}），n8n 必须 ${n8nQuoteText}。`
+        : `For External Secrets & audit logs, Windmill ${wmCostLabel} (${wmPlan}) vs n8n ${n8nQuoteText}.`;
+    } else {
+      const diff = n8nCost - wmCost;
+      if (diff > 0) {
+        deltaText = zh
+          ? `均计 $24 VPS：Windmill ${wmCostLabel} 对比 n8n ${n8nCostLabel}，Windmill 每月省约 $${diff.toLocaleString()}`
+          : `With $24 VPS each: Windmill ${wmCostLabel} costs ~$${diff.toLocaleString()}/mo less than n8n ${n8nCostLabel}`;
+      } else if (diff < 0) {
+        deltaText = zh
+          ? `均计 $24 VPS：${builders} 人超 Windmill 10 人 SSO 上限且享 n8n 初创半价时，n8n ${n8nCostLabel} 较 Windmill ${wmCostLabel} 低约 $${Math.abs(diff).toLocaleString()}/月`
+          : `With $24 VPS each: past Windmill’s 10-user OAuth cap with n8n Startup 50% off, n8n ${n8nCostLabel} runs ~$${Math.abs(diff).toLocaleString()}/mo less than Windmill ${wmCostLabel}`;
+      } else if (sharing || saml) {
+        deltaText = zh
+          ? `均计 $24 VPS：${builders} 名开发叠加 n8n 初创五折时，两家月成本恰好持平（Windmill ${wmCostLabel} 对比 n8n ${n8nCostLabel}）`
+          : `With $24 VPS each: at ${builders} ${builderWord} with n8n Startup 50% off, both break even (Windmill ${wmCostLabel} vs n8n ${n8nCostLabel})`;
+      } else {
+        deltaText = zh
+          ? `无需共享与 SSO 时，两家 4 GB VPS 自建均约 $24/月服务器费`
+          : `Without team sharing or SSO, both self-host on a ~$24/mo 4 GB VPS`;
+      }
+    }
+
+    const n8nCopyRef = n8nCost === null ? n8nQuoteText : `${n8nPlan} ${n8nCostLabel}`;
+    const n8nWins = n8nCost !== null && n8nCost < wmCost;
+    return {
+      sliderFormatted: zh ? `${builders} 名工程师` : `${builders} ${builderWord}`,
+      bars: [
+        {
+          id: 'windmill',
+          name: 'Windmill',
+          planBadge: wmPlan,
+          costLabel: wmCostLabel,
+          note: wmNote,
+          percent: Math.max(6, (wmCost / maxVal) * 100),
+          dot: wmNeedsEe ? 'caution' : 'good',
+          tone: wmNeedsEe && n8nWins ? 'muted' : 'ink',
+        },
+        {
+          id: 'n8n',
+          name: 'n8n',
+          planBadge: n8nPlan,
+          costLabel: n8nCostLabel,
+          note: n8nNote,
+          percent: n8nCost === null ? 0 : Math.max(6, (n8nCost / maxVal) * 100),
+          dot: n8nCost === null || (sharing && !wmNeedsEe) ? 'bad' : n8nWins ? 'good' : 'caution',
+          tone: n8nCost === null || (sharing && !wmNeedsEe) ? 'warn' : n8nWins ? 'ink' : 'muted',
+          statusBadge: n8nCost === null
+            ? { text: zh ? '须联系销售' : 'Enterprise only', variant: 'bad' }
+            : !wmNeedsEe && sharing
+              ? startup && builders < 20
+                ? { text: zh ? '~€333.5 初创五折' : '~€333.5 Startup', variant: 'warn' }
+                : { text: zh ? '€667 团队门槛' : '€667 Biz cliff', variant: 'warn' }
+              : undefined,
+        },
+      ],
+      deltaText,
+      copyText: zh
+        ? `Windmill 对比 n8n（${builders} 人${sharing ? '，共享+OAuth' : ''}${saml ? '，SAML' : ''}${externalSecrets ? '，外部密钥' : ''}${startup ? '，<20人初创' : ''}）：Windmill ${wmCostLabel}（${wmPlan}）对 n8n ${n8nCopyRef}。https://dceniac.com/zh/oss/vs/windmill-vs-n8n/`
+        : `Windmill vs n8n (${builders} ${builderWord}${sharing ? ', sharing+OAuth' : ''}${saml ? ', SAML' : ''}${externalSecrets ? ', External Secrets' : ''}${startup ? ', <20 staff' : ''}): Windmill ${wmCostLabel} (${wmPlan}) vs n8n ${n8nCopyRef}. https://dceniac.com/oss/vs/windmill-vs-n8n/`,
     };
   }
 
