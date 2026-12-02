@@ -1,15 +1,13 @@
 'use client';
 
 import React from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, ChevronRight, ExternalLink, SlidersHorizontal } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { ALL_FACTS, Dot, OssCta, OssLogo, OssProjectView, RowFactKey } from '@/components/OssParts';
 import { LicenseWatchSubscribe } from '@/components/LicenseWatchSubscribe';
-import { ChatwootCalculator } from '@/components/ChatwootCalculator';
-import { JupyterHubCalculator } from '@/components/JupyterHubCalculator';
-import { LiveKitCalculator } from '@/components/LiveKitCalculator';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -18,6 +16,16 @@ import type { GuideSummary } from '@/types/guide';
 import { useI18n, localePath, type Language } from '@/lib/i18n';
 import { pageGraph, SITE_URL, webPageNode } from '@/lib/schema';
 import { cn } from '@/lib/utils';
+
+const ChatwootCalculator = dynamic(() =>
+  import('@/components/ChatwootCalculator').then((m) => m.ChatwootCalculator)
+);
+const JupyterHubCalculator = dynamic(() =>
+  import('@/components/JupyterHubCalculator').then((m) => m.JupyterHubCalculator)
+);
+const LiveKitCalculator = dynamic(() =>
+  import('@/components/LiveKitCalculator').then((m) => m.LiveKitCalculator)
+);
 
 export interface OssFitView {
   considerIf: string;
@@ -147,7 +155,7 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
       <ReadingProgressBar />
       <Navbar active="industries" />
 
-      <main className="mx-auto w-full max-w-[860px] flex-1 px-5 pt-10 sm:px-10 sm:pt-16">
+      <main id="main-content" className="mx-auto w-full max-w-[860px] flex-1 px-5 pt-10 sm:px-10 sm:pt-16">
         <p className="mb-5 text-sm text-[var(--sub)]">
           <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
             {o.crumb}
@@ -158,8 +166,8 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
           </Link>
         </p>
 
-        <FadeUp className="flex items-center gap-4">
-          <OssLogo project={p} size={52} />
+        <div className="flex items-center gap-4">
+          <OssLogo project={p} size={52} lazy={false} />
           <div className="flex min-w-0 flex-wrap items-center gap-2.5">
             <h1 className="min-w-0 text-[clamp(26px,4vw,40px)] font-semibold leading-[1.16] tracking-[-0.02em]">
               {p.name}
@@ -171,21 +179,17 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
             )}
             {!p.confirmed && draftTag}
           </div>
-        </FadeUp>
+        </div>
 
-        <FadeUp delay={0.04}>
-          <p className="mt-4 text-[17px] text-[var(--sub)]">{p.what}</p>
-        </FadeUp>
+        <p className="mt-4 text-[17px] text-[var(--sub)]">{p.what}</p>
 
         {priceAnswer && (
-          <FadeUp delay={0.06}>
-            <p className="mt-3 text-base">
-              <span className="font-semibold">{o.priceAnswer}:</span> {priceAnswer}
-            </p>
-          </FadeUp>
+          <p className="mt-3 text-base">
+            <span className="font-semibold">{o.priceAnswer}:</span> {priceAnswer}
+          </p>
         )}
 
-        <FadeUp delay={0.08} className="mt-5 flex flex-wrap gap-2.5">
+        <div className="mt-5 flex flex-wrap gap-2.5">
           {p.compareHref && p.compareLabel && (
             <Button asChild variant="default">
               <Link href={p.compareHref}>
@@ -227,7 +231,7 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
               </a>
             </Button>
           )}
-        </FadeUp>
+        </div>
 
         {orderedGuides.length > 0 && (
           <div className="mt-6 space-y-3">
@@ -302,6 +306,8 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
                 alt={shot.alt}
                 width={shot.width}
                 height={shot.height}
+                loading="lazy"
+                decoding="async"
                 className="block h-auto w-full rounded-[14px] border border-[var(--line)]"
               />
               <figcaption className="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px] text-[var(--sub)]">
@@ -343,7 +349,7 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
                             href={s.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-md border border-[var(--line)] bg-[var(--wash)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--sub)] transition-colors hover:border-[var(--ink)]/35 hover:text-[var(--ink)]"
+                            className="inline-flex min-h-[26px] items-center gap-1 rounded-md border border-[var(--control-border)] bg-[var(--wash)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--sub)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
                           >
                             <span>{s.label}</span>
                             <ExternalLink aria-hidden="true" className="h-2.5 w-2.5 opacity-70" />

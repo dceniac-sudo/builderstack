@@ -25,15 +25,14 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { SpringTabsTrigger, Tabs, TabsList } from '@/components/ui/tabs';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from '@/components/ui/table';
 import { AnimatedBar, FadeUp, ReadingProgressBar, SourceCitationPill } from '@/components/motion/MotionPrimitives';
-import {
-  evaluateVsCalculator,
-  type AuditGroup,
-  type VsComparisonSummary,
-  type VsComparisonView,
-  type VsSideView,
+import { evaluateVsCalculator } from '@/lib/vs-calculator';
+import type {
+  AuditGroup,
+  VsComparisonSummary,
+  VsComparisonView,
+  VsSideView,
 } from '@/data/oss-vs';
 import { localePath, useI18n, type Language } from '@/lib/i18n';
 import { pageGraph, SITE_URL, webPageNode } from '@/lib/schema';
@@ -212,7 +211,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
               {side.monogram}
             </span>
             <div>
-              <CardTitle className="text-[18px]">{side.name}</CardTitle>
+              <CardTitle as="h2" className="text-[18px]">{side.name}</CardTitle>
               <p className="mt-0.5 text-[12.5px] text-[var(--sub)]">{side.tagline}</p>
             </div>
           </div>
@@ -335,10 +334,10 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
         )}
       </AnimatePresence>
 
-      <main className="mx-auto w-full max-w-[1040px] flex-1 px-5 pb-16 pt-8 sm:px-10 sm:pt-12">
+      <main id="main-content" className="mx-auto w-full max-w-[1040px] flex-1 px-5 pb-16 pt-8 sm:px-10 sm:pt-12">
         {/* Hero */}
         <section className="dot-fade relative -mx-5 border-b border-[var(--line)] px-5 pb-8 pt-2 sm:-mx-10 sm:px-10">
-          <FadeUp>
+          <div>
             <p className="relative flex flex-wrap items-center gap-2 text-[13px] text-[var(--sub)]">
               <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
                 {o.crumb}
@@ -352,12 +351,12 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                 {t.nav.comparisons}
               </Link>
             </p>
-          </FadeUp>
+          </div>
 
-          <FadeUp delay={0.05} className="relative mt-4">
+          <div className="relative mt-4">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="outline" className="font-mono text-[11px] text-[var(--sub)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
+                <span aria-hidden="true" className="dot-status h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
                 {o.checkedPrefix} {data.checkedAt} · {o.primarySourcesLabel}
               </Badge>
               <Badge variant="mono" className="text-[var(--sub)]">
@@ -374,7 +373,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
               {data.title}
             </h1>
             <p className="mt-2.5 max-w-[46rem] text-[16px] leading-[1.6] text-[var(--sub)]">{data.subtitle}</p>
-          </FadeUp>
+          </div>
         </section>
 
         <div className="mt-7 space-y-6">
@@ -393,7 +392,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <AlertTitle>{data.trap.title}</AlertTitle>
+                    <AlertTitle as="h2">{data.trap.title}</AlertTitle>
                     <SourceCitationPill citation={data.trap.citation} lang={lang} />
                   </div>
                   <AlertDescription>{data.trap.body}</AlertDescription>
@@ -426,10 +425,10 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                           onClick={() => applyPreset(p.id)}
                           aria-pressed={active}
                           className={cn(
-                            'inline-flex min-h-[36px] items-center rounded-md border px-2.5 py-1 font-mono text-[11.5px] font-medium transition-colors',
+                            'inline-flex min-h-[36px] items-center rounded-md border px-2.5 py-1 font-mono text-[11.5px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]',
                             active
-                              ? 'border-[var(--ink)] bg-[var(--ink)] text-white'
-                              : 'border-[var(--line)] bg-white text-[var(--sub)] hover:border-[var(--ink)]/40 hover:text-[var(--ink)]'
+                              ? 'border-[var(--ink)] bg-[var(--ink)] text-white forced-colors:border-[Highlight]'
+                              : 'border-[var(--control-border)] bg-white text-[var(--sub)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
                           )}
                         >
                           {p.label}
@@ -443,21 +442,29 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
               <CardContent className="grid grid-cols-1 gap-6 pt-5 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
                 <div className="space-y-5">
                   <div>
-                    <div className="mb-2.5 flex items-baseline justify-between gap-2">
-                      <span className="text-[13px] font-medium text-[var(--ink)]">{data.calc.sliderLabel}</span>
+                    <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                      <label
+                        id={`tco-slider-label-${data.slug}`}
+                        htmlFor={`tco-slider-${data.slug}`}
+                        className="text-[13px] font-medium text-[var(--ink)]"
+                      >
+                        {data.calc.sliderLabel}
+                      </label>
                       <Badge variant="mono" className="px-2.5 py-0.5 text-[12.5px] font-semibold tabular-nums">
                         {calcResult.sliderFormatted}
                       </Badge>
                     </div>
                     <Slider
+                      id={`tco-slider-${data.slug}`}
+                      aria-labelledby={`tco-slider-label-${data.slug}`}
                       value={[sliderValue]}
                       min={data.calc.min}
                       max={data.calc.max}
                       step={data.calc.step}
+                      valueText={calcResult.sliderFormatted}
                       onValueChange={(vals) => setSliderValue(vals[0] ?? data.calc.defaultSlider)}
-                      aria-label={data.calc.sliderLabel}
                     />
-                    <div className="mt-2 flex justify-between font-mono text-[11px] text-[#737370]">
+                    <div className="mt-1 flex justify-between font-mono text-[11px] text-[var(--muted)]">
                       {data.calc.scaleTicks.map((tick) => (
                         <span key={tick}>{tick}</span>
                       ))}
@@ -465,22 +472,34 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                   </div>
 
                   <div className="space-y-3 rounded-xl border border-[var(--line)] bg-[var(--wash)] p-3.5">
-                    {data.calc.toggles.map((tg, idx) => (
-                      <React.Fragment key={tg.key}>
-                        {idx > 0 && <Separator />}
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="text-[13.5px] font-medium text-[var(--ink)]">{tg.label}</div>
-                            <div className="text-[12px] text-[var(--sub)]">{tg.hint}</div>
+                    {data.calc.toggles.map((tg, idx) => {
+                      const toggleId = `tco-toggle-${data.slug}-${tg.key}`;
+                      const hintId = `${toggleId}-hint`;
+                      return (
+                        <React.Fragment key={tg.key}>
+                          {idx > 0 && <Separator />}
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="min-w-0">
+                              <label
+                                htmlFor={toggleId}
+                                className="block cursor-pointer text-[13.5px] font-medium text-[var(--ink)]"
+                              >
+                                {tg.label}
+                              </label>
+                              <div id={hintId} className="text-[12px] text-[var(--sub)]">
+                                {tg.hint}
+                              </div>
+                            </div>
+                            <Switch
+                              id={toggleId}
+                              aria-describedby={hintId}
+                              checked={!!toggles[tg.key]}
+                              onCheckedChange={(checked) => setToggles((prev) => ({ ...prev, [tg.key]: checked }))}
+                            />
                           </div>
-                          <Switch
-                            checked={!!toggles[tg.key]}
-                            onCheckedChange={(checked) => setToggles((prev) => ({ ...prev, [tg.key]: checked }))}
-                            aria-label={tg.label}
-                          />
-                        </div>
-                      </React.Fragment>
-                    ))}
+                        </React.Fragment>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -535,32 +554,56 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
             </Card>
           </FadeUp>
 
-          {/* Tabbed 6-Dimension Audit Matrix */}
+          {/* Filterable 6-Dimension Audit Matrix */}
           <FadeUp as="section" id="spec-matrix" delay={0.16} className="scroll-mt-32">
             <Card className="[overflow:clip]">
               <CardHeader className="border-b border-[var(--line)] bg-[var(--wash)] py-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <CardTitle as="h2" className="text-[17px]">{o.matrixTitle}</CardTitle>
+                    <CardTitle id="spec-matrix-heading" as="h2" className="text-[17px]">
+                      {o.matrixTitle}
+                    </CardTitle>
                     <p className="mt-0.5 text-[12.5px] text-[var(--sub)]">{o.matrixSub}</p>
                   </div>
-                  <Tabs className="min-w-0 max-w-full" value={matrixTab} onValueChange={(v) => setMatrixTab(v as AuditGroup)}>
-                    <TabsList>
-                      <SpringTabsTrigger value="all" active={matrixTab === 'all'} layoutId={`matrix-tab-${data.slug}`}>
-                        {o.tabAllDimensions}
-                      </SpringTabsTrigger>
-                      <SpringTabsTrigger value="license" active={matrixTab === 'license'} layoutId={`matrix-tab-${data.slug}`}>
-                        {o.tabLicenseSelfHost}
-                      </SpringTabsTrigger>
-                      <SpringTabsTrigger value="pricing" active={matrixTab === 'pricing'} layoutId={`matrix-tab-${data.slug}`}>
-                        {o.tabPricingEnterprise}
-                      </SpringTabsTrigger>
-                    </TabsList>
-                  </Tabs>
+                  <div
+                    role="group"
+                    aria-label={lang === 'zh' ? '按评估维度筛选对比表' : 'Filter audit matrix by dimension'}
+                    className="inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-lg border border-[var(--control-border)] bg-[#F5F5F2] p-0.5"
+                  >
+                    {(
+                      [
+                        { id: 'all', label: o.tabAllDimensions },
+                        { id: 'license', label: o.tabLicenseSelfHost },
+                        { id: 'pricing', label: o.tabPricingEnterprise },
+                      ] as { id: AuditGroup; label: string }[]
+                    ).map((item) => {
+                      const active = matrixTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setMatrixTab(item.id)}
+                          className={cn(
+                            'inline-flex min-h-[28px] items-center justify-center whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]',
+                            active
+                              ? 'border border-[var(--control-border)] bg-white text-[var(--ink)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] forced-colors:border-[Highlight]'
+                              : 'border border-transparent text-[var(--sub)] hover:text-[var(--ink)]'
+                          )}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </CardHeader>
 
-              <Table className="min-w-[680px]">
+              <Table
+                regionLabelledBy="spec-matrix-heading"
+                caption={o.matrixTitle}
+                className="min-w-[680px]"
+              >
                 <TableHeader>
                   <TableRow className="bg-white hover:bg-white">
                     <TableHead className="w-[24%]">{o.matrixColDimension}</TableHead>
@@ -571,14 +614,14 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                 <TableBody>
                   {filteredRows.map((row) => (
                     <TableRow key={row.dimension}>
-                      <TableCell>
+                      <TableRowHead className="font-normal">
                         <div className="font-medium text-[var(--ink)]">{row.dimension}</div>
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {row.citations.map((cit) => (
                             <SourceCitationPill key={cit.label + cit.url} citation={cit} lang={lang} />
                           ))}
                         </div>
-                      </TableCell>
+                      </TableRowHead>
                       <TableCell>
                         <div className="flex items-center gap-2 font-medium text-[var(--ink)]">
                           <Dot verdict={row.leftVerdict} />
@@ -611,7 +654,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                 <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
                   {data.faqs.map((item, idx) => (
                     <details key={item.q} className="group py-3.5" open={idx === 0}>
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[14.5px] font-medium text-[var(--ink)] marker:hidden">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[14.5px] font-medium text-[var(--ink)] marker:hidden [&::-webkit-details-marker]:hidden">
                         {item.q}
                         <ChevronDown
                           aria-hidden="true"

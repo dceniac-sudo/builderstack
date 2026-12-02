@@ -7,7 +7,6 @@ import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { LicenseWatchSubscribe } from '@/components/LicenseWatchSubscribe';
 import { Badge } from '@/components/ui/badge';
-import { FadeUp } from '@/components/motion/MotionPrimitives';
 import type { GuideSummary } from '@/types/guide';
 import { localePath, useI18n, type Language } from '@/lib/i18n';
 import { pageGraph, SITE_URL, webPageNode } from '@/lib/schema';
@@ -48,8 +47,8 @@ export const GuidesHubPage: React.FC<GuidesHubPageProps> = ({ guides }) => {
       />
       <Navbar active="guides" />
 
-      <main className="mx-auto w-full max-w-[1140px] flex-1 px-6 pb-16 pt-12 sm:px-10 sm:pt-14">
-        <FadeUp>
+      <main id="main-content" className="mx-auto w-full max-w-[1140px] flex-1 px-6 pb-16 pt-12 sm:px-10 sm:pt-14">
+        <div>
           <p className="mb-4 text-[13px] text-[var(--sub)]">
             <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
               {o.crumb}
@@ -58,14 +57,14 @@ export const GuidesHubPage: React.FC<GuidesHubPageProps> = ({ guides }) => {
             {t.nav.guides}
           </p>
           <Badge variant="outline" className="font-mono text-[11.5px] text-[var(--sub)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
+            <span aria-hidden="true" className="dot-status h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
             {g.hubBadge(guides.length, latestDate)}
           </Badge>
           <h1 className="mt-4 max-w-[820px] text-[clamp(28px,4vw,42px)] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--ink)]">
             {g.hubTitle}
           </h1>
           <p className="mt-3 max-w-[700px] text-[16px] text-[var(--sub)]">{g.hubSub}</p>
-        </FadeUp>
+        </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
           {guides.map((item) => (

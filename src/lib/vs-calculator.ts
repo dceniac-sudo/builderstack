@@ -1,0 +1,1288 @@
+import type { OssVerdict } from '@/types/oss';
+import type { Language } from '@/lib/i18n-path';
+
+export interface VsCalcBarView {
+  id: string;
+  name: string;
+  planBadge: string;
+  costLabel: string;
+  note: string;
+  percent: number;
+  dot: OssVerdict;
+  tone: 'ink' | 'muted' | 'good' | 'warn';
+  mutedCard?: boolean;
+  statusBadge?: { text: string; variant: 'good' | 'warn' | 'bad' | 'mono' };
+}
+
+export interface VsCalcResult {
+  sliderFormatted: string;
+  bars: VsCalcBarView[];
+  deltaText: string;
+  copyText: string;
+}
+
+// Pure Cost Calculation Engine for Each Comparison Pair (client-safe: imports zero static comparison data).
+export function evaluateVsCalculator(
+  slug: string,
+  sliderValue: number,
+  toggles: Record<string, boolean>,
+  lang: Language
+): VsCalcResult {
+  const zh = lang === 'zh';
+
+  if (slug === 'cal-vs-calendly') {
+    const seats = sliderValue;
+    const annual = toggles.annual ?? true;
+    const sso = toggles.sso ?? false;
+    const vps = toggles.vps ?? false;
+
+    let calCost = 0;
+    let calPlan = '';
+    let calNote = '';
+    if (sso) {
+      const rate = annual ? 28 : 37;
+      calCost = seats * rate;
+      calPlan = zh ? `Organizations ($${rate}/人)` : `Organizations ($${rate}/u)`;
+      calNote = zh ? '含 SAML SSO、SCIM、子团队管理与去品牌。' : 'Includes SAML SSO, SCIM provisioning & custom subdomain.';
+    } else if (seats === 1) {
+      calCost = 0;
+      calPlan = zh ? 'Individuals 个人免费' : 'Individuals Free';
+      calNote = zh ? '1 人不限预约类型、多日历同步与 Stripe。' : 'Unlimited event types, multiple calendars & Stripe at $0.';
+    } else {
+      const rate = annual ? 12 : 15;
+      calCost = seats * rate;
+      calPlan = zh ? `Teams ($${rate}/人)` : `Teams ($${rate}/u)`;
+      calNote = zh ? '含多人轮询排班、联合预约与路由表单。' : 'Round-robin assignments, collective events & routing forms.';
+    }
+
+    let clyCost = 0;
+    let clyPlan = '';
+    let clyNote = '';
+    if (sso) {
+      clyCost = seats > 50 ? Math.round((seats / 50) * 1250) : 1250;
+      clyPlan = zh ? 'Enterprise ($15k/年起)' : 'Enterprise ($15k/yr floor)';
+      clyNote = zh
+        ? 'SAML SSO 须签企业年度合同，折合每月约 $1,250 保底（50 席起步）。'
+        : 'SAML SSO & audit logs require ~$15,000/yr Enterprise contract (~50-seat floor).';
+    } else if (seats === 1) {
+      clyCost = annual ? 10 : 12;
+      clyPlan = zh ? `Standard ($${clyCost}/人)` : `Standard ($${clyCost}/u)`;
+      clyNote = zh ? 'Calendly 免费版限 1 种预约类型，对等多类型需升 Standard。' : 'Calendly Free caps at 1 event type; Standard unlocks multiple.';
+    } else {
+      const rate = annual ? 16 : 20;
+      clyCost = seats * rate;
+      clyPlan = zh ? `Teams ($${rate}/席)` : `Teams ($${rate}/seat)`;
+      clyNote = zh ? '团队轮询与 CRM 路由须购买 Teams 档。' : 'Teams tier required for round-robin routing & forms.';
+    }
+
+    const diyViable = seats === 1 && !sso;
+    const diyCost = vps ? 12 : 0;
+    const maxVal = Math.max(calCost, clyCost, 120);
+    const diff = clyCost - calCost;
+
+    const deltaText =
+      diff > 0
+        ? zh
+          ? `选 Cal.com Cloud 每月省 $${diff.toLocaleString()}（每年省 $${(diff * 12).toLocaleString()}）`
+          : `Save $${diff.toLocaleString()}/mo ($${(diff * 12).toLocaleString()}/yr) on Cal.com Cloud`
+        : diff < 0
+          ? zh
+            ? `此规模 Calendly 企业保底折算低 $${Math.abs(diff).toLocaleString()}/月（需谈约）`
+            : `Calendly Enterprise floor runs ~$${Math.abs(diff).toLocaleString()}/mo lower above ${annual ? 44 : 33} SSO seats`
+          : zh
+            ? '两套方案当前档位月费接近'
+            : 'Monthly baseline is tied';
+
+    return {
+      sliderFormatted: zh ? `${seats} 席位` : `${seats} ${seats === 1 ? 'seat' : 'seats'}`,
+      bars: [
+        {
+          id: 'cal',
+          name: 'Cal.com Cloud',
+          planBadge: calPlan,
+          costLabel: `$${calCost.toLocaleString()}/mo`,
+          note: calNote,
+          percent: Math.max(6, (calCost / maxVal) * 100),
+          dot: 'good',
+          tone: 'ink',
+        },
+        {
+          id: 'cly',
+          name: 'Calendly SaaS',
+          planBadge: clyPlan,
+          costLabel: sso && seats > 50 ? `~$${clyCost.toLocaleString()}/mo+` : `$${clyCost.toLocaleString()}/mo`,
+          note: clyNote,
+          percent: Math.max(6, (clyCost / maxVal) * 100),
+          dot: diff > 0 ? 'caution' : 'good',
+          tone: 'muted',
+        },
+        {
+          id: 'diy',
+          name: zh ? 'cal.diy MIT 自建' : 'cal.diy MIT Self-Host',
+          planBadge: diyViable ? (zh ? '仅个人非生产' : 'Personal non-prod') : zh ? '不支持团队/SSO' : 'Omitted for teams',
+          costLabel: diyViable ? `$${diyCost}/mo` : zh ? '不可行' : 'Not viable',
+          note: diyViable
+            ? zh
+              ? '个人单用免授权费，仅计入 Linux VPS 成本；正式生产请谨慎评估维护。'
+              : 'MIT self-host has $0 license fee for personal testing only.'
+            : zh
+              ? '官方 README 说明 cal.diy 移除了 Teams 轮询、路由及 SSO 且不建议用于团队生产。'
+              : 'README warns cal.diy is personal/non-prod and strips Teams, Routing & SSO.',
+          percent: diyViable ? Math.max(6, (diyCost / maxVal) * 100) : 0,
+          dot: diyViable ? 'caution' : 'bad',
+          tone: 'warn',
+          mutedCard: true,
+          statusBadge: {
+            text: diyViable ? (zh ? '限个人测试' : 'Solo test only') : zh ? '团队缺特性' : 'Blocked for teams',
+            variant: diyViable ? 'warn' : 'bad',
+          },
+        },
+      ],
+      deltaText,
+      copyText: `Cal.com vs Calendly (${seats} seats, ${annual ? 'annual' : 'monthly'}${sso ? ', SAML SSO' : ''}): Cal.com Cloud $${calCost}/mo vs Calendly $${clyCost}/mo — ${deltaText}. https://dceniac.com/oss/vs/cal-vs-calendly/`,
+    };
+  }
+
+  if (slug === 'n8n-vs-activepieces') {
+    const users = sliderValue;
+    const sharing = toggles.sharing ?? false;
+    const selfhost = toggles.selfhost ?? true;
+    const highExec = toggles.highExec ?? false;
+
+    const vpsCost = 24;
+    let n8nCost: number | null = vpsCost;
+    let n8nPlan = '';
+    let n8nCostLabel = '';
+    let n8nCopyLabel = '';
+    let n8nNote = '';
+
+    if (sharing && !selfhost) {
+      n8nCost = null;
+      n8nPlan = zh ? 'Cloud Enterprise（询价）' : 'Cloud Enterprise (custom quote)';
+      n8nCostLabel = n8nPlan;
+      n8nCopyLabel = n8nPlan;
+      n8nNote = zh
+        ? '云端 SSO 使用 Enterprise，需联系销售。Business 是自建套餐。'
+        : 'Managed n8n with SSO requires an Enterprise quote. Business is available for self-hosting.';
+    } else if (sharing) {
+      n8nCost = 720 + vpsCost; // €667/mo annual license at an assumed 1.08 USD/EUR plus the VPS.
+      n8nPlan = zh ? 'Business 自建 (€667/月年付 + VPS)' : 'Business Self-Hosted (€667/mo annual + VPS)';
+      n8nCostLabel = zh ? `~$${n8nCost}/月（含 $24 VPS）` : `~$${n8nCost}/mo (incl. $24 VPS)`;
+      n8nCopyLabel = `${n8nPlan} ${n8nCostLabel}`;
+      n8nNote = zh
+        ? '自建 Business €667/月（按年付）提供 6 个共享项目及 SSO。外部密钥库使用 Enterprise。'
+        : 'Self-hosted Business at €667/mo billed annually includes six shared projects and SSO. External secrets require Enterprise.';
+    } else if (selfhost) {
+      n8nCost = vpsCost;
+      n8nPlan = zh ? 'Community 社区自建 ($24 VPS)' : 'Community ($24 VPS)';
+      n8nCostLabel = zh ? '$24/月 (VPS)' : '$24/mo (VPS)';
+      n8nCopyLabel = zh ? '$24/月 ($24 VPS)' : '$24/mo ($24 VPS)';
+      n8nNote = zh
+        ? '社区版仅创建者与管理员看管流程，外部客户不得配置流程（SUL）。'
+        : 'Community limits edits to creator & owner; unlimited runs for internal SUL flows.';
+    } else if (highExec) {
+      n8nCost = 54; // Cloud Pro €50 annual
+      n8nPlan = zh ? 'Cloud Pro (€50/月年付 ≈ $54)' : 'Cloud Pro (€50/mo ann ≈ $54)';
+      n8nCostLabel = zh ? '~$54/月 (€50 年付)' : '~$54/mo (€50 ann)';
+      n8nCopyLabel = zh ? 'Cloud Pro ~$54/月 (€50/月年付)' : 'Cloud Pro ~$54/mo (€50/mo annual)';
+      n8nNote = zh
+        ? 'n8n 云 Pro（€50/月年付）含 10,000 次月执行和 3 个共享项目。云端 SAML SSO 需 Enterprise。'
+        : 'n8n Cloud Pro (€50/mo annual) includes 10k runs/mo and 3 shared projects. Cloud SAML SSO requires Enterprise.';
+    } else {
+      n8nCost = 22; // Cloud Starter €20 annual
+      n8nPlan = zh ? 'Cloud Starter (€20/月年付 ≈ $22)' : 'Cloud Starter (€20/mo ann ≈ $22)';
+      n8nCostLabel = zh ? '~$22/月 (€20 年付)' : '~$22/mo (€20 ann)';
+      n8nCopyLabel = zh ? 'Cloud Starter ~$22/月 (€20/月年付)' : 'Cloud Starter ~$22/mo (€20/mo annual)';
+      n8nNote = zh
+        ? 'n8n 云 Starter（€20/月年付）含 2,500 次月执行和 1 个共享项目。云端 SAML SSO 需 Enterprise。'
+        : 'n8n Cloud Starter (€20/mo annual) includes 2.5k runs/mo and 1 shared project. Cloud SAML SSO requires Enterprise.';
+    }
+
+    const apOver25 = (sharing || !selfhost) && users > 25;
+    let apCost = vpsCost;
+    let apPlan = '';
+    let apCostLabel = '';
+    let apCopyLabel = '';
+    let apNote = '';
+
+    if (selfhost && !sharing) {
+      apCost = vpsCost;
+      apPlan = zh ? 'MIT 核心自建 ($24 VPS)' : 'MIT Self-Host ($24 VPS)';
+      apCostLabel = zh ? '$24/月 (VPS)' : '$24/mo (VPS)';
+      apCopyLabel = zh ? '$24/月 ($24 VPS)' : '$24/mo ($24 VPS)';
+      apNote = zh
+        ? '剥离 packages/ee 后采用纯 MIT Expat；可自由部署内部商业流程（生产环境另需 S3 对象存储）。'
+        : 'OSI MIT core outside packages/ee; unlimited internal workflows on your 4 GB host (production also needs S3 object storage).';
+    } else if (apOver25) {
+      apCost = 200; // bar baseline only; labels never print exact $200/mo
+      apPlan = zh ? '企业定制 Custom ($200+/月 · 超25人)' : 'Custom ($200+/mo · >25u)';
+      apCostLabel = zh ? 'Custom ($200+/月)' : 'Custom ($200+/mo)';
+      apCopyLabel = zh ? 'Custom ($200+/月，超25人)' : 'Custom ($200+/mo, >25 users)';
+      apNote = zh
+        ? 'Team 每月 $200（年付 $166.67）最多包干 25 人、每月 5 万积分；第 26 人起须联系销售签企业定制 Custom 合同。'
+        : 'Team ($200/mo monthly · $166.67 annual) caps at 25 users and 50k credits/mo; 26+ users require Custom Enterprise pricing.';
+    } else if (sharing || users > 5) {
+      apCost = 200 + (selfhost ? vpsCost : 0);
+      apPlan = selfhost
+        ? zh ? 'Team 自建 ($200/月 + VPS)' : 'Team Self-Hosted ($200/mo + VPS)'
+        : zh ? 'Team ($200/月 · 年付 $166.67)' : 'Team ($200/mo · $166.67 ann)';
+      apCostLabel = selfhost
+        ? zh ? `$${apCost}/月（含 $${vpsCost} VPS）` : `$${apCost}/mo (incl. $${vpsCost} VPS)`
+        : zh ? '$200/月 (年付 $166.67)' : '$200/mo ($166.67 ann)';
+      apCopyLabel = selfhost
+        ? `${apPlan} ${apCostLabel}`
+        : zh ? 'Team $200/月 (年付 $166.67/月)' : 'Team $200/mo ($166.67/mo annual)';
+      apNote = zh
+        ? 'Team 每月 $200（年付 $166.67）含 25 用户、无限共享项目、标准角色与 SSO，每月封顶 5 万积分（超出 $0.007/积分）；自建另需 S3 存储，超出 25 人须谈企业定制。'
+        : 'Team $200/mo monthly ($166.67/mo annual) covers up to 25 users, shared projects & SSO, capped at 50k credits/mo ($0.007/credit overage); self-hosting also needs S3 storage. Custom pricing above 25 users.';
+    } else {
+      apCost = 20;
+      apPlan = zh ? 'Plus ($20/月 · 年付 $16.67 · 5人)' : 'Plus ($20/mo · $16.67 ann · 5u)';
+      apCostLabel = zh ? '$20/月 (年付 $16.67)' : '$20/mo ($16.67 ann)';
+      apCopyLabel = zh ? 'Plus $20/月 (年付 $16.67/月)' : 'Plus $20/mo ($16.67/mo annual)';
+      apNote = zh
+        ? '云端 Plus 每月 $20（年付 $16.67）封顶 5 用户、每月 1 万积分，支持自带 AI Key。'
+        : 'Cloud Plus is $20/mo monthly ($16.67/mo annual) for up to 5 users and 10k credits/mo with BYO AI key.';
+    }
+
+    const maxVal = Math.max(n8nCost ?? 0, apCost, 220);
+    let deltaText: string;
+    if (n8nCost === null) {
+      const apEstimate = apOver25 ? apCostLabel : apCopyLabel;
+      deltaText = zh
+        ? `云端 SSO 使用 n8n ${n8nCostLabel}。Activepieces ${apEstimate}。`
+        : `Cloud SSO requires n8n ${n8nCostLabel}. Activepieces: ${apEstimate}.`;
+    } else if (sharing) {
+      deltaText = apOver25
+        ? zh
+          ? `n8n 自建 Business ${n8nCostLabel}。Activepieces 超过 25 人使用 ${apCostLabel}。`
+          : `n8n self-hosted Business: ${n8nCostLabel}. Activepieces requires ${apCostLabel} above 25 users.`
+        : zh
+          ? `两家均计入自建 VPS。n8n ${n8nCostLabel} 对 Activepieces ${apCostLabel}，每月估计相差 $${n8nCost - apCost}。`
+          : `With a VPS for each tool, n8n ${n8nCostLabel} costs about $${n8nCost - apCost} more per month than Activepieces ${apCostLabel}.`;
+    } else {
+      deltaText = selfhost
+        ? zh
+          ? '无 SSO 与跨人协作要求时，两者 4 GB VPS 自建均约 $24/月服务器成本'
+          : 'On a self-hosted 4 GB VPS without team SSO, both cost only ~$24/mo infra'
+        : apOver25
+          ? zh
+            ? `云端超 25 人时 Activepieces 须转企业定制 Custom ($200+/月)；无共享/SSO 的 n8n ${n8nCopyLabel}`
+            : `Above 25 users on Cloud, Activepieces requires Custom ($200+/mo) vs n8n ${n8nCopyLabel}`
+          : users <= 5
+            ? zh
+              ? `云端 5 人以内无共享时：n8n ${n8nCopyLabel} 对比 Activepieces ${apCopyLabel}`
+              : `Under 5 users on Cloud without SSO: n8n ${n8nCopyLabel} vs Activepieces ${apCopyLabel}`
+            : zh
+              ? `无需共享与 SSO 时，n8n ${n8nCopyLabel} 低于 Activepieces ${apCopyLabel}`
+              : `Without an SSO requirement, n8n ${n8nCopyLabel} costs less than Activepieces ${apCopyLabel}`;
+    }
+
+    return {
+      sliderFormatted: zh ? `${users} 名成员` : `${users} ${users === 1 ? 'user' : 'users'}`,
+      bars: [
+        {
+          id: 'n8n',
+          name: 'n8n',
+          planBadge: n8nPlan,
+          costLabel: n8nCostLabel,
+          note: n8nNote,
+          percent: n8nCost === null ? 0 : Math.max(6, (n8nCost / maxVal) * 100),
+          dot: sharing ? 'caution' : 'good',
+          tone: sharing ? 'warn' : 'ink',
+        },
+        {
+          id: 'ap',
+          name: 'Activepieces',
+          planBadge: apPlan,
+          costLabel: apCostLabel,
+          note: apNote,
+          percent: Math.max(6, (apCost / maxVal) * 100),
+          dot: apOver25 ? 'caution' : 'good',
+          tone: apOver25 ? 'warn' : 'good',
+        },
+      ],
+      deltaText,
+      copyText: zh
+        ? `n8n 对比 Activepieces（${users} 人${sharing ? '，共享+SSO' : ''}${!selfhost ? '，云端' : ''}${!selfhost && highExec ? '，高频执行' : ''}）：n8n ${n8nCopyLabel} 对 Activepieces ${apCopyLabel}。https://dceniac.com/zh/oss/vs/n8n-vs-activepieces/`
+        : `n8n vs Activepieces (${users} users${sharing ? ', Team sharing + SSO' : ''}${!selfhost ? ', Cloud' : ''}${!selfhost && highExec ? ', >2.5k runs/mo' : ''}): n8n ${n8nCopyLabel} vs Activepieces ${apCopyLabel}. https://dceniac.com/oss/vs/n8n-vs-activepieces/`,
+    };
+  }
+
+  if (slug === 'papermark-vs-docsend') {
+    const seats = sliderValue;
+    const vdr = toggles.vdr ?? false;
+    const customDomain = toggles.customDomain ?? true;
+
+    const eurToUsd = 1.08;
+    let pmEur = 0;
+    let pmPlan = '';
+    if (vdr) {
+      const extra = Math.max(0, seats - 3);
+      pmEur = 99 + extra * 33;
+      pmPlan =
+        extra > 0
+          ? `Data Rooms (€99 + €33×${extra})`
+          : zh
+            ? 'Data Rooms (€99 · 含3席)'
+            : 'Data Rooms (€99 · 3 seats)';
+    } else if (seats === 1 && !customDomain) {
+      pmEur = 0;
+      pmPlan = zh ? 'Free (€0 · 限50份文档)' : 'Free (€0 · 50 docs)';
+    } else if (seats === 1) {
+      pmEur = 24;
+      pmPlan = zh ? 'Pro (€24 · 含1席)' : 'Pro (€24 · 1 seat)';
+    } else {
+      const extra = Math.max(0, seats - 3);
+      pmEur = 59 + extra * 20;
+      pmPlan =
+        extra > 0
+          ? `Business (€59 + €20×${extra})`
+          : zh
+            ? 'Business (€59 · 含3席)'
+            : 'Business (€59 · 3 seats)';
+    }
+    const pmUsd = Math.round(pmEur * eurToUsd);
+
+    let dsUsd = 0;
+    let dsPlan = '';
+    if (vdr) {
+      const extra = Math.max(0, seats - 3);
+      dsUsd = 180 + extra * 60;
+      dsPlan =
+        extra > 0
+          ? zh
+            ? `Advanced Data Rooms ($180 + ~$60×${extra})`
+            : `Adv. Data Rooms ($180 + ~$60×${extra})`
+          : zh
+            ? 'Advanced Data Rooms ($180 · 含3席)'
+            : 'Adv. Data Rooms ($180 · 3 seats)';
+    } else if (seats === 1 && !customDomain) {
+      dsUsd = 10;
+      dsPlan = zh ? 'Personal ($10/人)' : 'Personal ($10/u)';
+    } else if (seats <= 2) {
+      dsUsd = seats * 45;
+      dsPlan = zh ? 'Standard ($45/人)' : 'Standard ($45/u)';
+    } else {
+      const extra = Math.max(0, seats - 3);
+      dsUsd = 150 + extra * 50;
+      dsPlan =
+        extra > 0
+          ? `Advanced ($150 + ~$50×${extra})`
+          : zh
+            ? 'Advanced ($150 · 含3席)'
+            : 'Advanced ($150 · 3 seats)';
+    }
+
+    const selfInfraUsd = 35;
+    const maxVal = Math.max(pmUsd, dsUsd, 120);
+    const diff = dsUsd - pmUsd;
+    const deltaText =
+      diff > 0
+        ? zh
+          ? `Papermark Cloud 每月省约 $${diff}（按 1 EUR ≈ 1.08 USD 换算）`
+          : `Papermark Cloud saves ~$${diff}/mo ($${(diff * 12).toLocaleString()}/yr vs DocSend)`
+        : zh
+          ? '若无需去品牌且仅 1 人，DocSend Personal ($10) 起步低'
+          : 'Solo links without branding removal favor DocSend $10 Personal or Papermark €0 Free';
+
+    return {
+      sliderFormatted: zh ? `${seats} 名成员` : `${seats} ${seats === 1 ? 'seat' : 'seats'}`,
+      bars: [
+        {
+          id: 'pm',
+          name: 'Papermark Cloud',
+          planBadge: pmPlan,
+          costLabel: pmEur === 0 ? '€0/mo ($0)' : `€${pmEur}/mo (~$${pmUsd})`,
+          note: vdr
+            ? zh
+              ? '含无限资料室、NDA、动态水印及精细文件权限（按年计费口径）。'
+              : 'Unlimited data rooms, NDA gating, dynamic watermarks & permissions (annual rate).'
+            : pmEur === 0
+              ? zh
+                ? '免费版含 1 席、最多 50 份文档，带默认 Papermark 标识。'
+                : 'Free tier covers 1 seat and up to 50 docs with default branding.'
+              : zh
+                ? 'Pro 去官方标；Business 起含自定义域名、Webhook 与 MCP。'
+                : 'Branding removed on Pro; custom domain, webhooks & MCP from Business.',
+          percent: Math.max(6, (pmUsd / maxVal) * 100),
+          dot: 'good',
+          tone: 'ink',
+        },
+        {
+          id: 'ds',
+          name: 'DocSend (Annual)',
+          planBadge: dsPlan,
+          costLabel: `$${dsUsd}/mo`,
+          note: vdr
+            ? zh
+              ? '含 3 人基础配额，超额席位按人月加收，支持 M&A 自动编号。'
+              : 'Includes 3 users + extra seat fees; M&A file indexing & group visitor perms.'
+            : zh
+              ? '自定义品牌与多文件分享须升 Standard ($45/人/月) 起。'
+              : 'Custom branding & multi-file sharing push past Personal to $45/u Standard.',
+          percent: Math.max(6, (dsUsd / maxVal) * 100),
+          dot: diff > 0 ? 'caution' : 'good',
+          tone: 'muted',
+        },
+        {
+          id: 'pm-self',
+          name: zh ? 'Papermark AGPL 自建' : 'Papermark AGPL Self-Host',
+          planBadge: zh ? '多云组件基础成本' : 'External cloud stack',
+          costLabel: `~$${selfInfraUsd}/mo`,
+          note: zh
+            ? '需自配 Postgres、S3/Blob、Resend 邮件与 Tinybird 数据分析（ee/ 目录仍闭源）。'
+            : 'Requires Postgres, AWS S3/Vercel Blob, Resend email & Tinybird CLI.',
+          percent: Math.max(6, (selfInfraUsd / maxVal) * 100),
+          dot: 'caution',
+          tone: 'warn',
+          mutedCard: true,
+          statusBadge: { text: zh ? '运维门槛高' : '4 external deps', variant: 'warn' },
+        },
+      ],
+      deltaText,
+      copyText: `Papermark vs DocSend (${seats} seats${vdr ? ', VDR + NDA' : ''}): Papermark Cloud €${pmEur}/mo (~$${pmUsd}) vs DocSend ~$${dsUsd}/mo. https://dceniac.com/oss/vs/papermark-vs-docsend/`,
+    };
+  }
+
+  if (slug === 'appsmith-vs-retool') {
+    const staff = sliderValue;
+    const builders = Math.max(2, Math.round(staff * 0.2));
+    const viewers = staff - builders;
+    const auditLogs = toggles.auditLogs ?? toggles.biz ?? false;
+    const customRoles = toggles.customRoles ?? false;
+    const sso = toggles.sso ?? false;
+    const selfhost = toggles.selfhost ?? true;
+
+    const asNeedsBiz = auditLogs || customRoles;
+    const asNeedsEnt = sso || (staff > 99 && (asNeedsBiz || !selfhost));
+    const rtNeedsEnt = sso || customRoles;
+
+    let asCost = 0;
+    let asPlan = '';
+    if (asNeedsEnt) {
+      asCost = 2500 + (selfhost ? 40 : 0);
+      asPlan = selfhost
+        ? zh ? 'Enterprise 自建 ($2,500/月 + $40 主机)' : 'Enterprise Self-Hosted ($2,500/mo + $40 VM)'
+        : zh ? 'Enterprise ($2,500/月 100人)' : 'Enterprise ($2,500/mo · 100u)';
+    } else if (asNeedsBiz) {
+      asCost = staff * 15 + (selfhost ? 40 : 0);
+      asPlan = selfhost
+        ? zh
+          ? `Business 自建 ($15×${staff} + $40主机)`
+          : `Biz Self-Host ($15×${staff} + $40 VM)`
+        : zh
+          ? `Business ($15 × ${staff})`
+          : `Business ($15/u × ${staff})`;
+    } else if (selfhost) {
+      asCost = 40;
+      asPlan = zh ? 'CE 自建 ($40 · 8GB 主机)' : 'CE Self-Host ($40 8 GB VM)';
+    } else {
+      asCost = staff <= 5 ? 0 : staff * 15;
+      asPlan = staff <= 5 ? (zh ? 'Cloud Free ($0)' : 'Cloud Free ($0)') : zh ? `Business ($15 × ${staff})` : `Business ($15/u × ${staff})`;
+    }
+    const asCostLabel = zh ? `$${asCost.toLocaleString()}/月` : `$${asCost.toLocaleString()}/mo`;
+
+    let rtCost: number | null = null;
+    let rtPlan = '';
+    let rtCostLabel = '';
+    if (rtNeedsEnt) {
+      rtPlan = 'Enterprise';
+      rtCostLabel = zh ? 'Enterprise 另行报价' : 'Enterprise (Custom quote)';
+    } else if (auditLogs) {
+      rtCost = builders * 50 + viewers * 15;
+      rtPlan = zh ? `Business 年付 ($50×${builders} + $15×${viewers})` : `Biz Annual ($50×${builders}b + $15×${viewers}u)`;
+      rtCostLabel = zh ? `$${rtCost.toLocaleString()}/月 (按年计费)` : `$${rtCost.toLocaleString()}/mo (annual)`;
+    } else if (staff <= 5) {
+      rtCost = 0;
+      rtPlan = zh ? 'Free ($0 限5人)' : 'Free ($0 up to 5u)';
+      rtCostLabel = zh ? '$0/月' : '$0/mo';
+    } else {
+      rtCost = builders * 10 + viewers * 5;
+      rtPlan = zh ? `Team 年付 ($10×${builders} + $5×${viewers})` : `Team Annual ($10×${builders}b + $5×${viewers}u)`;
+      rtCostLabel = zh ? `$${rtCost.toLocaleString()}/月 (按年计费)` : `$${rtCost.toLocaleString()}/mo (annual)`;
+    }
+
+    const maxVal = Math.max(asCost, rtCost ?? 0, 300);
+    const difference = rtCost === null ? null : rtCost - asCost;
+    const appsmithEstimate = asNeedsEnt
+      ? `Appsmith Enterprise ${asCostLabel}${selfhost ? (zh ? '（$2,500 授权 + $40 主机）' : ' ($2,500 license + $40 VM)') : ''}`
+      : `Appsmith ${asCostLabel}`;
+    const estimates = zh ? `${appsmithEstimate}，Retool ${rtCostLabel}。` : `${appsmithEstimate}. Retool ${rtCostLabel}.`;
+    const planContext = sso
+      ? (zh ? '启用 SAML SSO 时，' : 'With SAML SSO, ')
+      : asNeedsEnt
+        ? (zh ? 'Appsmith Business 最多 99 人。' : 'Appsmith Business caps at 99 staff. ')
+        : '';
+
+    let deltaText = `${planContext}${estimates}`;
+    if (asCost === 0 && rtCost === 0) {
+      deltaText = zh ? '两家云端免费档均为 $0/月，最多 5 人。' : 'Both cloud plans cost $0/mo for up to 5 staff.';
+    } else if (difference === 0) {
+      deltaText += zh ? '两家的月均估算相同。' : ' Both have the same monthly estimate.';
+    } else if (difference !== null) {
+      const cheaper = difference > 0 ? 'Appsmith' : 'Retool';
+      const savings = `$${Math.abs(difference).toLocaleString()}`;
+      deltaText += zh ? `${cheaper} 每月少花 ${savings}。` : ` ${cheaper} costs ${savings} less per month.`;
+    }
+    const retoolCopy = rtCost === null ? rtCostLabel : zh ? `${rtCostLabel}（${rtPlan}）` : `${rtCostLabel} (${rtPlan})`;
+
+    return {
+      sliderFormatted: zh ? `${staff} 人（${builders}搭建/${viewers}使用）` : `${staff} staff (${builders} builders / ${viewers} users)`,
+      bars: [
+        {
+          id: 'as',
+          name: 'Appsmith',
+          planBadge: asPlan,
+          costLabel: asCostLabel,
+          note: sso
+            ? zh
+              ? 'SAML/OIDC SSO 与 SCIM 只开放给每月 2,500 美元（含 100 人）的企业版。'
+              : 'SAML/OIDC SSO & SCIM sit in the $2,500/mo Enterprise tier (100 users included).'
+            : asNeedsEnt
+              ? zh
+                ? 'Business 最多 99 人，100 人起使用 Enterprise，订阅费从 $2,500/月起。'
+                : 'Business caps at 99 users. Enterprise starts at $2,500/mo for 100 users.'
+            : selfhost && !asNeedsBiz
+              ? zh
+                ? '使用 appsmith-ce Apache-2.0 镜像不限人头数，仅需 8 GB 内存服务器费用。'
+                : 'Apache-2.0 appsmith-ce self-hosting removes seat fees on an 8 GB RAM host.'
+              : !asNeedsBiz && !selfhost && staff <= 5
+                ? zh
+                  ? 'Appsmith 官方云免费档支持最多 5 人与 3 个 Git 仓库。'
+                  : 'Appsmith Cloud Free covers up to 5 users and 3 Git repos at $0.'
+                : zh
+                  ? 'Business 每人 $15 统一价含操作审计日志、Git 无限仓库与细粒度自定义角色（Granular Custom Roles）。'
+                  : 'Business at $15/user adds Audit Logs, unlimited Git & Granular Custom Roles (RBAC).',
+          percent: Math.max(6, (asCost / maxVal) * 100),
+          dot: asNeedsEnt ? 'caution' : 'good',
+          tone: 'ink',
+        },
+        {
+          id: 'rt',
+          name: 'Retool (Annual)',
+          planBadge: rtPlan,
+          costLabel: rtCostLabel,
+          note: rtNeedsEnt
+            ? zh
+              ? '完整管理员角色权限、Git 版本管理与 SAML SSO/SCIM 使用 Enterprise。Business 已提供应用和数据权限。'
+              : 'Enterprise covers full admin role scopes, Git and SAML SSO/SCIM. App and data permissions are available on Business.'
+            : auditLogs
+              ? zh
+                ? 'Retool Business（搭建者 $50 + 使用者 $15，按年计费）包含审计日志与应用和数据权限。'
+                : 'Retool Business ($50/builder + $15/end-user, billed annually) includes audit logs and app/data permissions.'
+              : zh
+                ? '按搭建者（$10/$50）+ 日常使用者（$5/$15）按年计费报价叠加扣费（月付单价更高）。'
+                : 'Annual billing rates combine builders ($10/$50) and daily end-users ($5/$15); monthly billing is higher.',
+          percent: rtCost === null ? 0 : Math.max(6, (rtCost / maxVal) * 100),
+          dot: difference === null || difference > 0 ? 'caution' : 'good',
+          tone: 'muted',
+        },
+      ],
+      deltaText,
+      copyText: zh
+        ? `Appsmith 对比 Retool（${staff} 人）：Appsmith ${asCostLabel}（${asPlan}）对 Retool ${retoolCopy}。https://dceniac.com/zh/oss/vs/appsmith-vs-retool/`
+        : `Appsmith vs Retool (${staff} staff): Appsmith ${asCostLabel} (${asPlan}) vs Retool ${retoolCopy}. https://dceniac.com/oss/vs/appsmith-vs-retool/`,
+    };
+  }
+
+  // =========================================================================
+  // 6. Uptime Kuma vs Better Stack
+  // =========================================================================
+  if (slug === 'uptime-kuma-vs-better-stack') {
+    const responders = sliderValue;
+    const whiteLabel = toggles.whiteLabel ?? true;
+    const visitorSso = toggles.visitorSso ?? false;
+    const haPair = toggles.haPair ?? true;
+
+    const ukCost = haPair ? 15 : 6;
+    const ukPlan = haPair
+      ? zh
+        ? 'MIT 自建 ($0 + 2×$6 VPS + SMS)'
+        : 'MIT ($0 + 2×$6 VPS + SMS)'
+      : zh
+        ? 'MIT 自建 ($0 + $6 VPS)'
+        : 'MIT ($0 + 1×$6 VPS)';
+    const ukCostLabel = zh ? `$${ukCost}/月` : `$${ukCost}/mo`;
+    const ukNote = visitorSso
+      ? zh
+        ? '纯 MIT 无限监控与去品牌状态页免软件费；访客 SSO 须前置接入 Cloudflare Access 等反代鉴权（禁挂 NFS）。'
+        : 'Unlimited MIT monitors & zero-branding pages; add Cloudflare Access / OAuth2-Proxy in front for status-page SSO (never mount NFS).'
+      : haPair
+        ? zh
+          ? '按两台异地 $6 本地 SSD 小主机互检防单点漏报 + ~$3 Twilio 短信计入（禁挂 NFS，不含电话轮班表）。'
+          : '2 independent $6 local-SSD VPS hosts cross-monitoring + ~$3/mo Twilio SMS buffer (NFS unsupported; no native phone rotation calendar).'
+        : zh
+          ? '单台 $6 本地 SSD VPS 自建可满足基础监控，但单节点断网时会有误报与漏报风险（禁挂 NFS）。'
+          : 'Single $6 local-SSD VPS covers basic checks at $0 software cost; single-node outage or blip can still miss/noise alerts (no NFS).';
+
+    const wlCost = whiteLabel ? 208 : 0;
+    const ssoCost = visitorSso ? 208 : 0;
+    const bsCost = responders * 29 + wlCost + ssoCost;
+    const bsAddonParts = [
+      whiteLabel ? (zh ? '+去标$208' : '+$208 WL') : '',
+      visitorSso ? (zh ? '+访客SSO$208' : '+$208 SSO') : '',
+    ].filter(Boolean);
+    const bsPlan = bsAddonParts.length > 0
+      ? `${zh ? '年付' : 'Annual'} ($29×${responders} ${bsAddonParts.join(' ')})`
+      : zh
+        ? `年付 ($29×${responders} 值班)`
+        : `Annual ($29×${responders} resp)`;
+    const bsCostLabel = zh ? `$${bsCost.toLocaleString()}/月` : `$${bsCost.toLocaleString()}/mo`;
+    const bsNote = zh
+      ? `按值班响应者年付 $29/人/月（月付 $34）算无限电话/SMS（仅 Slack 值班 $9）；${whiteLabel ? '含 $208/页去底部标；' : ''}${visitorSso ? '含 $208/页访客 SSO。' : '普通只读同事与 Google 登录 $0。'}`
+      : `$29/responder/mo annual ($34 monthly) for unlimited voice/SMS alerts ($9 Slack-only, $0 non-responders)${whiteLabel ? ' + $208/mo white-label' : ''}${visitorSso ? ' + $208/mo status-page SSO' : ''}.`;
+
+    const maxVal = Math.max(ukCost, bsCost, 120);
+    const diff = bsCost - ukCost;
+    const ssoCaveat = visitorSso
+      ? zh
+        ? '（注：Uptime Kuma 须前置 Cloudflare Access 等反代做访客 SSO）'
+        : ' (front Uptime Kuma with Cloudflare Access / OAuth2-Proxy for SSO)'
+      : '';
+    const deltaText = zh
+      ? `自建 Uptime Kuma（${ukCostLabel}）对比 Better Stack（${bsCostLabel} 年付）：每月少花 $${diff.toLocaleString()}，年省 $${(diff * 12).toLocaleString()}${ssoCaveat}`
+      : `Uptime Kuma (${ukCostLabel}) vs Better Stack (${bsCostLabel} annual): save $${diff.toLocaleString()}/mo ($${(diff * 12).toLocaleString()}/yr)${ssoCaveat}`;
+    const respWord = responders === 1 ? 'responder' : 'responders';
+
+    return {
+      sliderFormatted: zh ? `${responders} 名值班员` : `${responders} ${respWord}`,
+      bars: [
+        {
+          id: 'uk',
+          name: 'Uptime Kuma',
+          planBadge: ukPlan,
+          costLabel: ukCostLabel,
+          note: ukNote,
+          percent: Math.max(6, (ukCost / maxVal) * 100),
+          dot: 'good',
+          tone: 'ink',
+        },
+        {
+          id: 'bs',
+          name: zh ? 'Better Stack (年付)' : 'Better Stack (Annual)',
+          planBadge: bsPlan,
+          costLabel: bsCostLabel,
+          note: bsNote,
+          percent: Math.max(6, (bsCost / maxVal) * 100),
+          dot: 'caution',
+          tone: 'muted',
+        },
+      ],
+      deltaText,
+      copyText: zh
+        ? `Uptime Kuma 对比 Better Stack（${responders} 名值班${whiteLabel ? '，去品牌状态页' : ''}${visitorSso ? '，访客SSO' : ''}）：Uptime Kuma ${ukCostLabel}（${ukPlan}）对 Better Stack ${bsCostLabel}（${bsPlan}）。https://dceniac.com/zh/oss/vs/uptime-kuma-vs-better-stack/`
+        : `Uptime Kuma vs Better Stack (${responders} ${respWord}${whiteLabel ? ', white-label page' : ''}${visitorSso ? ', status-page SSO' : ''}): Uptime Kuma ${ukCostLabel} (${ukPlan}) vs Better Stack ${bsCostLabel} (${bsPlan}). https://dceniac.com/oss/vs/uptime-kuma-vs-better-stack/`,
+    };
+  }
+
+  // =========================================================================
+  // 7. Windmill vs n8n
+  // =========================================================================
+  if (slug === 'windmill-vs-n8n') {
+    const builders = sliderValue;
+    const sharing = toggles.sharing ?? true;
+    const saml = toggles.saml ?? false;
+    const externalSecrets = toggles.externalSecrets ?? false;
+    const startup = toggles.startup ?? false;
+
+    const vpsCost = 24;
+    const eurToUsd = 1.08;
+
+    const wmNeedsEe = saml || externalSecrets || (sharing && builders > 10);
+    const wmLicense = wmNeedsEe ? builders * 20 + 100 : 0; // $20/builder + 2 standard workers ($100)
+    const wmCost = wmLicense + vpsCost;
+    const wmPlan = wmNeedsEe
+      ? zh
+        ? `EE 自建 ($20×${builders} + $100 Worker + VPS)`
+        : `EE Self-Host ($20×${builders} + $100 workers + VPS)`
+      : zh
+        ? 'CE 自建 ($0 授权 + $24 VPS)'
+        : 'CE Self-Host ($0 + $24 VPS)';
+    const wmCostLabel = zh ? `$${wmCost.toLocaleString()}/月` : `$${wmCost.toLocaleString()}/mo`;
+    const builderWord = builders === 1 ? 'builder' : 'builders';
+    const wmNote = wmNeedsEe
+      ? zh
+        ? `含 2 个 2 GB Worker（$100/月）、${builders} 位开发（$${builders * 20}）、SAML/SCIM、审计日志与 Vault/AWS 外部密钥。${startup && builders < 10 ? '（若总员工<10且年收<$250k 可看官方 Pro 档）' : ''}`
+        : `Includes 2× 2 GB workers ($100/mo), ${builders} ${builderWord} ($${builders * 20}/mo), SAML/SCIM, audit logs & Vault/AWS external secrets.${startup && builders < 10 ? ' Pro plan available if <10 staff & <$250k revenue.' : ''}`
+      : sharing
+        ? zh
+          ? 'CE 免费含 3 个工作区、50 用户与最多 10 人内建 OAuth SSO（仅需 PG，官方 CE 镜像含专有代码）。'
+          : 'Windmill CE includes 3 workspaces, 50 users & built-in OAuth SSO for up to 10 users on a Postgres-only VPS (CE image bundles proprietary code).'
+        : zh
+          ? '单人自建仅付 4 GB Postgres VPS 费用；注意官方预编译 CE 镜像带专有条款。'
+          : 'Solo self-hosting pays only for your 4 GB Postgres VPS (note official CE images bundle non-public code).';
+
+    const n8nQuoteText = zh ? 'Enterprise（联系销售报价）' : 'Enterprise (Custom quote)';
+    let n8nCost: number | null = vpsCost;
+    let n8nPlan = '';
+    let n8nCostLabel = '';
+    let n8nNote = '';
+
+    if (externalSecrets) {
+      n8nCost = null;
+      n8nPlan = n8nQuoteText;
+      n8nCostLabel = n8nQuoteText;
+      n8nNote = zh
+        ? 'n8n 将 Vault/AWS 外部密钥库、日志流与多主 HA 划归 Enterprise（须联系销售报价，€667 Business 不含）。'
+        : 'n8n gates External Secrets (Vault/AWS/Azure), log streaming & multi-main HA to Enterprise (contact sales; not included in €667 Business).';
+    } else if (sharing || saml) {
+      const startupEligible = startup && builders < 20;
+      const licenseUsd = startupEligible ? Math.round(333.5 * eurToUsd) : Math.round(667 * eurToUsd); // ~€333.50 Startup vs €667 Biz
+      n8nCost = licenseUsd + vpsCost;
+      n8nPlan = startupEligible
+        ? zh
+          ? 'Startup 五折自建 (~€333.50/月 + VPS)'
+          : 'Startup 50% Off (~€333.50/mo + VPS)'
+        : zh
+          ? 'Business 自建 (€667/月年付 + VPS)'
+          : 'Business Self-Host (€667/mo ann + VPS)';
+      n8nCostLabel = zh ? `~$${n8nCost.toLocaleString()}/月（含 $24 VPS）` : `~$${n8nCost.toLocaleString()}/mo (incl. $24 VPS)`;
+      n8nNote = startupEligible
+        ? zh
+          ? '总员工 <20 人可申请 n8n Startup Plan 五折 Business（约 €333.50/月年付），含共享项目与 SAML SSO；S3 二进制存储仍限付费版。'
+          : 'Eligible under-20-staff teams halve Business to ~€333.50/mo annual (~$360) for shared projects & SAML SSO; External Secrets still require Enterprise.'
+        : zh
+          ? `自建 Business €667/月年付（<100 员工）解锁 6 共享项目与 SSO${startup && builders >= 20 ? '（20+ 编辑人数已超 <20 人初创门槛）' : ''}；外部密钥须 Enterprise。`
+          : `Self-hosted Business (€667/mo annual, <100 staff) unlocks 6 shared projects & SAML SSO${startup && builders >= 20 ? ' (20+ builders exceeds the <20 total-staff Startup cap)' : ''}.`;
+    } else {
+      n8nCost = vpsCost;
+      n8nPlan = zh ? 'Community 自建 ($24 VPS)' : 'Community Self-Host ($24 VPS)';
+      n8nCostLabel = zh ? '$24/月 (VPS)' : '$24/mo (VPS)';
+      n8nNote = zh
+        ? 'SUL 1.0 内部自建免授权费（限单人工作区、无共享/SSO）；社区队列模式勿用 S3 二进制存储。'
+        : 'SUL 1.0 internal self-hosting has $0 software fee (single-owner workspace, no SSO; omit paid-only S3 binary storage).';
+    }
+
+    const maxVal = Math.max(wmCost, n8nCost ?? 0, 260);
+    let deltaText: string;
+    if (n8nCost === null) {
+      deltaText = zh
+        ? `启用外部密钥库时，Windmill ${wmCostLabel}（${wmPlan}），n8n 必须 ${n8nQuoteText}。`
+        : `For External Secrets & audit logs, Windmill ${wmCostLabel} (${wmPlan}) vs n8n ${n8nQuoteText}.`;
+    } else {
+      const diff = n8nCost - wmCost;
+      if (diff > 0) {
+        deltaText = zh
+          ? `均计 $24 VPS：Windmill ${wmCostLabel} 对比 n8n ${n8nCostLabel}，Windmill 每月省约 $${diff.toLocaleString()}`
+          : `With $24 VPS each: Windmill ${wmCostLabel} costs ~$${diff.toLocaleString()}/mo less than n8n ${n8nCostLabel}`;
+      } else if (diff < 0) {
+        deltaText = zh
+          ? `均计 $24 VPS：${builders} 人超 Windmill 10 人 SSO 上限且享 n8n 初创半价时，n8n ${n8nCostLabel} 较 Windmill ${wmCostLabel} 低约 $${Math.abs(diff).toLocaleString()}/月`
+          : `With $24 VPS each: past Windmill’s 10-user OAuth cap with n8n Startup 50% off, n8n ${n8nCostLabel} runs ~$${Math.abs(diff).toLocaleString()}/mo less than Windmill ${wmCostLabel}`;
+      } else if (sharing || saml) {
+        deltaText = zh
+          ? `均计 $24 VPS：${builders} 名开发叠加 n8n 初创五折时，两家月成本恰好持平（Windmill ${wmCostLabel} 对比 n8n ${n8nCostLabel}）`
+          : `With $24 VPS each: at ${builders} ${builderWord} with n8n Startup 50% off, both break even (Windmill ${wmCostLabel} vs n8n ${n8nCostLabel})`;
+      } else {
+        deltaText = zh
+          ? `无需共享与 SSO 时，两家 4 GB VPS 自建均约 $24/月服务器费`
+          : `Without team sharing or SSO, both self-host on a ~$24/mo 4 GB VPS`;
+      }
+    }
+
+    const n8nCopyRef = n8nCost === null ? n8nQuoteText : `${n8nPlan} ${n8nCostLabel}`;
+    const n8nWins = n8nCost !== null && n8nCost < wmCost;
+    return {
+      sliderFormatted: zh ? `${builders} 名工程师` : `${builders} ${builderWord}`,
+      bars: [
+        {
+          id: 'windmill',
+          name: 'Windmill',
+          planBadge: wmPlan,
+          costLabel: wmCostLabel,
+          note: wmNote,
+          percent: Math.max(6, (wmCost / maxVal) * 100),
+          dot: wmNeedsEe ? 'caution' : 'good',
+          tone: wmNeedsEe && n8nWins ? 'muted' : 'ink',
+        },
+        {
+          id: 'n8n',
+          name: 'n8n',
+          planBadge: n8nPlan,
+          costLabel: n8nCostLabel,
+          note: n8nNote,
+          percent: n8nCost === null ? 0 : Math.max(6, (n8nCost / maxVal) * 100),
+          dot: n8nCost === null || (sharing && !wmNeedsEe) ? 'bad' : n8nWins ? 'good' : 'caution',
+          tone: n8nCost === null || (sharing && !wmNeedsEe) ? 'warn' : n8nWins ? 'ink' : 'muted',
+          statusBadge: n8nCost === null
+            ? { text: zh ? '须联系销售' : 'Enterprise only', variant: 'bad' }
+            : !wmNeedsEe && sharing
+              ? startup && builders < 20
+                ? { text: zh ? '~€333.5 初创五折' : '~€333.5 Startup', variant: 'warn' }
+                : { text: zh ? '€667 团队门槛' : '€667 Biz cliff', variant: 'warn' }
+              : undefined,
+        },
+      ],
+      deltaText,
+      copyText: zh
+        ? `Windmill 对比 n8n（${builders} 人${sharing ? '，共享+OAuth' : ''}${saml ? '，SAML' : ''}${externalSecrets ? '，外部密钥' : ''}${startup ? '，<20人初创' : ''}）：Windmill ${wmCostLabel}（${wmPlan}）对 n8n ${n8nCopyRef}。https://dceniac.com/zh/oss/vs/windmill-vs-n8n/`
+        : `Windmill vs n8n (${builders} ${builderWord}${sharing ? ', sharing+OAuth' : ''}${saml ? ', SAML' : ''}${externalSecrets ? ', External Secrets' : ''}${startup ? ', <20 staff' : ''}): Windmill ${wmCostLabel} (${wmPlan}) vs n8n ${n8nCopyRef}. https://dceniac.com/oss/vs/windmill-vs-n8n/`,
+    };
+  }
+
+  // =========================================================================
+  // 8. NocoDB vs Baserow
+  // =========================================================================
+  if (slug === 'nocodb-vs-baserow') {
+    const editors = sliderValue;
+    const selfhost = toggles.selfhost ?? true;
+    const kanbanViews = toggles.kanbanViews ?? true;
+    const ssoFieldAcl = toggles.ssoFieldAcl ?? false;
+    const rlsAudit = toggles.rlsAudit ?? false;
+
+    const vpsCost = 24;
+    const editorWord = editors === 1 ? 'editor' : 'editors';
+
+    let ncCost = 0;
+    let ncLicense = 0;
+    let ncPlan = '';
+    let ncNote = '';
+
+    if (selfhost) {
+      if (rlsAudit) {
+        const billed = Math.max(3, editors);
+        ncLicense = billed * 45;
+        ncCost = ncLicense + vpsCost;
+        ncPlan = zh
+          ? `Scale 自建 ($45×${billed} + $24 VPS)`
+          : `Scale Self-Host ($45×${billed} + $24 VPS)`;
+        ncNote = zh
+          ? '自建 Scale 年付 $45/席（3席起，无云端9席封顶），解锁行级权限（RLS）与审计日志；激活授权强制要求 PostgreSQL。'
+          : 'Self-Hosted Scale ($45/editor/mo annual, 3-seat min, no 9-seat cap) unlocks RLS & Audit Logs; PostgreSQL mandatory.';
+      } else if (ssoFieldAcl) {
+        ncLicense = editors * 24;
+        ncCost = ncLicense + vpsCost;
+        ncPlan = zh
+          ? `Business 自建 ($24×${editors} + $24 VPS)`
+          : `Biz Self-Host ($24×${editors} + $24 VPS)`;
+        ncNote = zh
+          ? '自建 Business 年付 $24/席（无云端9席封顶），含 SAML/OIDC SSO 与表/字段权限；SQLite/MySQL 不可激活许可证。'
+          : 'Self-Hosted Business ($24/editor/mo annual, no 9-seat cap) adds SAML/OIDC SSO & table/field ACLs on PostgreSQL.';
+      } else {
+        ncLicense = 0;
+        ncCost = vpsCost;
+        ncPlan = zh ? 'CE 自建 ($0 + $24 VPS)' : 'CE Self-Host ($0 + $24 VPS)';
+        ncNote = zh
+          ? 'SUL 1.0 内部自用 $0 免费含全部 6 种视图（含看板/日历/地图）与行评论，每库限 2 条 Workflows、每空间 2 个界面。'
+          : 'SUL 1.0 internal use includes all 6 views (Kanban/Calendar/Map) & record comments at $0 (max 2 workflows/base).';
+      }
+    } else if (rlsAudit) {
+      const billed = Math.max(3, editors);
+      ncCost = billed * 45;
+      ncPlan = zh ? `Cloud Scale ($45×${billed} 年付)` : `Cloud Scale ($45×${billed} ann)`;
+      ncNote = zh
+        ? 'Cloud Scale 年付 $45/席（3席起，无9席封顶），含 100 万行、行级权限（RLS）与操作审计日志。'
+        : 'Cloud Scale ($45/seat/mo annual, 3-seat min, no 9-seat cap) covers 1M rows, RLS & Audit Logs.';
+    } else if (ssoFieldAcl) {
+      const billed = Math.min(editors, 9);
+      ncCost = billed * 24;
+      ncPlan = editors >= 9
+        ? zh ? 'Cloud Business ($216/月 9席封顶)' : 'Cloud Biz ($216/mo 9-seat cap)'
+        : zh ? `Cloud Business ($24×${editors} 年付)` : `Cloud Biz ($24×${editors} ann)`;
+      ncNote = zh
+        ? 'NocoDB Cloud Business 年付 $24/席，付满 9 席（$216/月）享无限用户，含 SAML SSO 与 30 万行上限。'
+        : 'Cloud Business ($24/seat annual) caps at $216/mo (9 seats) for unlimited users, SAML SSO & 300k rows.';
+    } else if (editors <= 3) {
+      ncCost = 0;
+      ncPlan = zh ? 'Cloud Free ($0 · 限3席/1k行)' : 'Cloud Free ($0 · <=3u / 1k rows)';
+      ncNote = zh
+        ? '云端免费档支持最多 3 名编辑与 6 种视图，但总记录数上限仅 1,000 行。'
+        : 'Cloud Free covers up to 3 editors and 6 views, capped at 1,000 records and 100 automation runs.';
+    } else {
+      const billed = Math.min(editors, 9);
+      ncCost = billed * 12;
+      ncPlan = editors >= 9
+        ? zh ? 'Cloud Plus ($108/月 9席封顶)' : 'Cloud Plus ($108/mo 9-seat cap)'
+        : zh ? `Cloud Plus ($12×${editors} 年付)` : `Cloud Plus ($12×${editors} ann)`;
+      ncNote = zh
+        ? 'Cloud Plus 年付 $12/席，付满 9 席（$108/月）享无限用户与 5 万行（不支持外接外部 SQL 库）。'
+        : 'Cloud Plus ($12/seat annual) caps at $108/mo (9 seats) for unlimited users & 50k rows (no external DBs).';
+    }
+
+    const brNeedAdv = ssoFieldAcl || rlsAudit;
+    const brNeedPrem = !brNeedAdv && kanbanViews;
+    let brLicense = 0;
+    let brCost = 0;
+    let brPlan = '';
+    let brNote = '';
+
+    if (selfhost) {
+      if (brNeedAdv) {
+        brLicense = editors * 18;
+        brCost = brLicense + vpsCost;
+        brPlan = zh
+          ? `Advanced 自建 ($18×${editors} + $24 VPS)`
+          : `Adv Self-Host ($18×${editors} + $24 VPS)`;
+        brNote = zh
+          ? '自建 Advanced 年付 $18/人（月付 $22），一次包含 RBAC、字段权限、SAML/OIDC SSO 与审计日志，且只读/评论员免费。'
+          : 'Self-Hosted Advanced ($18/user/mo annual) bundles RBAC, field ACLs, SAML/OIDC SSO, Audit Logs & free read/comment users.';
+      } else if (brNeedPrem) {
+        brLicense = editors * 10;
+        brCost = brLicense + vpsCost;
+        brPlan = zh
+          ? `Premium 自建 ($10×${editors} + $24 VPS)`
+          : `Prem Self-Host ($10×${editors} + $24 VPS)`;
+        brNote = zh
+          ? 'MIT 免费版缺看板/日历/评论与导 Excel，需升年付 $10/人 Premium（不限自托管行数与 API 并发）。'
+          : 'Kanban/Calendar/Timeline views, row comments & Excel export require $10/user/mo annual Premium on self-hosted.';
+      } else {
+        brLicense = 0;
+        brCost = vpsCost;
+        brPlan = zh ? 'MIT OSE 自建 ($0 + $24 VPS)' : 'MIT OSE ($0 + $24 VPS)';
+        brNote = zh
+          ? 'MIT 核心自建永久不限行数与 API 并发，含 Grid/Form/Gallery、应用构建器（500 访客）与 75+ MCP 工具。'
+          : 'MIT core self-hosts with unlimited rows & API calls, Grid/Form/Gallery, App Builder (500 users) & 75+ MCP tools.';
+      }
+    } else if (brNeedAdv) {
+      brCost = editors * 18;
+      brPlan = zh ? `Cloud Advanced ($18×${editors} 年付)` : `Cloud Adv ($18×${editors} ann)`;
+      brNote = zh
+        ? 'Cloud Advanced 年付 $18/人按实数累加（无席位封顶），每空间限 25 万行与最高 10 并发 API。'
+        : 'Cloud Advanced ($18/user/mo annual, uncapped seats) covers SSO/Audit Logs, 250k rows & max 10 concurrent APIs.';
+    } else if (brNeedPrem) {
+      brCost = editors * 10;
+      brPlan = zh ? `Cloud Premium ($10×${editors} 年付)` : `Cloud Prem ($10×${editors} ann)`;
+      brNote = zh
+        ? 'Cloud Premium 年付 $10/人解锁看板/日历/评论与导 Excel，每空间限 5 万行与 10 并发 API。'
+        : 'Cloud Premium ($10/user/mo annual) unlocks all views & Excel export, capped at 50k rows & 10 concurrent APIs.';
+    } else {
+      brCost = 0;
+      brPlan = zh ? 'Cloud Free ($0 · 限3k行)' : 'Cloud Free ($0 · 3k rows cap)';
+      brNote = zh
+        ? 'Baserow 云免费档仅含 Grid/Form/Gallery，每工作区严限 3,000 行与最高 10 个并发 API。'
+        : 'Baserow Cloud Free includes Grid/Form/Gallery only, capped at 3,000 rows/workspace & 10 concurrent APIs.';
+    }
+
+    const ncCostLabel = zh ? `$${ncCost.toLocaleString()}/月` : `$${ncCost.toLocaleString()}/mo`;
+    const brCostLabel = zh ? `$${brCost.toLocaleString()}/月` : `$${brCost.toLocaleString()}/mo`;
+    const maxVal = Math.max(ncCost, brCost, 120);
+    const diff = brCost - ncCost; // >0 means NocoDB cheaper; <0 means Baserow cheaper
+
+    let deltaText: string;
+    if (ncCost === 0 && brCost === 0) {
+      deltaText = zh
+        ? '两家云端免费档均为 $0/月（注意 NocoDB 云限 1,000 行，Baserow 云限 3,000 行）'
+        : 'Both Cloud Free tiers are $0/mo (capped at 1,000 rows on NocoDB Cloud and 3,000 rows on Baserow Cloud)';
+    } else if (diff === 0 && selfhost && ncLicense === 0 && brLicense === 0) {
+      deltaText = zh
+        ? '仅用基础表格时两家自建均约 $24/月（4 GB VPS）；Baserow 为宽松 MIT，NocoDB 为 SUL 1.0'
+        : 'For basic Grid/Form self-hosting, both run ~$24/mo (4 GB VPS); Baserow ships MIT core vs NocoDB SUL 1.0';
+    } else if (diff === 0) {
+      deltaText = zh
+        ? `当前配置下两家月均账单恰好持平（均为 ${ncCostLabel} 年付口径）`
+        : `At ${editors} ${editorWord}, both break even at ${ncCostLabel} (annual billing)`;
+    } else if (diff > 0) {
+      deltaText = zh
+        ? `NocoDB（${ncCostLabel}）较 Baserow（${brCostLabel}）每月少花 $${diff.toLocaleString()}，年省 $${(diff * 12).toLocaleString()}`
+        : `NocoDB (${ncCostLabel}) costs $${diff.toLocaleString()}/mo less than Baserow (${brCostLabel}), saving $${(diff * 12).toLocaleString()}/yr`;
+    } else {
+      const save = Math.abs(diff);
+      deltaText = zh
+        ? `Baserow（${brCostLabel}）较 NocoDB（${ncCostLabel}）每月少花 $${save.toLocaleString()}，年省 $${(save * 12).toLocaleString()}`
+        : `Baserow (${brCostLabel}) costs $${save.toLocaleString()}/mo less than NocoDB (${ncCostLabel}), saving $${(save * 12).toLocaleString()}/yr`;
+    }
+
+    return {
+      sliderFormatted: zh ? `${editors} 名编辑` : `${editors} ${editorWord}`,
+      bars: [
+        {
+          id: 'nocodb',
+          name: 'NocoDB',
+          planBadge: ncPlan,
+          costLabel: ncCostLabel,
+          note: ncNote,
+          percent: Math.max(6, (ncCost / maxVal) * 100),
+          dot: rlsAudit ? 'caution' : 'good',
+          tone: diff >= 0 ? 'ink' : 'muted',
+        },
+        {
+          id: 'baserow',
+          name: 'Baserow',
+          planBadge: brPlan,
+          costLabel: brCostLabel,
+          note: brNote,
+          percent: Math.max(6, (brCost / maxVal) * 100),
+          dot: brNeedPrem && !brNeedAdv && selfhost ? 'caution' : 'good',
+          tone: diff < 0 ? 'ink' : 'muted',
+        },
+      ],
+      deltaText,
+      copyText: zh
+        ? `NocoDB 对比 Baserow（${editors} 名编辑，${selfhost ? '自建' : '云端'}${kanbanViews ? '，看板/导出' : ''}${ssoFieldAcl ? '，SSO/权限' : ''}${rlsAudit ? '，RLS/审计' : ''}）：NocoDB ${ncCostLabel}（${ncPlan}）对 Baserow ${brCostLabel}（${brPlan}）。https://dceniac.com/zh/oss/vs/nocodb-vs-baserow/`
+        : `NocoDB vs Baserow (${editors} ${editorWord}, ${selfhost ? 'Self-Host' : 'Cloud'}${kanbanViews ? ', Kanban/Excel' : ''}${ssoFieldAcl ? ', SSO/ACL' : ''}${rlsAudit ? ', RLS/Audit' : ''}): NocoDB ${ncCostLabel} (${ncPlan}) vs Baserow ${brCostLabel} (${brPlan}). https://dceniac.com/oss/vs/nocodb-vs-baserow/`,
+    };
+  }
+
+  // =========================================================================
+  // 9. n8n vs Zapier
+  // =========================================================================
+  if (slug === 'n8n-vs-zapier') {
+    const runsK = sliderValue;
+    const multiStep = toggles.multiStep ?? true;
+    const selfhost = toggles.selfhost ?? true;
+    const teamSso = toggles.teamSso ?? false;
+    const startup = toggles.startup ?? false;
+
+    const stepsPerRun = multiStep ? 5 : 2;
+    const tasks = runsK * 1000 * stepsPerRun;
+    const tasksK = runsK * stepsPerRun;
+    const vpsCost = 24;
+    const eurToUsd = 1.08;
+
+    const ZAPIER_PRO_ANNUAL: readonly [number, number][] = [
+      [2000, 49],
+      [5000, 89],
+      [10000, 129],
+      [20000, 189],
+      [50000, 289],
+      [100000, 489],
+      [200000, 769],
+      [300000, 1069],
+      [400000, 1269],
+      [500000, 1499],
+    ];
+    const ZAPIER_TEAM_ANNUAL: readonly [number, number][] = [
+      [2000, 69],
+      [5000, 119],
+      [10000, 169],
+      [20000, 249],
+      [50000, 399],
+      [100000, 599],
+      [200000, 999],
+      [300000, 1199],
+      [400000, 1399],
+      [500000, 1799],
+    ];
+
+    const tierList = teamSso ? ZAPIER_TEAM_ANNUAL : ZAPIER_PRO_ANNUAL;
+    const matchedTier = tierList.find(([cap]) => cap >= tasks) ?? tierList[tierList.length - 1];
+    const [zpTierTasks, zpCost] = matchedTier;
+    const zpTierK = `${zpTierTasks / 1000}K`;
+    const zpPlan = teamSso
+      ? zh
+        ? `Team ${zpTierK} 年付（含25席+SAML）`
+        : `Team ${zpTierK} Annual (25u + SAML)`
+      : zh
+        ? `Professional ${zpTierK} 年付（限1席）`
+        : `Professional ${zpTierK} Annual (1 seat)`;
+    const zpCostLabel = zh ? `$${zpCost.toLocaleString()}/月` : `$${zpCost.toLocaleString()}/mo`;
+    const zpNote = zh
+      ? `${runsK}k 次运行 × ${stepsPerRun} 步 = ${tasksK}k Tasks/月，落入 Zapier ${zpTierK} 阶梯（月付账单比年付再高约 50%）。`
+      : `${runsK}k runs × ${stepsPerRun} action steps = ${tasksK}k tasks/mo, landing on Zapier’s ${zpTierK}-task annual tier (monthly billing runs ~50% higher).`;
+
+    let n8nCost: number | null = vpsCost;
+    let n8nPlan = '';
+    let n8nCostLabel = '';
+    let n8nNote = '';
+
+    if (selfhost) {
+      if (!teamSso) {
+        n8nCost = vpsCost;
+        n8nPlan = zh ? 'Community 自建 ($24 VPS)' : 'Community Self-Host ($24 VPS)';
+        n8nCostLabel = zh ? '$24/月 (VPS)' : '$24/mo (VPS)';
+        n8nNote = zh
+          ? 'SUL 1.0 内部自用 $0 授权费，不限执行次数与每流步数（单人个人工作区，不含共享项目与 SSO）。'
+          : 'SUL 1.0 internal self-hosting has $0 software fee with unlimited runs & steps (single-owner workspace, no SSO).';
+      } else if (runsK > 40) {
+        const quote = zh ? 'Enterprise（超4万次执行询价）' : 'Enterprise (>40k runs quote)';
+        n8nCost = null;
+        n8nPlan = quote;
+        n8nCostLabel = quote;
+        n8nNote = zh
+          ? '自建 Business（€667/月年付）标准配额含 40,000 次月执行；更高团队合规并发需联系官方扩展或签 Enterprise。'
+          : 'Self-hosted Business (€667/mo annual) bundles 40,000 monthly executions; higher SSO volumes require expansion or Enterprise quotes.';
+      } else if (startup) {
+        n8nCost = Math.round(333.5 * eurToUsd) + vpsCost; // ~$384/mo
+        n8nPlan = zh ? 'Startup 五折自建 (~€333.50 + $24 VPS)' : 'Startup 50% Off (~€333.50 + $24 VPS)';
+        n8nCostLabel = zh ? `~$${n8nCost}/月` : `~$${n8nCost}/mo`;
+        n8nNote = zh
+          ? '<20 人初创享 Business 半价（约 €333.50/月年付 ≈ $360 + $24 VPS），含 4 万次整条执行、6 共享项目与 SAML/LDAP SSO。'
+          : 'Under-20-staff Startup halves Business to ~€333.50/mo annual (~$360 + $24 VPS) with 40k executions, 6 shared projects & SAML SSO.';
+      } else {
+        n8nCost = Math.round(667 * eurToUsd) + vpsCost; // ~$744/mo
+        n8nPlan = zh ? 'Business 自建 (€667/月年付 + $24 VPS)' : 'Biz Self-Host (€667/mo ann + $24 VPS)';
+        n8nCostLabel = zh ? `~$${n8nCost}/月` : `~$${n8nCost}/mo`;
+        n8nNote = zh
+          ? '自建 Business 年付 €667/月（≈$720 + $24 VPS）含 4 万次执行、共享项目与 SAML SSO（<100 员工）。'
+          : 'Self-hosted Business (€667/mo annual ≈ $720 + $24 VPS) covers 40k executions, shared projects & SAML SSO (<100 staff).';
+      }
+    } else if (teamSso) {
+      const quote = zh ? 'Cloud Enterprise（云端SSO询价）' : 'Cloud Enterprise (Custom quote)';
+      n8nCost = null;
+      n8nPlan = quote;
+      n8nCostLabel = quote;
+      n8nNote = zh
+        ? 'n8n 云端 Starter/Pro 含 1–3 个共享项目但不含 SAML SSO，云端 SAML SSO 须联系销售签 Enterprise。'
+        : 'n8n Cloud Starter/Pro include 1–3 shared projects without SAML; Cloud SAML SSO requires an Enterprise quote.';
+    } else if (runsK <= 2) {
+      n8nCost = 22;
+      n8nPlan = zh ? 'Cloud Starter (€20/月年付 ≈ $22)' : 'Cloud Starter (€20/mo ann ≈ $22)';
+      n8nCostLabel = zh ? '~$22/月' : '~$22/mo';
+      n8nNote = zh
+        ? 'Cloud Starter（€20/月年付）含 2,500 次不限步数工作流执行与 1 个共享项目。'
+        : 'n8n Cloud Starter (€20/mo annual) covers up to 2,500 multi-step workflow executions and 1 shared project.';
+    } else if (runsK <= 10) {
+      n8nCost = 54;
+      n8nPlan = zh ? 'Cloud Pro (€50/月年付 ≈ $54)' : 'Cloud Pro (€50/mo ann ≈ $54)';
+      n8nCostLabel = zh ? '~$54/月' : '~$54/mo';
+      n8nNote = zh
+        ? 'Cloud Pro（€50/月年付）含 10,000 次不限步数执行与 3 个共享项目（同量级 5 步流在 Zapier 已达 5 万 Tasks）。'
+        : 'n8n Cloud Pro (€50/mo annual) covers 10,000 multi-step executions and 3 shared projects.';
+    } else {
+      const quote = zh ? 'Cloud 高执行包 / 建议转 $24 自建' : 'Cloud >10k pack (or $24 VPS CE)';
+      n8nCost = null;
+      n8nPlan = quote;
+      n8nCostLabel = quote;
+      n8nNote = zh
+        ? '超过 1 万次月执行超出 €50 基础 Pro 卡，需加购更高云配额包或直接勾选“自建 VPS”跑无限次数。'
+        : 'Past 10,000 monthly runs exceeds base €50 Cloud Pro; select a higher Cloud execution tier or toggle $24 VPS self-hosting for unlimited runs.';
+    }
+
+    const maxVal = Math.max(n8nCost ?? 0, zpCost, 200);
+    let deltaText: string;
+    if (n8nCost === null) {
+      deltaText = zh
+        ? `当前选项下 n8n 需 ${n8nCostLabel}；Zapier 对应 ${zpPlan} 为 ${zpCostLabel}（${tasksK}k Tasks/月）。`
+        : `Under these settings n8n uses ${n8nCostLabel}; Zapier ${zpPlan} is ${zpCostLabel} (${tasksK}k tasks/mo).`;
+    } else if (zpCost > n8nCost) {
+      const save = zpCost - n8nCost;
+      deltaText = zh
+        ? `${tasksK}k 月度动作下：n8n（${n8nCostLabel}）较 Zapier（${zpCostLabel}）每月省约 $${save.toLocaleString()}，年省约 $${(save * 12).toLocaleString()}`
+        : `At ${tasksK}k monthly action steps: n8n (${n8nCostLabel}) saves ~$${save.toLocaleString()}/mo (~$${(save * 12).toLocaleString()}/yr) vs Zapier (${zpCostLabel})`;
+    } else if (zpCost < n8nCost) {
+      const save = n8nCost - zpCost;
+      deltaText = zh
+        ? `低任务量且刚需 SAML SSO 时：Zapier Team（${zpCostLabel}）反而比 n8n（${n8nCostLabel}）每月少花约 $${save.toLocaleString()}`
+        : `At low task volume (${tasksK}k tasks) with SAML SSO: Zapier Team (${zpCostLabel}) costs ~$${save.toLocaleString()}/mo less than n8n (${n8nCostLabel})`;
+    } else {
+      deltaText = zh
+        ? `当前参数下两家月均估算持平（约 ${zpCostLabel}）`
+        : `At ${tasksK}k monthly tasks, both land at the same ~${zpCostLabel} estimate`;
+    }
+
+    const n8nCopy = n8nCost === null ? n8nCostLabel : `${n8nCostLabel} (${n8nPlan})`;
+    return {
+      sliderFormatted: zh ? `${runsK}k 次运行 (${tasksK}k 步)` : `${runsK}k runs (${tasksK}k steps)`,
+      bars: [
+        {
+          id: 'n8n',
+          name: 'n8n',
+          planBadge: n8nPlan,
+          costLabel: n8nCostLabel,
+          note: n8nNote,
+          percent: n8nCost === null ? 0 : Math.max(6, (n8nCost / maxVal) * 100),
+          dot: n8nCost === null || (n8nCost > zpCost) ? 'caution' : 'good',
+          tone: n8nCost !== null && n8nCost <= zpCost ? 'ink' : 'muted',
+        },
+        {
+          id: 'zapier',
+          name: zh ? 'Zapier (年付阶梯)' : 'Zapier (Annual)',
+          planBadge: zpPlan,
+          costLabel: zpCostLabel,
+          note: zpNote,
+          percent: Math.max(6, (zpCost / maxVal) * 100),
+          dot: n8nCost !== null && zpCost > n8nCost ? 'caution' : 'good',
+          tone: n8nCost !== null && zpCost < n8nCost ? 'ink' : 'muted',
+        },
+      ],
+      deltaText,
+      copyText: zh
+        ? `n8n 对比 Zapier（${runsK}k 次运行 × ${stepsPerRun} 步 = ${tasksK}k Tasks，${selfhost ? '自建' : '云端'}${teamSso ? '，SAML团队' : ''}）：n8n ${n8nCopy} 对 Zapier ${zpCostLabel}（${zpPlan}）。https://dceniac.com/zh/oss/vs/n8n-vs-zapier/`
+        : `n8n vs Zapier (${runsK}k runs × ${stepsPerRun} steps = ${tasksK}k tasks, ${selfhost ? 'Self-Host' : 'Cloud'}${teamSso ? ', SAML Team' : ''}): n8n ${n8nCopy} vs Zapier ${zpCostLabel} (${zpPlan}). https://dceniac.com/oss/vs/n8n-vs-zapier/`,
+    };
+  }
+
+  // =========================================================================
+  // 5. Medusa vs Saleor
+  // =========================================================================
+  const gmv = sliderValue;
+  const cloud = toggles.cloud ?? true;
+  const rbac = toggles.rbac ?? false;
+
+  const medusaCost = cloud ? (gmv > 150000 ? 299 : 99) : 35;
+  const medusaPlan = rbac
+    ? zh
+      ? '需 Enterprise 协议（RBAC/SSO）'
+      : 'Needs Enterprise Contract'
+    : cloud
+      ? gmv > 150000
+        ? zh
+          ? 'Scale ($299 · 0%抽成)'
+          : 'Scale ($299 · 0% GMV)'
+        : zh
+          ? 'Launch ($99 · 0%抽成)'
+          : 'Launch ($99 · 0% GMV)'
+      : zh
+        ? 'MIT 自建 (~$35 主机)'
+        : 'MIT Self-Host (~$35 VM)';
+
+  const saleorOverage = gmv > 200000 ? Math.round((gmv - 200000) * 0.008) : 0;
+  const saleorCost = cloud ? 1599 + saleorOverage : 85;
+  const saleorPlan = cloud
+    ? zh
+      ? `Saleor Cloud ($1,599${saleorOverage > 0 ? `+$${saleorOverage}` : ''})`
+      : `Saleor Cloud ($1,599${saleorOverage > 0 ? ` + $${saleorOverage}` : ''})`
+    : zh
+      ? 'BSD-3 自建 (~$85 六服务集群)'
+      : 'BSD-3 Self-Host (~$85 6-service)';
+
+  const maxVal = Math.max(medusaCost, saleorCost, 300);
+  const diff = saleorCost - medusaCost;
+  const deltaText = rbac
+    ? zh
+      ? '提示：若不签商业合同仍坚持原生 RBAC/SSO，只能选 BSD-3 单版本全开放的 Saleor 自建'
+      : 'RBAC/SSO without an Enterprise agreement blocks Medusa Core — Saleor BSD-3 unlocks permissions free'
+    : cloud
+      ? zh
+        ? `托管云模式 Medusa Cloud 每月便宜 $${diff.toLocaleString()} 且无 GMV 抽成`
+        : `Medusa Cloud costs $${diff.toLocaleString()}/mo less at $${(gmv / 1000).toFixed(0)}k GMV (0% commission)`
+      : zh
+        ? '全自建模式下两者软件费均为 $0；Medusa 四件套运维显著轻于 Saleor 六服务'
+        : 'Both are $0 software fee when self-hosted; Medusa runs lighter (4 services vs 6)';
+
+  return {
+    sliderFormatted: zh ? `月 GMV $${gmv.toLocaleString()}` : `$${gmv.toLocaleString()}/mo GMV`,
+    bars: [
+      {
+        id: 'medusa',
+        name: 'Medusa',
+        planBadge: medusaPlan,
+        costLabel: rbac ? (zh ? 'Enterprise 议价' : 'Ent Required') : `$${medusaCost}/mo`,
+        note: rbac
+          ? zh
+            ? 'ENTERPRISE-LICENSE.md 规定员工分级权限与 SSO 不属 MIT，须与 MedusaJS 签约。'
+            : 'RBAC & SSO are commercial-only under ENTERPRISE-LICENSE.md; requires MedusaJS agreement.'
+          : cloud
+            ? zh
+              ? '正式线上商店按 Launch ($99) 或 Scale ($299) 档计算（另有 $29 开发测试档），成交额零抽佣。'
+              : 'Live stores run Launch ($99) or Scale ($299) with 0% GMV fee ($29 Develop is for staging).'
+            : zh
+              ? '2 GB+ 内存服务器即可运行：服务端 + Worker + Postgres + Redis 四组件。'
+              : '2 GB+ RAM minimum across server, worker, PostgreSQL and Redis.',
+        percent: rbac ? 18 : Math.max(6, (medusaCost / maxVal) * 100),
+        dot: rbac ? 'bad' : 'good',
+        tone: rbac ? 'warn' : 'ink',
+        statusBadge: rbac ? { text: zh ? '受商业条款锁定' : 'RBAC paywalled', variant: 'bad' } : undefined,
+      },
+      {
+        id: 'saleor',
+        name: 'Saleor',
+        planBadge: saleorPlan,
+        costLabel: `$${saleorCost.toLocaleString()}/mo`,
+        note: cloud
+          ? zh
+            ? '商业托管最低 $1,599/月含 20 万美金月成交额，超额部分抽 0.8%。'
+            : 'Commercial Cloud starts at $1,599/mo covering $200k monthly sales + 0.8% on overage.'
+          : zh
+            ? 'BSD-3 单版本全解锁权限无限制，但须自行搭建六套容器服务（本机约需 5 GB+ 内存）。'
+            : 'BSD-3 single edition omits all feature walls, at the cost of running a 6-service stack.',
+        percent: Math.max(6, (saleorCost / maxVal) * 100),
+        dot: cloud && gmv < 200000 ? 'caution' : 'good',
+        tone: cloud ? 'muted' : 'good',
+      },
+    ],
+    deltaText,
+    copyText: `Medusa vs Saleor ($${gmv.toLocaleString()}/mo GMV${cloud ? ', Cloud' : ', Self-Host'}${rbac ? ', RBAC needed' : ''}): Medusa ${rbac ? 'Enterprise quote' : `$${medusaCost}/mo`} vs Saleor $${saleorCost}/mo. https://dceniac.com/oss/vs/medusa-vs-saleor/`,
+  };
+}

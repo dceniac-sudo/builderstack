@@ -56,24 +56,31 @@ export const ALL_FACTS: OssFactKey[] = ['commercial', 'alive', 'deploy', 'cost',
 // 结论的小圆点是全站唯一用颜色的地方；“还没查到”是虚线空心圈
 export const Dot: React.FC<{ verdict: OssVerdict }> = ({ verdict }) => (
   <span
+    aria-hidden="true"
     className={cn(
-      'inline-block w-2 h-2 rounded-full shrink-0',
+      'dot-status inline-block h-2 w-2 shrink-0 rounded-full',
       verdict === 'good' && 'bg-[var(--good)]',
       verdict === 'caution' && 'bg-[var(--warn)]',
       verdict === 'bad' && 'bg-[var(--bad)]',
-      verdict === 'pending' && 'border-[1.5px] border-dashed border-[#9A9A96]'
+      verdict === 'pending' && 'border-[1.5px] border-dashed border-[var(--control-border)]'
     )}
   />
 );
 
 // 项目图标：有官方图标用图标，没有就用名字的第一个字
-export const OssLogo: React.FC<{ project: Pick<OssProjectView, 'name' | 'logo'>; size?: number }> = ({ project, size = 34 }) =>
+export const OssLogo: React.FC<{
+  project: Pick<OssProjectView, 'name' | 'logo'>;
+  size?: number;
+  lazy?: boolean;
+}> = ({ project, size = 34, lazy = true }) =>
   project.logo ? (
     <img
       src={project.logo}
       alt=""
       width={size}
       height={size}
+      loading={lazy ? 'lazy' : undefined}
+      decoding="async"
       className="shrink-0 rounded-[9px] border border-[var(--line)] bg-white object-cover"
       style={{ width: size, height: size }}
     />

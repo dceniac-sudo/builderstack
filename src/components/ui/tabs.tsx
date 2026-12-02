@@ -14,7 +14,7 @@ export const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      'inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-lg border border-[var(--line)] bg-[#F5F5F2] p-0.5 text-[var(--sub)]',
+      'inline-flex max-w-full flex-nowrap items-center gap-0.5 overflow-x-auto rounded-lg border border-[var(--line)] bg-[#F5F5F2] p-0.5 text-[var(--sub)]',
       className
     )}
     {...props}
@@ -74,7 +74,7 @@ export const TabsContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.Content
     ref={ref}
-    className={cn('mt-3 focus-visible:outline-none', className)}
+    className={cn('mt-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ink)]', className)}
     {...props}
   />
 ));

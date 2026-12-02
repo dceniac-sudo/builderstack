@@ -14,25 +14,30 @@ export const SiteFooter: React.FC = () => {
       <div className="mx-auto flex max-w-[1140px] flex-wrap items-start justify-between gap-x-8 gap-y-4 px-5 py-9 text-[13px] text-[#6F6F6A] sm:px-10">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 font-medium text-[#141414]">
-            <Logo size={20} />
+            <Logo size={20} decorative />
             <span>{t.footer.copyright}</span>
           </div>
-          <p className="max-w-[460px] text-[12px] leading-[1.5] text-[#737370]">{t.footer.disclaimer}</p>
+          <p className="max-w-[460px] text-[12px] leading-[1.5] text-[var(--muted)]">{t.footer.disclaimer}</p>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-0.5">
-          <Link href={localePath(lang, '/about/')} className="hover:text-[#141414]">
+          <Link href={localePath(lang, '/about/')} className="inline-flex min-h-[26px] items-center hover:text-[#141414]">
             {t.footer.about}
           </Link>
-          <Link href={localePath(lang, '/guides/')} className="hover:text-[#141414]">
+          <Link href={localePath(lang, '/guides/')} className="inline-flex min-h-[26px] items-center hover:text-[#141414]">
             {t.footer.guides}
           </Link>
-          <a href="/rss.xml" className="hover:text-[#141414]">
+          <a href="/rss.xml" className="inline-flex min-h-[26px] items-center hover:text-[#141414]">
             {t.footer.rss}
           </a>
-          <a href={`mailto:${SPONSOR_EMAIL}`} className="hover:text-[#141414]">
+          <a href={`mailto:${SPONSOR_EMAIL}`} className="inline-flex min-h-[26px] items-center hover:text-[#141414]">
             {SPONSOR_EMAIL}
           </a>
-          <a href={`https://x.com/${X_HANDLE}`} target="_blank" rel="noopener noreferrer" className="hover:text-[#141414]">
+          <a
+            href={`https://x.com/${X_HANDLE}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[26px] items-center hover:text-[#141414]"
+          >
             X @{X_HANDLE}
           </a>
         </div>

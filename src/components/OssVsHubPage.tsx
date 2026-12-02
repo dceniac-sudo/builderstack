@@ -75,8 +75,8 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
       />
       <Navbar active="comparisons" />
 
-      <main className="mx-auto w-full max-w-[1040px] flex-1 px-5 pb-16 pt-10 sm:px-10 sm:pt-14">
-        <FadeUp>
+      <main id="main-content" className="mx-auto w-full max-w-[1040px] flex-1 px-5 pb-16 pt-10 sm:px-10 sm:pt-14">
+        <div>
           <p className="mb-4 text-sm text-[var(--sub)]">
             <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
               {o.crumb}
@@ -85,14 +85,14 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
             {t.nav.comparisons}
           </p>
           <Badge variant="outline" className="font-mono text-[11.5px] text-[var(--sub)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
+            <span aria-hidden="true" className="dot-status h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
             {o.vsHubBadge(pairs.length)}
           </Badge>
           <h1 className="mt-3 text-[clamp(28px,4.2vw,44px)] font-semibold leading-[1.16] tracking-[-0.02em] text-[var(--ink)]">
             {o.vsHubTitle}
           </h1>
           <p className="mt-3 max-w-[44rem] text-[16px] text-[var(--sub)]">{o.vsHubSub}</p>
-        </FadeUp>
+        </div>
 
         <FadeUp delay={0.08} className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
           {pairs.map((p) => (
@@ -128,7 +128,7 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
         <FadeUp delay={0.14} className="mt-10">
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-[16px]">{o.vsMethodTitle}</CardTitle>
+              <CardTitle as="h2" className="text-[16px]">{o.vsMethodTitle}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="divide-y divide-[var(--line)] border-t border-[var(--line)]">

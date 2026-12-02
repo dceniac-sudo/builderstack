@@ -1,6 +1,9 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { AboutPage } from '@/components/AboutPage';
+import { OSS_PROJECTS } from '@/data/oss';
+import { ossVsSlugs } from '@/data/oss-vs';
+import { guideSummaries } from '@/data/guides';
 import type { Language } from '@/lib/i18n-path';
 import { pageMetadata } from '@/lib/site-meta';
 
@@ -23,5 +26,10 @@ export function aboutMetadata(lang: Language): Metadata {
 
 export function renderAboutPage(lang: Language) {
   const meta = ABOUT_META[lang];
-  return <AboutPage pageTitle={`${meta.title} — BuilderStack`} pageDescription={meta.description} />;
+  const counts = {
+    projects: OSS_PROJECTS.length,
+    guides: guideSummaries('en').length,
+    vs: ossVsSlugs().length,
+  };
+  return <AboutPage pageTitle={`${meta.title} — BuilderStack`} pageDescription={meta.description} counts={counts} />;
 }

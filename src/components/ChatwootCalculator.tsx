@@ -63,7 +63,7 @@ const ROW = 'grid grid-cols-1 gap-x-8 gap-y-1.5 border-t border-[var(--line)] p-
 const CTL = 'grid grid-cols-1 items-center gap-x-8 gap-y-2 border-t border-[var(--line)] px-[18px] py-3 sm:grid-cols-[9rem_1fr] sm:px-5';
 const Q = 'text-[13px] text-[var(--sub)] sm:pt-0.5';
 const PILL = 'rounded-lg border px-[11px] py-1 text-[13.5px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]';
-const pill = (on: boolean) => cn(PILL, on ? 'border-[var(--ink)] bg-[var(--ink)] text-white' : 'border-[#D9D9D5] bg-white hover:border-[var(--ink)]');
+const pill = (on: boolean) => cn(PILL, on ? 'border-[var(--ink)] bg-[var(--ink)] text-white forced-colors:border-[Highlight]' : 'border-[var(--control-border)] bg-white hover:border-[var(--ink)]');
 const SOURCE_LINK = 'underline decoration-[#CFCFCA] underline-offset-[3px] transition-colors hover:text-[var(--ink)] hover:decoration-[var(--ink)]';
 
 export const ChatwootCalculator: React.FC = () => {
@@ -99,7 +99,7 @@ export const ChatwootCalculator: React.FC = () => {
                 onClick={() => { setS(p.inputs); setDraft({}); }}
                 className={cn(
                   'rounded-full border bg-white px-3 py-1 text-[13.5px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]',
-                  on ? 'border-[var(--ink)] shadow-[inset_0_0_0_1px_var(--ink)]' : 'border-[#D9D9D5] hover:border-[var(--ink)]'
+                  on ? 'border-[var(--ink)] shadow-[inset_0_0_0_1px_var(--ink)] forced-colors:border-2 forced-colors:border-[Highlight]' : 'border-[var(--control-border)] hover:border-[var(--ink)]'
                 )}
               >
                 {p.label}
@@ -129,7 +129,7 @@ export const ChatwootCalculator: React.FC = () => {
                     }
                   }}
                   onBlur={() => setDraft((d) => { const next = { ...d }; delete next[f.key]; return next; })}
-                  className="w-full rounded-lg border border-[#D9D9D5] px-[9px] py-[5px] text-[14.5px] tabular-nums text-[var(--ink)] focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[var(--ink)] sm:w-[132px]"
+                  className="w-full rounded-lg border border-[var(--control-border)] px-[9px] py-[5px] text-[14.5px] tabular-nums text-[var(--ink)] focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[var(--ink)] sm:w-[132px]"
                 />
               </label>
             ))}

@@ -10,15 +10,11 @@ import { Dot, OssCategoryView, OssCta, OssLogo, OssProjectView, ROW_FACTS } from
 import { LicenseWatchSubscribe } from '@/components/LicenseWatchSubscribe';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { FadeUp } from '@/components/motion/MotionPrimitives';
 import type { CategoryMatrixView } from '@/data/category-matrices';
-import { guideSummaries } from '@/data/guides';
+import type { GuideSummary } from '@/types/guide';
 import { localePath, useI18n, type Language } from '@/lib/i18n';
 import { itemListNode, pageGraph, SITE_URL, webPageNode } from '@/lib/schema';
 import { cn } from '@/lib/utils';
-
-// 首页旗舰一手实证报告（SSR 中距首页 1 次点击）
-const FLAGSHIP_GUIDE_SLUGS = ['open-core-paywall-matrix-2026', 'self-hosting-n8n-vps-ram-benchmark'];
 
 interface OssDirectoryProps {
   title: string; // 首页的大标题，“全部”且没选用途时用
@@ -31,6 +27,7 @@ interface OssDirectoryProps {
   initialUse: string; // 打开页面时选中的用途，'all' 是全部
   active?: 'industries'; // 行业页和用途页在顶栏里高亮“分类”
   categoryMatrix?: CategoryMatrixView; // 重点多项目用途页顶部的横向裁决矩阵
+  flagshipGuides?: GuideSummary[]; // 首页旗舰一手实证报告（由服务端切片传入）
 }
 
 // 表头和每一行共用的列。宽屏上四个结论列是固定宽度，左边都留给名字和介绍；窄一些的屏幕上按比例分。
@@ -50,6 +47,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
   initialUse,
   active,
   categoryMatrix,
+  flagshipGuides = [],
 }) => {
   const { lang, t } = useI18n();
   const o = t.oss;
@@ -60,12 +58,6 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [touched, setTouched] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
-  const flagshipGuides = useMemo(() => {
-    const all = guideSummaries(lang as Language);
-    return FLAGSHIP_GUIDE_SLUGS.map((slug) => all.find((gs) => gs.slug === slug)).filter(
-      (gs): gs is NonNullable<typeof gs> => Boolean(gs)
-    );
-  }, [lang]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -220,78 +212,81 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
       />
       <Navbar active={active} />
 
-      <section className="border-b border-[var(--line)]">
-        <div className="dot-fade relative mx-auto max-w-[1120px] overflow-hidden px-5 pb-8 pt-10 text-center sm:px-10 sm:pb-12 sm:pt-[72px]">
-          <FadeUp className="relative flex justify-center">
-            <Badge variant="outline" className="gap-2 px-3.5 py-[5px] text-[13px] font-normal text-[var(--sub)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
-              {o.homeBadge(projects.length, allUses.filter((u) => u.count > 0).length, checkedAt)}
-            </Badge>
-          </FadeUp>
+      <main id="main-content" className="flex-1">
+        <section className="border-b border-[var(--line)]">
+          <div className="dot-fade relative mx-auto max-w-[1120px] overflow-hidden px-5 pb-8 pt-10 text-center sm:px-10 sm:pb-12 sm:pt-[72px]">
+            <div className="relative flex justify-center">
+              <Badge variant="outline" className="gap-2 px-3.5 py-[5px] text-[13px] font-normal text-[var(--sub)]">
+                <span aria-hidden="true" className="dot-status h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
+                {o.homeBadge(projects.length, allUses.filter((u) => u.count > 0).length, checkedAt)}
+              </Badge>
+            </div>
 
-          <FadeUp delay={0.05} className="relative">
-            <h1
-              className={cn(
-                'mx-auto mt-[18px] max-w-[20em] text-[clamp(28px,4.2vw,50px)] font-semibold leading-[1.16] tracking-[-0.02em]',
-                lang === 'zh' && '[word-break:keep-all] [overflow-wrap:anywhere]'
-              )}
-              style={{ textWrap: 'balance' } as React.CSSProperties}
-            >
-              {heading}
-            </h1>
-          </FadeUp>
-
-          <FadeUp delay={0.1} className="relative">
-            <p className="mx-auto mt-3.5 max-w-[34em] text-[clamp(15px,1.4vw,18px)] text-[var(--sub)]">
-              {current.sub}
-            </p>
-          </FadeUp>
-
-          <FadeUp delay={0.14} className="relative">
-            <label className="mx-auto mt-[26px] flex h-12 max-w-[520px] items-center gap-2.5 rounded-xl border border-[#D9D9D5] bg-white px-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--ink)] focus-within:shadow-[0_0_0_4px_rgba(20,20,20,0.08)]">
-              <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-[#8C8C88]" />
-              <input
-                ref={searchRef}
-                id="oss-directory-search"
-                name="q"
-                type="search"
-                value={query}
-                onChange={(e) => change(() => setQuery(e.target.value))}
-                placeholder={o.searchPlaceholder}
-                aria-label={o.searchPlaceholder}
-                className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-[#8C8C88]"
-              />
-              <kbd
-                title="Ctrl+K / ⌘K"
-                className="hidden rounded border border-[var(--line)] bg-[var(--wash)] px-1.5 py-0.5 font-mono text-[10.5px] text-[var(--sub)] sm:inline-block"
+            <div className="relative">
+              <h1
+                className={cn(
+                  'mx-auto mt-[18px] max-w-[20em] text-balance text-[clamp(28px,4.2vw,50px)] font-semibold leading-[1.16] tracking-[-0.02em]',
+                  lang === 'zh' && '[word-break:keep-all] [overflow-wrap:anywhere]'
+                )}
               >
-                ⌘K
-              </kbd>
-            </label>
-            {query.trim() && (industry !== 'all' || use !== 'all') && (
-              <p role="status" className="mt-3 flex justify-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--wash)] px-3 py-1 font-mono text-[11.5px] text-[var(--sub)]">
-                  <Search aria-hidden="true" className="h-3 w-3" />
-                  {lang === 'zh'
-                    ? `正在全站 ${projects.length} 个项目中搜索`
-                    : `Searching all ${projects.length} projects across categories`}
-                </span>
+                {heading}
+              </h1>
+            </div>
+
+            <div className="relative">
+              <p className="mx-auto mt-3.5 max-w-[34em] text-[clamp(15px,1.4vw,18px)] text-[var(--sub)]">
+                {current.sub}
               </p>
-            )}
-          </FadeUp>
+            </div>
 
-          <FadeUp delay={0.18} className="relative mt-[22px] flex flex-wrap justify-center gap-x-[26px] gap-y-2 text-[13px] text-[var(--sub)]">
-            {o.basisItems.map((item) => (
-              <span key={item} className="inline-flex items-center gap-1.5">
-                <Check aria-hidden="true" className="h-3.5 w-3.5 text-[var(--good)]" strokeWidth={2.6} />
-                {item}
-              </span>
-            ))}
-          </FadeUp>
-        </div>
-      </section>
+            <search className="relative block">
+              <label
+                htmlFor="oss-directory-search"
+                className="mx-auto mt-[26px] flex min-h-12 max-w-[520px] items-center gap-2.5 rounded-xl border border-[var(--control-border)] bg-white px-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--ink)] focus-within:shadow-[0_0_0_4px_rgba(20,20,20,0.08)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-transparent forced-colors:focus-within:outline-[Highlight]"
+              >
+                <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--muted)]" />
+                <input
+                  ref={searchRef}
+                  id="oss-directory-search"
+                  name="q"
+                  type="search"
+                  value={query}
+                  onChange={(e) => change(() => setQuery(e.target.value))}
+                  placeholder={o.searchPlaceholder}
+                  aria-label={o.searchPlaceholder}
+                  className="min-w-0 flex-1 bg-transparent text-[16px] sm:text-[15px] outline-none placeholder:text-[var(--muted)]"
+                />
+                <kbd
+                  aria-hidden="true"
+                  className="hidden rounded border border-[var(--line)] bg-[var(--wash)] px-1.5 py-0.5 font-mono text-[10.5px] text-[var(--sub)] sm:inline-block"
+                >
+                  ⌘K
+                </kbd>
+              </label>
+              {query.trim() && (industry !== 'all' || use !== 'all') && (
+                <p role="status" className="mt-3 flex justify-center">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--wash)] px-3 py-1 font-mono text-[11.5px] text-[var(--sub)]">
+                    <Search aria-hidden="true" className="h-3 w-3" />
+                    {lang === 'zh'
+                      ? `正在全站 ${projects.length} 个项目中搜索`
+                      : `Searching all ${projects.length} projects across categories`}
+                  </span>
+                </p>
+              )}
+            </search>
 
-      <main className="mx-auto w-full max-w-[1120px] flex-1 px-5 sm:px-10">
+            <div className="relative mt-[22px] flex flex-wrap justify-center gap-x-[26px] gap-y-2 text-[13px] text-[var(--sub)]">
+              {o.basisItems.map((item) => (
+                <span key={item} className="inline-flex items-center gap-1.5">
+                  <Check aria-hidden="true" className="h-3.5 w-3.5 text-[var(--good)]" strokeWidth={2.6} />
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <div className="mx-auto w-full max-w-[1120px] px-5 sm:px-10">
         {industry === 'all' && use === 'all' && !query.trim() && flagshipGuides.length > 0 && (
           <section aria-labelledby="flagship-audits-heading" className="mt-8">
             <h2
@@ -332,7 +327,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                 <div className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#737370]">
                   {t.categoryMatrix.kicker}
                 </div>
-                <h2 className="mt-1 text-[17px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+                <h2 id="cat-matrix-heading" className="mt-1 text-[17px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
                   {categoryMatrix.heading}
                 </h2>
               </div>
@@ -347,14 +342,21 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
               )}
             </div>
 
-            <div className="overflow-x-auto">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-labelledby="cat-matrix-heading"
+              className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ink)]"
+            >
               <table className="w-full min-w-[780px] border-collapse text-left text-[13.5px]">
+                <caption className="sr-only">{categoryMatrix.heading}</caption>
                 <thead>
                   <tr className="border-b border-[var(--line)] bg-white">
                     {categoryMatrix.columns.map((col) => (
                       <th
                         key={col}
-                        className="px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.05em] text-[#737370]"
+                        scope="col"
+                        className="px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--muted)]"
                       >
                         {col}
                       </th>
@@ -372,7 +374,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                         (!row.rowTint || row.rowTint === 'none') && 'bg-white hover:bg-[var(--wash)]'
                       )}
                     >
-                      <td className="px-5 py-4 align-top">
+                      <th scope="row" className="px-5 py-4 text-left align-top font-normal">
                         <div className="flex flex-wrap items-center gap-2">
                           <Dot verdict={row.verdict} />
                           <Link
@@ -394,7 +396,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                             </span>
                           )}
                         </div>
-                      </td>
+                      </th>
                       <td className="px-5 py-4 align-top">
                         <div className="font-medium text-[var(--ink)]">{row.license}</div>
                         <div className="mt-0.5 text-[12.5px] text-[var(--sub)]">{row.licenseNote}</div>
@@ -546,8 +548,17 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                 return (
                   <div
                     key={p.id}
-                    className={cn(touched ? 'swap-in' : 'rise', (grouped || i > 0) && 'border-t border-[var(--line)]')}
-                    style={{ animationDelay: `${touched ? i * 15 : 220 + Math.min(i, 12) * 28}ms` }}
+                    className={cn(
+                      touched ? 'swap-in' : i >= 6 ? 'rise' : undefined,
+                      (grouped || i > 0) && 'border-t border-[var(--line)]'
+                    )}
+                    style={
+                      touched
+                        ? { animationDelay: `${i * 15}ms` }
+                        : i >= 6
+                          ? { animationDelay: `${Math.min(i - 6, 10) * 24}ms` }
+                          : undefined
+                    }
                   >
                     <div
                       onClick={toggle}
@@ -574,9 +585,10 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                               <Link
                                 href={p.compareHref}
                                 onClick={(e) => e.stopPropagation()}
-                                className="inline-flex items-center gap-0.5 rounded-md border border-[var(--line)] bg-[var(--wash)] px-1.5 py-px font-mono text-[10.5px] font-medium text-[var(--sub)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                                className="inline-flex min-h-[24px] items-center gap-0.5 rounded-md border border-[var(--control-border)] bg-[var(--wash)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--sub)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
                               >
                                 <span>{o.compareTag}</span>
+                                <span className="sr-only"> — {p.name}</span>
                                 <ArrowRight aria-hidden="true" className="h-2.5 w-2.5" />
                               </Link>
                             )}
@@ -596,6 +608,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                       <button
                         type="button"
                         aria-expanded={isOpen}
+                        aria-controls={isOpen ? `project-panel-${p.id}` : undefined}
                         aria-label={lang === 'zh' ? `展开 / 收起 ${p.name} 审计摘要` : `Toggle ${p.name} audit summary`}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -611,7 +624,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                     </div>
 
                     {isOpen && (
-                      <div className="bg-[var(--wash)] px-3.5 pb-[18px] pt-1 md:pl-16 md:pr-[18px]">
+                      <div id={`project-panel-${p.id}`} className="bg-[var(--wash)] px-3.5 pb-[18px] pt-1 md:pl-16 md:pr-[18px]">
                         <dl>
                           {ROW_FACTS.map((key, n) => (
                             <div key={key} className={cn(FACT_ROW, n > 0 && 'border-t border-[var(--line)]')}>
@@ -628,7 +641,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                           )}
                           {p.facts.caveats.verdict !== 'pending' && (
                             <div className={cn(FACT_ROW, 'border-t border-[var(--line)]')}>
-                              <dt className="col-span-full text-[13px] font-semibold text-[var(--warn)] md:col-span-1">
+                              <dt className="col-span-full text-[13px] font-semibold text-[var(--warn-text)] md:col-span-1">
                                 {o.questions.caveats}
                               </dt>
                               <dd className="col-span-full text-[14.5px] md:col-[2/-1]">{p.facts.caveats.detail ?? p.facts.caveats.label}</dd>
@@ -638,6 +651,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                         <div className="flex flex-wrap gap-x-[18px] gap-y-1 border-t border-[var(--line)] pt-2 text-[13.5px]">
                           <Link href={p.href} className={TEXT_LINK}>
                             {o.seeSources}
+                            <span className="sr-only"> — {p.name}</span>
                           </Link>
                           {p.compareHref && p.compareLabel && (
                             <Link href={p.compareHref} className={TEXT_LINK}>
@@ -652,6 +666,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                               className={TEXT_LINK}
                             >
                               {o.site}
+                              <span className="sr-only"> — {p.name}</span>
                             </a>
                           )}
                         </div>
@@ -672,6 +687,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
 
         <LicenseWatchSubscribe className="mt-12" />
         <OssCta />
+        </div>
       </main>
 
       <SiteFooter />

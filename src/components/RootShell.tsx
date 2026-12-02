@@ -9,14 +9,24 @@ const REDIRECT_TO_ZH = `(function(){try{if(localStorage.getItem('builderstack_la
 // 英文和中文各有一套根布局，都用这个外壳。两套根布局之间跳转时浏览器会整页加载，
 // 所以切换语言等于打开另一个语言的页面，不存在页面内容中途变化的问题。
 export function RootShell({ lang, children }: { lang: Language; children: React.ReactNode }) {
+  const skipLabel = lang === 'zh' ? '跳到正文' : 'Skip to main content';
+
   return (
     <html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
-      {lang === 'en' && (
-        <head>
-          <script dangerouslySetInnerHTML={{ __html: REDIRECT_TO_ZH }} />
-        </head>
-      )}
-      <body className="bg-white text-[#141414] antialiased min-h-screen flex flex-col">
+      <head>
+        <link
+          rel="preload"
+          href="/fonts/geist-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        {lang === 'en' && <script dangerouslySetInnerHTML={{ __html: REDIRECT_TO_ZH }} />}
+      </head>
+      <body className="flex min-h-dvh flex-col bg-white text-[#141414] antialiased">
+        <a href="#main-content" className="skip-link">
+          {skipLabel}
+        </a>
         <Providers lang={lang}>{children}</Providers>
       </body>
     </html>

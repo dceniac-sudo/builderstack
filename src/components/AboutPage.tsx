@@ -6,27 +6,27 @@ import { ExternalLink } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Dot, OssCta } from '@/components/OssParts';
-import { FadeUp, ReadingProgressBar } from '@/components/motion/MotionPrimitives';
+import { ReadingProgressBar } from '@/components/motion/MotionPrimitives';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from '@/components/ui/table';
 import { localePath, SPONSOR_EMAIL, useI18n, X_HANDLE, type Language } from '@/lib/i18n';
 import { OFFICIAL_CHANNELS, ORG_ID, pageGraph, SITE_URL, webPageNode } from '@/lib/schema';
-import { OSS_PROJECTS } from '@/data/oss';
-import { ossVsSlugs } from '@/data/oss-vs';
-import { guideSummaries } from '@/data/guides';
 import type { OssVerdict } from '@/types/oss';
 import { cn } from '@/lib/utils';
 
-// Live counts so /about/ never drifts from the actual directory size.
-const PROJECT_COUNT = OSS_PROJECTS.length;
-const GUIDE_COUNT = guideSummaries('en').length;
-const VS_COUNT = ossVsSlugs().length;
 const SPEC_UPDATED = '2026-11-19';
+
+export interface AboutCounts {
+  projects: number;
+  guides: number;
+  vs: number;
+}
 
 interface AboutPageProps {
   pageTitle: string;
   pageDescription: string;
+  counts: AboutCounts;
 }
 
 interface ComparisonRow {
@@ -91,7 +91,7 @@ const EN_COPY: AboutCopy = {
   kicker: 'Technical Specification · Verification & Commercial Disclosure',
   h1: 'How BuilderStack Audits Software & Discloses Revenue',
   abstract:
-    `BuilderStack (dceniac.com) is an independent open-source software audit directory operated under a strict primary-source specification. Every verdict across our ${PROJECT_COUNT} evaluated projects, ${GUIDE_COUNT} flagship guides and ${VS_COUNT} head-to-head TCO calculators is grounded in repository files and official docs—never vendor marketing copy—and any commercial link stays isolated from editorial ratings.`,
+    'BuilderStack (dceniac.com) is an independent open-source software audit directory operated under a strict primary-source specification. Every verdict across our {projects} evaluated projects, {guides} flagship guides and {vs} head-to-head TCO calculators is grounded in repository files and official docs—never vendor marketing copy—and any commercial link stays isolated from editorial ratings.',
   railMeta: { doc: 'EDITORIAL-SPEC', updated: SPEC_UPDATED, status: 'NORMATIVE' },
   railNavTitle: 'Specification',
   quickCardTitle: 'Entity Quick-Card',
@@ -294,7 +294,7 @@ const ZH_COPY: AboutCopy = {
   kicker: '技术编辑规范 · 一手核验口径与商业披露',
   h1: 'BuilderStack 如何核验开源软件与披露商业关系',
   abstract:
-    `BuilderStack（dceniac.com）是由独立工程编辑实体维护的开源商业软件核验目录。全站 ${PROJECT_COUNT} 个已核验项目、${GUIDE_COUNT} 篇旗舰指南与 ${VS_COUNT} 组 SaaS 成本裁决台均直接对照仓库许可证原文、提交记录与官方部署文档撰写——拒绝搬运厂商宣传页，任何商业链接都与内容裁决物理隔离。`,
+    'BuilderStack（dceniac.com）是由独立工程编辑实体维护的开源商业软件核验目录。全站 {projects} 个已核验项目、{guides} 篇旗舰指南与 {vs} 组 SaaS 成本裁决台均直接对照仓库许可证原文、提交记录与官方部署文档撰写——拒绝搬运厂商宣传页，任何商业链接都与内容裁决物理隔离。',
   railMeta: { doc: 'EDITORIAL-SPEC', updated: SPEC_UPDATED, status: '现行规范' },
   railNavTitle: '规范目录',
   quickCardTitle: '发布主体联络',
@@ -491,10 +491,14 @@ const ZH_COPY: AboutCopy = {
   sec5Cols: ['平台', '定位与用途', '官方认证地址'],
 };
 
-export const AboutPage: React.FC<AboutPageProps> = ({ pageTitle, pageDescription }) => {
+export const AboutPage: React.FC<AboutPageProps> = ({ pageTitle, pageDescription, counts }) => {
   const { lang, t } = useI18n();
   const o = t.oss;
   const copy = lang === 'zh' ? ZH_COPY : EN_COPY;
+  const abstractText = copy.abstract
+    .replace('{projects}', String(counts.projects))
+    .replace('{guides}', String(counts.guides))
+    .replace('{vs}', String(counts.vs));
   const [activeId, setActiveId] = useState<string>('sec-01');
 
   useEffect(() => {
@@ -546,7 +550,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ pageTitle, pageDescription
       <ReadingProgressBar />
       <Navbar active="about" />
 
-      <main className="mx-auto w-full max-w-[1060px] flex-1 px-5 pb-12 pt-10 sm:px-10 sm:pt-14">
+      <main id="main-content" className="mx-auto w-full max-w-[1060px] flex-1 px-5 pb-12 pt-10 sm:px-10 sm:pt-14">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
           {/* Left Sticky Rail */}
           <aside className="space-y-4 lg:sticky lg:top-24" aria-label={copy.railNavTitle}>
@@ -565,7 +569,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ pageTitle, pageDescription
               </div>
             </div>
 
-            <nav className="max-lg:flex max-lg:flex-wrap max-lg:gap-1.5 max-lg:border-y max-lg:border-[var(--line)] max-lg:py-3 lg:flex lg:flex-col lg:border-l lg:border-[var(--line)]">
+            <nav
+              aria-label={copy.railNavTitle}
+              className="max-lg:flex max-lg:flex-wrap max-lg:gap-1.5 max-lg:border-y max-lg:border-[var(--line)] max-lg:py-3 lg:flex lg:flex-col lg:border-l lg:border-[var(--line)]"
+            >
               <span className="hidden px-3.5 pb-1.5 font-mono text-[11px] uppercase tracking-wider text-[#6F6F6A] lg:block">
                 {copy.railNavTitle}
               </span>
@@ -575,6 +582,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ pageTitle, pageDescription
                   <a
                     key={sec.id}
                     href={`#${sec.id}`}
+                    aria-current={isActive ? 'location' : undefined}
                     onClick={() => setActiveId(sec.id)}
                     className={cn(
                       'text-[13px] transition-colors max-lg:rounded-md max-lg:border max-lg:px-2.5 max-lg:py-1 lg:-ml-px lg:border-l-2 lg:px-3.5 lg:py-1.5',
@@ -615,34 +623,32 @@ export const AboutPage: React.FC<AboutPageProps> = ({ pageTitle, pageDescription
 
           {/* Right Specification Column */}
           <article className="min-w-0 space-y-11">
-            <FadeUp>
-              <header className="border-b border-[var(--line)] pb-7">
-                <p className="mb-3 text-sm text-[var(--sub)]">
-                  <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
-                    {o.crumb}
-                  </Link>
-                  {' / '}
-                  {copy.crumb}
-                </p>
-                <p className="font-mono text-[11.5px] uppercase tracking-wider text-[#6F6F6A]">{copy.kicker}</p>
-                <h1 className="mt-2 text-[clamp(26px,3.8vw,38px)] font-semibold leading-[1.16] tracking-[-0.02em] text-[var(--ink)]">
-                  {copy.h1}
-                </h1>
-                <p className="mt-3.5 text-[16px] leading-[1.65] text-[var(--sub)]">{copy.abstract}</p>
-              </header>
-            </FadeUp>
+            <header className="border-b border-[var(--line)] pb-7">
+              <p className="mb-3 text-sm text-[var(--sub)]">
+                <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
+                  {o.crumb}
+                </Link>
+                {' / '}
+                {copy.crumb}
+              </p>
+              <p className="font-mono text-[11.5px] uppercase tracking-wider text-[#6F6F6A]">{copy.kicker}</p>
+              <h1 className="mt-2 text-[clamp(26px,3.8vw,38px)] font-semibold leading-[1.16] tracking-[-0.02em] text-[var(--ink)]">
+                {copy.h1}
+              </h1>
+              <p className="mt-3.5 text-[16px] leading-[1.65] text-[var(--sub)]">{abstractText}</p>
+            </header>
 
             {/* §01 Mandate */}
             <section id="sec-01" className="scroll-mt-24 space-y-4">
               <div className="font-mono text-[11px] uppercase tracking-wider text-[#6F6F6A]">
                 {copy.sections[0].tag}
               </div>
-              <h2 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+              <h2 id="sec-01-heading" className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
                 {copy.sections[0].heading}
               </h2>
               <p className="text-[15px] leading-[1.65] text-[var(--sub)]">{copy.sec1Intro}</p>
               <Card className="overflow-hidden">
-                <Table>
+                <Table regionLabelledBy="sec-01-heading" caption={copy.sections[0].heading}>
                   <TableHeader className="bg-[var(--wash)]">
                     <TableRow className="hover:bg-[var(--wash)]">
                       {copy.sec1Cols.map((col) => (
@@ -655,9 +661,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ pageTitle, pageDescription
                   <TableBody>
                     {copy.sec1Rows.map((row) => (
                       <TableRow key={row.dimension}>
-                        <TableCell className="whitespace-nowrap font-mono text-[12px] font-medium text-[var(--ink)]">
+                        <TableRowHead className="whitespace-nowrap font-mono text-[12px] font-medium text-[var(--ink)]">
                           {row.dimension}
-                        </TableCell>
+                        </TableRowHead>
                         <TableCell className="text-[13.5px] text-[var(--sub)]">{row.generic}</TableCell>
                         <TableCell className="bg-[var(--wash)]/60 text-[13.5px] text-[var(--ink)]">
                           {row.builderstack}
@@ -763,9 +769,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ pageTitle, pageDescription
               </div>
 
               <div className="pt-2">
-                <h3 className="mb-3 text-[16px] font-semibold text-[var(--ink)]">{copy.sec4ProofTitle}</h3>
+                <h3 id="sec-04-proof-heading" className="mb-3 text-[16px] font-semibold text-[var(--ink)]">
+                  {copy.sec4ProofTitle}
+                </h3>
                 <Card className="overflow-hidden">
-                  <Table>
+                  <Table regionLabelledBy="sec-04-proof-heading" caption={copy.sec4ProofTitle}>
                     <TableHeader className="bg-[var(--wash)]">
                       <TableRow className="hover:bg-[var(--wash)]">
                         {copy.sec4ProofCols.map((col) => (
@@ -778,14 +786,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({ pageTitle, pageDescription
                     <TableBody>
                       {copy.sec4ProofRows.map((row) => (
                         <TableRow key={row.project}>
-                          <TableCell className="whitespace-nowrap font-semibold">
+                          <TableRowHead className="whitespace-nowrap font-semibold">
                             <Link
                               href={localePath(lang, row.href)}
                               className="text-[var(--ink)] underline decoration-[#CFCFCA] underline-offset-[3px] hover:decoration-[var(--ink)]"
                             >
                               {row.project}
                             </Link>
-                          </TableCell>
+                          </TableRowHead>
                           <TableCell className="text-[13px] text-[var(--sub)]">{row.partnerStatus}</TableCell>
                           <TableCell className="whitespace-nowrap">
                             <Badge variant={row.verdict === 'caution' ? 'warn' : 'good'}>
@@ -807,14 +815,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({ pageTitle, pageDescription
               <div className="font-mono text-[11px] uppercase tracking-wider text-[#6F6F6A]">
                 {copy.sections[4].tag}
               </div>
-              <h2 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+              <h2 id="sec-05-heading" className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
                 {copy.sections[4].heading}
               </h2>
               <p className="text-[15px] leading-[1.65] text-[var(--sub)]">{copy.sec5Intro}</p>
               <p className="text-[14.5px] leading-[1.6] text-[var(--sub)]">{copy.sec5ChannelsIntro}</p>
 
               <Card className="overflow-hidden">
-                <Table>
+                <Table regionLabelledBy="sec-05-heading" caption={copy.sections[4].heading}>
                   <TableHeader className="bg-[var(--wash)]">
                     <TableRow className="hover:bg-[var(--wash)]">
                       {copy.sec5Cols.map((col) => (
@@ -827,9 +835,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ pageTitle, pageDescription
                   <TableBody>
                     {OFFICIAL_CHANNELS.map((ch) => (
                       <TableRow key={ch.url}>
-                        <TableCell className="whitespace-nowrap font-mono text-[12.5px] font-medium text-[var(--ink)]">
+                        <TableRowHead className="whitespace-nowrap font-mono text-[12.5px] font-medium text-[var(--ink)]">
                           {lang === 'zh' ? ch.platformZh : ch.platform}
-                        </TableCell>
+                        </TableRowHead>
                         <TableCell className="text-[13.5px] text-[var(--sub)]">
                           {lang === 'zh' ? ch.roleZh : ch.roleEn}
                         </TableCell>

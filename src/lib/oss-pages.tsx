@@ -20,7 +20,7 @@ import {
 import { ossExtras, ossPriceAnswerEn, ossSearchSummaryEn, ossSearchTitleEn } from '@/data/oss-extras';
 import { ossVsPairForProject } from '@/data/oss-vs';
 import { categoryMatrixForUse } from '@/data/category-matrices';
-import { guidesForProject } from '@/data/guides';
+import { guidesForProject, guideSummaries } from '@/data/guides';
 import { localePath, type Language } from '@/lib/i18n-path';
 import { pageMetadata } from '@/lib/site-meta';
 import type { OssFact, OssFactKey, OssProject } from '@/types/oss';
@@ -163,8 +163,15 @@ const HOME_COPY = {
   },
 };
 
+// 首页旗舰一手实证报告（服务端切片，避免客户端打包整份 guides.ts）
+const FLAGSHIP_GUIDE_SLUGS = ['open-core-paywall-matrix-2026', 'self-hosting-n8n-vps-ram-benchmark'];
+
 // 首页、用途页和行业页是同一个目录，只是打开时选中的行业、用途和标题不同。项目始终传全部的，搜索时可以跨分类找。
 function directory(lang: Language, industryId: string, useId: string, active?: 'industries') {
+  const allGuides = guideSummaries(lang);
+  const flagshipGuides = FLAGSHIP_GUIDE_SLUGS.map((slug) => allGuides.find((gs) => gs.slug === slug)).filter(
+    (gs): gs is NonNullable<typeof gs> => Boolean(gs)
+  );
   return (
     <OssDirectory
       title={HOME_COPY[lang].title}
@@ -177,6 +184,7 @@ function directory(lang: Language, industryId: string, useId: string, active?: '
       initialUse={useId}
       active={active}
       categoryMatrix={useId !== 'all' ? categoryMatrixForUse(useId, lang) : undefined}
+      flagshipGuides={flagshipGuides}
     />
   );
 }

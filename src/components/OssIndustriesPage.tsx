@@ -46,8 +46,8 @@ export const OssIndustriesPage: React.FC<{ groups: OssCategoryGroup[] }> = ({ gr
       />
       <Navbar active="industries" />
 
-      <main className="mx-auto w-full max-w-[1120px] flex-1 px-5 pt-10 sm:px-10 sm:pt-16">
-        <FadeUp>
+      <main id="main-content" className="mx-auto w-full max-w-[1120px] flex-1 px-5 pt-10 sm:px-10 sm:pt-16">
+        <div>
           <p className="mb-4 text-sm text-[var(--sub)]">
             <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
               {o.crumb}
@@ -59,7 +59,7 @@ export const OssIndustriesPage: React.FC<{ groups: OssCategoryGroup[] }> = ({ gr
             {o.industriesTitle}
           </h1>
           <p className="mt-3 text-[var(--sub)]">{o.industriesSub}</p>
-        </FadeUp>
+        </div>
 
         <div className="mt-10 grid grid-cols-1 gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((g, gi) => (

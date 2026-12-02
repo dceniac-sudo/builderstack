@@ -54,14 +54,17 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
       <div className="mx-auto flex h-16 max-w-[1140px] items-center justify-between gap-2 px-5 sm:gap-4 sm:px-10">
         {/* Logo 区域 */}
         <Link href={localePath(lang, '/')} className="flex shrink-0 items-center gap-2.5" onClick={close}>
-          <Logo size={28} className="shrink-0" />
-          <span className="hidden text-[15.5px] font-semibold tracking-[-0.015em] text-[#141414] sm:inline">
+          <Logo size={28} decorative className="shrink-0" />
+          <span className="sr-only text-[15.5px] font-semibold tracking-[-0.015em] text-[#141414] sm:not-sr-only sm:inline">
             BuilderStack
           </span>
         </Link>
 
         {/* 栏目导航（桌面端；移动端 hidden 但仍在 SSR HTML 中） */}
-        <nav aria-label="Primary" className="mr-auto hidden min-w-0 items-center gap-1 text-[14px] font-medium md:flex">
+        <nav
+          aria-label={lang === 'zh' ? '主导航' : 'Primary'}
+          className="mr-auto hidden min-w-0 items-center gap-1 text-[14px] font-medium md:flex"
+        >
           {navItems.map((item) => {
             const isActive = active === item.id;
             return (
@@ -81,7 +84,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
                     layoutId="nav-active-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 34 }}
                     aria-hidden="true"
-                    className="absolute inset-0 -z-10 rounded-lg bg-[#F0F0EC]"
+                    className="nav-active-pill absolute inset-0 -z-10 rounded-lg border border-transparent bg-[#F0F0EC] forced-colors:border-[Highlight]"
                   />
                 )}
                 <span>{item.label}</span>
@@ -99,8 +102,8 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
         <div className="flex shrink-0 items-center gap-2">
           <a
             href="/rss.xml"
-            title="BuilderStack RSS Feed"
-            className="hidden items-center gap-1.5 rounded-lg border border-[#E6E6E2] bg-white px-2.5 py-1.5 font-mono text-[11px] font-medium text-[#5E5E5A] transition-colors hover:border-[#141414] hover:text-[#141414] md:inline-flex"
+            aria-label={lang === 'zh' ? 'BuilderStack RSS 订阅源' : 'BuilderStack RSS Feed'}
+            className="hidden items-center gap-1.5 rounded-lg border border-[var(--control-border)] bg-white px-2.5 py-1.5 font-mono text-[11px] font-medium text-[#5E5E5A] transition-colors hover:border-[#141414] hover:text-[#141414] md:inline-flex"
           >
             <Rss aria-hidden="true" className="h-3 w-3 text-[#F59E0B]" />
             <span>RSS</span>
@@ -137,7 +140,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
         hidden={!open}
         className="border-t border-[#E6E6E2] bg-white md:hidden"
       >
-        <nav aria-label="Mobile" className="mx-auto max-w-[1140px] px-5 sm:px-10">
+        <nav aria-label={lang === 'zh' ? '移动端导航' : 'Mobile'} className="mx-auto max-w-[1140px] px-5 sm:px-10">
           <ul className="divide-y divide-[#E6E6E2]">
             {navItems.map((item) => {
               const isActive = active === item.id;
@@ -154,7 +157,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
                   >
                     <span>{item.label}</span>
                     {item.count !== undefined && (
-                      <span className="font-mono text-[12px] tabular-nums text-[#8A8A85]">({item.count})</span>
+                      <span className="font-mono text-[12px] tabular-nums text-[var(--muted)]">({item.count})</span>
                     )}
                   </Link>
                 </li>

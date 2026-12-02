@@ -10,7 +10,7 @@ import { LicenseWatchSubscribe } from '@/components/LicenseWatchSubscribe';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { FadeUp, ReadingProgressBar } from '@/components/motion/MotionPrimitives';
+import { ReadingProgressBar } from '@/components/motion/MotionPrimitives';
 import type { GuideArticleView, GuideSummary } from '@/types/guide';
 import { localePath, useI18n, type Language } from '@/lib/i18n';
 import { articleNode, pageGraph, SITE_URL, webPageNode } from '@/lib/schema';
@@ -101,92 +101,93 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
       <ReadingProgressBar />
       <Navbar active="guides" />
 
-      {/* Editorial Hero & Horizontal Spec Dossier */}
-      <section className="dot-fade relative border-b border-[var(--line)] bg-white">
-        <div className="relative mx-auto max-w-[1140px] px-6 pb-10 pt-10 sm:px-10 sm:pb-12 sm:pt-14">
-          <FadeUp>
-            <nav
-              aria-label="Breadcrumb"
-              className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--sub)]"
-            >
-              <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
-                {o.crumb}
-              </Link>
-              <span>/</span>
-              <Link href={localePath(lang, '/guides/')} className="hover:text-[var(--ink)]">
-                {t.nav.guides}
-              </Link>
-              <span>/</span>
-              <span className="rounded-md border border-[var(--line)] bg-white px-2.5 py-0.5 font-mono text-[11.5px] font-medium text-[var(--ink)]">
-                {guide.crumbLabel}
-              </span>
-            </nav>
+      <main id="main-content" className="min-w-0 flex-1">
+        {/* Editorial Hero & Horizontal Spec Dossier */}
+        <section className="dot-fade relative border-b border-[var(--line)] bg-white">
+          <div className="relative mx-auto max-w-[1140px] px-6 pb-10 pt-10 sm:px-10 sm:pb-12 sm:pt-14">
+            <div>
+              <nav
+                aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'}
+                className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--sub)]"
+              >
+                <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
+                  {o.crumb}
+                </Link>
+                <span>/</span>
+                <Link href={localePath(lang, '/guides/')} className="hover:text-[var(--ink)]">
+                  {t.nav.guides}
+                </Link>
+                <span>/</span>
+                <span className="rounded-md border border-[var(--line)] bg-white px-2.5 py-0.5 font-mono text-[11.5px] font-medium text-[var(--ink)]">
+                  {guide.crumbLabel}
+                </span>
+              </nav>
 
-            <h1 className="mt-5 max-w-[960px] text-[clamp(30px,4vw,44px)] font-semibold leading-[1.15] tracking-[-0.028em] text-[var(--ink)]">
-              {guide.title}
-            </h1>
-            <p className="mt-4 max-w-[780px] text-[17px] leading-[1.65] text-[var(--sub)]">
-              {guide.subtitle}
-            </p>
-          </FadeUp>
+              <h1 className="mt-5 max-w-[960px] text-[clamp(30px,4vw,44px)] font-semibold leading-[1.15] tracking-[-0.028em] text-[var(--ink)]">
+                {guide.title}
+              </h1>
+              <p className="mt-4 max-w-[780px] text-[17px] leading-[1.65] text-[var(--sub)]">
+                {guide.subtitle}
+              </p>
+            </div>
 
-          {/* 5-Column Horizontal Spec Dossier + Index Jump Bar */}
-          <FadeUp delay={0.05} className="mt-8 overflow-hidden rounded-[10px] border border-[var(--line)] bg-white">
-            <div className="grid grid-cols-2 gap-px bg-[var(--line)] sm:grid-cols-3 lg:grid-cols-5">
-              {guide.specCells.map((cell, idx) => (
-                <div
-                  key={cell.label}
-                  className={cn(
-                    'bg-white px-5 py-4',
-                    // 末格补齐：2 列移动端奇数个时跨 2 列；sm 3 列时 5 格的末格同样跨 2 列，避免灰色空格
-                    idx === guide.specCells.length - 1 &&
-                      guide.specCells.length % 2 === 1 &&
-                      (guide.specCells.length % 3 === 2 ? 'col-span-2 lg:col-span-1' : 'col-span-2 sm:col-span-1')
-                  )}
-                >
-                  <div className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#737370]">
-                    {cell.label}
-                  </div>
-                  <div className="mt-1.5 flex items-center gap-2 text-[13.5px] font-medium leading-[1.45] text-[var(--ink)]">
-                    {cell.dot && <Dot verdict={cell.dot} />}
-                    {cell.href ? (
-                      <Link
-                        href={localePath(lang, cell.href)}
-                        className="underline decoration-[#CFCFC9] underline-offset-[3px] hover:decoration-[var(--ink)]"
-                      >
-                        {cell.value}
-                      </Link>
-                    ) : /^\d{4}-\d{2}-\d{2}$/.test(cell.value) ? (
-                      <time dateTime={cell.value} className="font-mono tabular-nums">
-                        {cell.value}
-                      </time>
-                    ) : (
-                      <span>{cell.value}</span>
+            {/* 5-Column Horizontal Spec Dossier + Index Jump Bar */}
+            <div className="mt-8 overflow-hidden rounded-[10px] border border-[var(--line)] bg-white">
+              <div className="grid grid-cols-2 gap-px bg-[var(--line)] sm:grid-cols-3 lg:grid-cols-5">
+                {guide.specCells.map((cell, idx) => (
+                  <div
+                    key={cell.label}
+                    className={cn(
+                      'bg-white px-5 py-4',
+                      // 末格补齐：2 列移动端奇数个时跨 2 列；sm 3 列时 5 格的末格同样跨 2 列，避免灰色空格
+                      idx === guide.specCells.length - 1 &&
+                        guide.specCells.length % 2 === 1 &&
+                        (guide.specCells.length % 3 === 2 ? 'col-span-2 lg:col-span-1' : 'col-span-2 sm:col-span-1')
                     )}
+                  >
+                    <div className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
+                      {cell.label}
+                    </div>
+                    <div className="mt-1.5 flex items-center gap-2 text-[13.5px] font-medium leading-[1.45] text-[var(--ink)]">
+                      {cell.dot && <Dot verdict={cell.dot} />}
+                      {cell.href ? (
+                        <Link
+                          href={localePath(lang, cell.href)}
+                          className="underline decoration-[#CFCFC9] underline-offset-[3px] hover:decoration-[var(--ink)]"
+                        >
+                          {cell.value}
+                        </Link>
+                      ) : /^\d{4}-\d{2}-\d{2}$/.test(cell.value) ? (
+                        <time dateTime={cell.value} className="font-mono tabular-nums">
+                          {cell.value}
+                        </time>
+                      ) : (
+                        <span>{cell.value}</span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-[var(--line)] bg-[var(--wash)] px-5 py-3">
-              <span className="mr-2 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#737370]">
-                {g.indexJump}
-              </span>
-              {guide.indexLinks.map((lnk) => (
-                <a
-                  key={lnk.id}
-                  href={`#${lnk.id}`}
-                  className="rounded-[6px] border border-[var(--line)] bg-white px-3 py-1 font-mono text-[11.5px] font-medium text-[var(--sub)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)] focus-visible:border-[var(--ink)] focus-visible:text-[var(--ink)]"
-                >
-                  {lnk.label}
-                </a>
-              ))}
+              <div className="flex flex-wrap items-center gap-2 border-t border-[var(--line)] bg-[var(--wash)] px-5 py-3">
+                <span className="mr-2 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
+                  {g.indexJump}
+                </span>
+                {guide.indexLinks.map((lnk) => (
+                  <a
+                    key={lnk.id}
+                    href={`#${lnk.id}`}
+                    className="rounded-[6px] border border-[var(--control-border)] bg-white px-3 py-1 font-mono text-[11.5px] font-medium text-[var(--sub)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)] focus-visible:border-[var(--ink)] focus-visible:text-[var(--ink)]"
+                  >
+                    {lnk.label}
+                  </a>
+                ))}
+              </div>
             </div>
-          </FadeUp>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      <main className="mx-auto w-full min-w-0 max-w-[1140px] flex-1 px-6 pb-16 pt-12 sm:px-10">
+        <div className="mx-auto w-full min-w-0 max-w-[1140px] px-6 pb-16 pt-12 sm:px-10">
         {/* Section 01 — Executive Verdicts */}
         <section id="verdicts" className="scroll-mt-24">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -253,7 +254,10 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                 <div className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#737370]">
                   {guide.matrixSection.kicker}
                 </div>
-                <h2 className="mt-2 text-[24px] font-semibold leading-[1.28] tracking-[-0.02em] text-[var(--ink)]">
+                <h2
+                  id={`${guide.matrixSection.id}-heading`}
+                  className="mt-2 text-[24px] font-semibold leading-[1.28] tracking-[-0.02em] text-[var(--ink)]"
+                >
                   {guide.matrixSection.heading}
                 </h2>
                 <p className="mt-2 max-w-[740px] text-[15px] text-[var(--sub)]">{guide.matrixSection.sub}</p>
@@ -270,10 +274,10 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                         aria-pressed={active}
                         onClick={() => setActiveFilter(f.id)}
                         className={cn(
-                          'whitespace-nowrap rounded-[6px] border px-3.5 py-1.5 font-mono text-[12px] font-medium transition-colors',
+                          'whitespace-nowrap rounded-[6px] border px-3.5 py-1.5 font-mono text-[12px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]',
                           active
-                            ? 'border-[var(--ink)] bg-[var(--ink)] text-white'
-                            : 'border-[var(--line)] bg-white text-[var(--sub)] hover:border-[var(--ink)]/40 hover:text-[var(--ink)]'
+                            ? 'border-[var(--ink)] bg-[var(--ink)] text-white forced-colors:border-[Highlight]'
+                            : 'border-[var(--control-border)] bg-white text-[var(--sub)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
                         )}
                       >
                         {f.label}
@@ -285,15 +289,22 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
             </div>
 
             <div className="mt-6 overflow-hidden rounded-[10px] border border-[var(--line)] bg-white">
-              <div className="overflow-x-auto">
+              <div
+                tabIndex={0}
+                role="region"
+                aria-labelledby={`${guide.matrixSection.id}-heading`}
+                className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ink)]"
+              >
                 <table className="w-full min-w-[880px] border-collapse text-left text-[14px]">
+                  <caption className="sr-only">{guide.matrixSection.heading}</caption>
                   <thead>
                     <tr className="border-b border-[var(--line)] bg-[var(--wash)]">
                       {guide.matrixSection.columns.map((col, idx) => (
                         <th
                           key={col}
+                          scope="col"
                           className={cn(
-                            'px-5 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#737370]',
+                            'px-5 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]',
                             idx === 5 && 'text-right'
                           )}
                         >
@@ -313,7 +324,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                           (!row.rowTint || row.rowTint === 'none') && 'bg-white hover:bg-[var(--wash)]'
                         )}
                       >
-                        <td className="px-5 py-4 align-top">
+                        <th scope="row" className="px-5 py-4 text-left align-top font-normal">
                           <div className="flex flex-wrap items-center gap-2">
                             <Dot verdict={row.verdict} />
                             <Link
@@ -334,7 +345,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                             )}
                           </div>
                           <div className="mt-1 pl-4 text-[12.5px] text-[var(--sub)]">{row.category}</div>
-                        </td>
+                        </th>
 
                         <td className="px-5 py-4 align-top">
                           <div className="font-medium text-[var(--ink)]">{row.licenseTitle}</div>
@@ -378,16 +389,17 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                           <div className="flex flex-col items-end gap-1.5">
                             <Link
                               href={localePath(lang, row.projectHref)}
-                              className="inline-flex items-center gap-1 rounded-[6px] border border-[var(--line)] bg-white px-2.5 py-1 font-mono text-[11.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+                              className="inline-flex min-h-[26px] items-center gap-1 rounded-[6px] border border-[var(--control-border)] bg-white px-2.5 py-1 font-mono text-[11.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
                             >
                               <span>{g.inspectRow}</span>
+                              <span className="sr-only"> {row.projectName}</span>
                               <ArrowRight aria-hidden="true" className="h-3 w-3" />
                             </Link>
                             <a
                               href={row.sourceUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 font-mono text-[11px] text-[#737370] hover:text-[var(--ink)]"
+                              className="inline-flex min-h-[24px] items-center gap-1 font-mono text-[11px] text-[var(--muted)] hover:text-[var(--ink)]"
                             >
                               <span>{row.sourceLabel}</span>
                               <ExternalLink aria-hidden="true" className="h-2.5 w-2.5" />
@@ -427,7 +439,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
             <div className="mt-5 rounded-[10px] border border-[var(--line)] bg-[var(--wash)] p-6 sm:p-8">
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
                 <div className="lg:col-span-8">
-                  <h2 className="text-[22px] font-semibold leading-[1.3] tracking-[-0.018em] text-[var(--ink)]">
+                  <h2 id="tco-model-heading" className="text-[22px] font-semibold leading-[1.3] tracking-[-0.018em] text-[var(--ink)]">
                     {guide.tcoSection.heading}
                   </h2>
                   <p className="mt-3 text-[14.5px] leading-[1.65] text-[var(--sub)]">
@@ -527,15 +539,22 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                   })()}
 
                   {/* Generously Spaced 4-Column Breakdown Table */}
-                  <div className="mt-7 overflow-x-auto rounded-[8px] border border-[var(--line)] bg-white">
+                  <div
+                    tabIndex={0}
+                    role="region"
+                    aria-labelledby="tco-model-heading"
+                    className="mt-7 overflow-x-auto rounded-[8px] border border-[var(--line)] bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ink)]"
+                  >
                     <table className="w-full min-w-[540px] border-collapse text-[13px]">
+                      <caption className="sr-only">{guide.tcoSection.heading}</caption>
                       <thead>
                         <tr className="border-b border-[var(--line)] bg-[var(--wash)]">
                           {guide.tcoSection.tableColumns.map((col, idx) => (
                             <th
                               key={col}
+                              scope="col"
                               className={cn(
-                                'px-4 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.05em] text-[#737370]',
+                                'px-4 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--muted)]',
                                 idx === 0 ? 'text-left' : 'text-right'
                               )}
                             >
@@ -547,7 +566,9 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                       <tbody className="divide-y divide-[var(--line)]">
                         {guide.tcoSection.tableRows.map((row) => (
                           <tr key={row.component} className={row.bold ? 'bg-[var(--wash)]/60 font-semibold' : ''}>
-                            <td className="px-4 py-3 text-[var(--ink)]">{row.component}</td>
+                            <th scope="row" className="px-4 py-3 text-left font-medium text-[var(--ink)]">
+                              {row.component}
+                            </th>
                             <td
                               className={cn(
                                 'px-4 py-3 text-right font-mono tabular-nums',
@@ -649,10 +670,13 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
 
               {sec.codeBlock && (
                 <div className="mt-6 overflow-hidden rounded-[8px] border border-[var(--line)] bg-[var(--wash)]">
-                  <div className="border-b border-[var(--line)] px-4 py-2 font-mono text-[11.5px] text-[#737370]">
+                  <div className="border-b border-[var(--line)] px-4 py-2 font-mono text-[11.5px] text-[var(--muted)]">
                     {sec.codeBlock.label}
                   </div>
-                  <pre className="overflow-x-auto p-4 font-mono text-[12.5px] leading-[1.6] text-[var(--ink)]">
+                  <pre
+                    tabIndex={0}
+                    className="overflow-x-auto p-4 font-mono text-[12.5px] leading-[1.6] text-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ink)]"
+                  >
                     <code>{sec.codeBlock.code}</code>
                   </pre>
                 </div>
@@ -665,6 +689,8 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                     alt={sec.figure.alt}
                     width={sec.figure.width}
                     height={sec.figure.height}
+                    loading="lazy"
+                    decoding="async"
                     className="block h-auto w-full rounded-[10px] border border-[var(--line)]"
                   />
                   <figcaption className="mt-2.5 text-[13px] text-[var(--sub)]">{sec.figure.caption}</figcaption>
@@ -708,7 +734,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
               <div className="divide-y divide-[var(--line)]">
                 {guide.faqs.map((item, idx) => (
                   <details key={item.q} className="group px-6 py-5" open={idx === 0}>
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 break-words text-[15.5px] font-semibold text-[var(--ink)] [overflow-wrap:anywhere] marker:hidden">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 break-words text-[15.5px] font-semibold text-[var(--ink)] [overflow-wrap:anywhere] marker:hidden [&::-webkit-details-marker]:hidden">
                       {item.q}
                       <ChevronDown
                         aria-hidden="true"
@@ -762,6 +788,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
         )}
 
         <LicenseWatchSubscribe id="license-watch" className="mt-14" />
+        </div>
       </main>
 
       <SiteFooter />

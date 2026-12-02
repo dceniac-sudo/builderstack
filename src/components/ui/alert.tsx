@@ -21,18 +21,25 @@ export const Alert = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof alertVariants>
 >(({ className, variant, ...props }, ref) => (
-  <div ref={ref} role="alert" className={cn(alertVariants({ variant }), className)} {...props} />
+  <div ref={ref} className={cn(alertVariants({ variant }), className)} {...props} />
 ));
 Alert.displayName = 'Alert';
 
-export const AlertTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => (
-    <h3
-      ref={ref}
-      className={cn('text-[14.5px] font-semibold leading-snug tracking-[-0.01em] text-[var(--ink)]', className)}
-      {...props}
-    />
-  )
+export interface AlertTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
+  as?: 'h2' | 'h3';
+}
+
+export const AlertTitle = React.forwardRef<HTMLHeadingElement, AlertTitleProps>(
+  ({ className, as = 'h3', ...props }, ref) => {
+    const Comp = as;
+    return (
+      <Comp
+        ref={ref}
+        className={cn('text-[14.5px] font-semibold leading-snug tracking-[-0.01em] text-[var(--ink)]', className)}
+        {...props}
+      />
+    );
+  }
 );
 AlertTitle.displayName = 'AlertTitle';
 
