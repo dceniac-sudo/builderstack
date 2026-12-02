@@ -51,7 +51,15 @@ function tighten(text: string | undefined, max: number): string {
     out = next;
   }
   if (out) return out;
-  const cut = clean.slice(0, max);
+  let cut = clean.slice(0, max);
+  const openParens = (cut.match(/\(/g) ?? []).length;
+  const closeParens = (cut.match(/\)/g) ?? []).length;
+  if (openParens > closeParens) {
+    const lastOpen = cut.lastIndexOf('(');
+    if (lastOpen >= Math.floor(max * 0.45)) {
+      return `${cut.slice(0, lastOpen).replace(/[,;:\s]+$/, '')}…`;
+    }
+  }
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 20)).replace(/[,;:\s]+$/, '')}…`;
 }
 
@@ -250,7 +258,7 @@ export function buildLlmsFullTxt(): string {
     lines.push(`### ${full.title} — ${SITE_URL}${full.href}`);
     lines.push(`- **Checked**: ${full.checkedAt} · **Category**: ${full.categoryLabel} · **Repo**: ${full.starsBadge}`);
     lines.push(`- **Verdict**: ${full.winnerTag} — ${full.pricingHighlight}`);
-    lines.push(`- **Trap — ${full.trap.title}**: ${tighten(full.trap.body, 320)} (Source: ${full.trap.citation.url})`);
+    lines.push(`- **Trap — ${full.trap.title}**: ${tighten(full.trap.body, 220)} (Source: ${full.trap.citation.url})`);
     lines.push(`- **${full.left.name}**: ${full.left.winnerBadge} · ${full.left.pricePills.join(' | ')}`);
     lines.push(`- **${full.right.name}**: ${full.right.winnerBadge} · ${full.right.pricePills.join(' | ')}`);
     for (const r of full.matrix) {
@@ -273,21 +281,20 @@ export function buildLlmsFullTxt(): string {
           ...(p.facts.cost.sources ?? []).map((s) => s.url),
           ...(p.facts.deploy.sources ?? []).map((s) => s.url),
           ...(p.facts.caveats.sources ?? []).map((s) => s.url),
-          p.repoUrl,
-        ].filter(Boolean)
+        ].filter((u) => Boolean(u) && u !== p.repoUrl)
       )
     );
     const f = p.facts;
 
     lines.push(`### ${name} — ${SITE_URL}/oss/${p.id}/`);
-    lines.push(`- ${useLabel} · Checked ${p.checkedAt} · ${p.handsOn ? 'Hands-on tested' : 'Primary-source audit'} · Repo: ${p.repoUrl}`);
-    lines.push(priceAnswer ? `- **Price**: ${tighten(priceAnswer, 195)}` : `- **What**: ${tighten(p.whatEn, 160)}`);
-    if (!priceAnswer && f.cost.detailEn) lines.push(`- **Cost & sizing**: ${tighten(f.cost.detailEn, 170)}`);
-    lines.push(`- **Commercial use (${f.commercial.labelEn})**: ${tighten(f.commercial.detailEn ?? f.commercial.labelEn, 195)}`);
+    lines.push(`- ${useLabel} · Checked ${p.checkedAt}${p.handsOn ? ' · Hands-on' : ''} · Repo: ${p.repoUrl}`);
+    lines.push(priceAnswer ? `- **Price**: ${tighten(priceAnswer, 138)}` : `- **What**: ${tighten(p.whatEn, 135)}`);
+    if (!priceAnswer && f.cost.detailEn) lines.push(`- **Cost & sizing**: ${tighten(f.cost.detailEn, 140)}`);
+    lines.push(`- **Commercial (${f.commercial.labelEn})**: ${tighten(f.commercial.detailEn ?? f.commercial.labelEn, 132)}`);
     lines.push(
-      `- **Deploy**: ${f.deploy.labelEn} · **Cost**: ${f.cost.labelEn} · **Maintenance**: ${f.alive.labelEn} · **Caveat**: ${f.caveats.labelEn}`
+      `- **Ops**: Deploy ${f.deploy.labelEn} · Cost ${f.cost.labelEn} · Status ${f.alive.labelEn} · Caveat ${f.caveats.labelEn}`
     );
-    lines.push(`- **Sources**: ${sourceUrls.slice(0, 3).join(' | ')}`);
+    if (sourceUrls.length > 0) lines.push(`- **Sources**: ${sourceUrls.slice(0, 2).join(' | ')}`);
     lines.push('');
   }
 

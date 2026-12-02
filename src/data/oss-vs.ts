@@ -2695,6 +2695,717 @@ const ALL_VS_RAW: VsPairRaw[] = [
       },
     ],
   },
+
+  // =========================================================================
+  // 8. NocoDB vs Baserow
+  // =========================================================================
+  {
+    slug: 'nocodb-vs-baserow',
+    categoryId: 'database-tables',
+    categoryLabel: { en: 'Spreadsheet databases', zh: '多维表与在线数据库' },
+    checkedAt: '2026-12-02',
+    metaTitle: {
+      en: 'NocoDB vs Baserow: SUL 1.0 vs MIT, Views & Seat TCO (2026)',
+      zh: 'NocoDB 对比 Baserow：SUL 1.0 对比 MIT、视图与席位算账',
+    },
+    metaDescription: {
+      en: 'Primary-source NocoDB vs Baserow audit (Dec 2026): free Kanban/comments & Cloud 9-seat cap vs MIT core & $18/user self-hosted SSO + Audit Logs.',
+      zh: '2026年12月一手核对 NocoDB 对比 Baserow：免费含看板/评论与云端9席封顶 对比 MIT核心及自建 $18/人 SSO+审计日志。',
+    },
+    title: { en: 'NocoDB vs Baserow', zh: 'NocoDB 对比 Baserow' },
+    subtitle: {
+      en: 'NocoDB Community gives internal teams all 6 views and record comments at $0 under SUL 1.0 (plus a 9-seat Cloud cap), while Baserow pairs a permissive MIT core with $18/user Advanced bundling RBAC, SSO and Audit Logs.',
+      zh: 'NocoDB 社区版（SUL 1.0）免费给齐全部 6 种视图与行评论，且官方云设 9 席封顶；Baserow 则采用更宽松的 MIT 核心，并在自建 $18/人/月 Advanced 一次性打包 RBAC、SSO 与审计日志。',
+    },
+    winnerTag: { en: 'Free Kanban: NocoDB · Self-Host SSO/Audit: Baserow', zh: '免费看板选 NocoDB · 自建合规选 Baserow' },
+    pricingHighlight: { en: 'NocoDB $0 CE / $24–$45 EE vs Baserow $0 MIT / $10–$18 EE', zh: 'NocoDB $0 CE / $24–$45 对 Baserow $0 MIT / $10–$18' },
+    starsBadge: 'nocodb/nocodb SUL 1.0 · baserow/baserow MIT + ee/',
+    stickyWinnerBadge: { en: 'Free Kanban on NocoDB; $18 SSO+Audit on Baserow', zh: 'NocoDB 免费含看板；Baserow $18 含 SSO+审计' },
+    stickyCtaLabel: { en: 'Compare Seat & Cloud TCO', zh: '测算团队与云端成本' },
+    stickyCtaUrl: '/oss/vs/nocodb-vs-baserow/#tco-section',
+    stickyCtaSponsored: false,
+    linkedProjectIds: ['nocodb', 'baserow'],
+    left: {
+      id: 'nocodb',
+      name: 'NocoDB',
+      monogram: 'NC',
+      projectId: 'nocodb',
+      highlighted: true,
+      winnerBadge: { en: 'Winner: $0 Kanban/Comments & Cloud 9-seat cap', zh: '$0 看板/评论与云端 9 席封顶胜出' },
+      tagline: { en: 'Sustainable Use License 1.0 · Postgres/MySQL/SQLite', zh: 'SUL 1.0 源码可用 · 原生挂载外部 SQL 库' },
+      pricePills: {
+        en: ['CE $0 (all 6 views)', 'Self-Host $24 / $45 seat', 'Cloud $108 / $216 cap'],
+        zh: ['CE $0（含6种视图）', '自建 $24 / $45 每席', '云端 $108 / $216 封顶'],
+      },
+      chooseIf: {
+        en: [
+          'Internal teams want Kanban, Calendar, Map views and record comments at $0 without a per-seat upgrade.',
+          'You have 10+ editors on Cloud and want Plus ($108/mo) or Business ($216/mo) capped at 9 paid seats.',
+          'You want to turn an existing external PostgreSQL or MySQL database into a spreadsheet UI.',
+        ],
+        zh: [
+          '内部团队希望 $0 自建就直接用上看板、日历、地图全部 6 种视图和行级评论，不按人头买视图包。',
+          '10 人以上团队想直接用官方云，吃满 Plus（$108/月）或 Business（$216/月含 SAML）付满 9 席无限用户的红利。',
+          '需要连接公司现成的外部业务 SQL 数据库直接生成多维表视图。',
+        ],
+      },
+      watchOut: {
+        en: [
+          'SUL 1.0 bars commercial SaaS resale; self-hosted Business ($24) & Scale ($45 for RLS/Audit) have NO 9-seat cap and require PostgreSQL.',
+        ],
+        zh: [
+          'SUL 1.0 禁外部托管转售；自建 Business（$24）与含 RLS/审计的 Scale（$45）无 9 席封顶，且激活授权强制要求 PostgreSQL。',
+        ],
+      },
+      ctaLabel: { en: 'View NocoDB Official Pricing', zh: '查看 NocoDB 官方定价' },
+      ctaUrl: 'https://nocodb.com/pricing',
+      ctaSponsored: false,
+      secondaryLabel: { en: 'BuilderStack NocoDB Audit', zh: '看 NocoDB 五项核对' },
+      secondaryUrl: '/oss/nocodb/',
+      disclosure: {
+        en: 'Standard unsponsored reference link · Checked against NocoDB LICENSE.md & pricing (2026-12-02).',
+        zh: '无返佣普通参考链接 · 核对自 NocoDB LICENSE.md 与官方定价页（2026-12-02）。',
+      },
+    },
+    right: {
+      id: 'baserow',
+      name: 'Baserow',
+      monogram: 'BR',
+      projectId: 'baserow',
+      highlighted: false,
+      winnerBadge: { en: 'Winner: Permissive MIT core & $18 SSO + Audit Logs', zh: 'MIT 宽松核心与 $18 合规全家桶胜出' },
+      tagline: { en: 'MIT Expat core + proprietary premium/ & enterprise/', zh: 'MIT 开源核心 + 专有付费插件目录' },
+      pricePills: {
+        en: ['OSE $0 (unlimited rows)', 'Premium $10/user/mo', 'Advanced $18/user (SSO+Audit)'],
+        zh: ['OSE $0（无限行数）', 'Premium $10/人/月', 'Advanced $18/人（含SSO+审计）'],
+      },
+      chooseIf: {
+        en: [
+          'Legal policy requires an OSI MIT core rather than NocoDB’s January 2026 Sustainable Use License.',
+          'Self-hosted compliance needs RBAC, field ACLs, SAML/OIDC SSO and Audit Logs at $18/user/mo (vs $45 on NocoDB Scale).',
+          'You are building portals with Application Builder (500 external app users & 75+ MCP tools in free self-hosted OSE).',
+        ],
+        zh: [
+          '法务要求底层采用标准 OSI MIT 协议，而非 NocoDB 的 SUL 1.0 限制性许可。',
+          '自托管合规同时要求 RBAC、字段权限、SAML/OIDC SSO 与审计日志——Advanced 仅 $18/人/月年付（且只读/评论员免费），比 NocoDB Scale 省 60%。',
+          '需要内置门户应用搭建器（免费自建含 500 名外部应用用户与 75+ MCP 工具）。',
+        ],
+      },
+      watchOut: {
+        en: [
+          'Free self-hosted OSE omits Kanban/Calendar/Timeline, row comments & Excel export ($10/u Premium); Cloud Free caps at 3,000 rows & 10 concurrent APIs.',
+        ],
+        zh: [
+          '免费自建版不含看板/日历/时间线、行评论与 Excel 导出（须升 $10/人 Premium）；官方云免费版严限 3,000 行与 10 并发 API。',
+        ],
+      },
+      ctaLabel: { en: 'View Baserow Official Pricing', zh: '查看 Baserow 官方定价' },
+      ctaUrl: 'https://baserow.io/pricing',
+      ctaSponsored: false,
+      secondaryLabel: { en: 'BuilderStack Baserow Audit', zh: '看 Baserow 五项核对' },
+      secondaryUrl: '/oss/baserow/',
+      disclosure: {
+        en: 'Standard unsponsored reference link · Checked against Baserow LICENSE & pricing (2026-12-02).',
+        zh: '无返佣普通参考链接 · 核对自 Baserow LICENSE 与官方定价页（2026-12-02）。',
+      },
+    },
+    trap: {
+      title: {
+        en: 'Two Opposite Crossovers: Cloud 9-Seat Cap vs Self-Hosted $18 Audit/SSO Bundle',
+        zh: '双向价格反转：云端 9 席封顶红利 对比 自建 $18 合规差价',
+      },
+      body: {
+        en: 'Do not apply NocoDB’s Cloud cap to self-hosting: NocoDB Cloud Business caps at $216/mo annual (9 seats) for unlimited editors, beating Baserow Cloud above 12 users. On self-hosted servers, however, NocoDB bills every editor ($24 Business, $45 Scale for RLS/Audit Logs on mandatory PostgreSQL), whereas Baserow Advanced bundles RBAC, SSO and Audit Logs at $18/user/mo annual with free read/comment seats.',
+        zh: '切忌把 NocoDB 云端封顶规则套到自建版：在云端，NocoDB Business 付满 9 席（$216/月年付）即享无限编辑席位，13 人起反超 Baserow 云端；但回到自托管服务器，NocoDB 无 9 席封顶（SSO 档 $24/席，含行级权限与审计日志的 Scale 升至 $45/席且强制要求 PostgreSQL），此时 Baserow Advanced（$18/人/月年付，只读/评论员免费）在合规成本上便宜一大截。',
+      },
+      citation: {
+        label: 'NocoDB & Baserow Pricing',
+        url: 'https://nocodb.com/docs/self-hosting/purchase-license',
+        date: '2026-12-02',
+        quote: 'NocoDB Self-Hosted Business ($24/seat annual) & Scale ($45/seat annual, 3-seat min) bill per editor and require Postgres; Baserow Self-Hosted Advanced is $18/user/mo annual.',
+      },
+    },
+    calcMeta: {
+      title: { en: 'NocoDB vs Baserow Monthly TCO Calculator', zh: 'NocoDB 对比 Baserow 月度总成本算账器' },
+      subtitle: {
+        en: 'Models annual-billing rates across Self-Hosted (4 GB Postgres VPS at $24/mo) and Official Cloud, accounting for Kanban/Excel gates, SAML SSO, RLS/Audit Logs and NocoDB Cloud’s 9-seat cap.',
+        zh: '按年付口径对比自托管（计入 $24/月 4GB Postgres VPS）与官方云账单，覆盖看板/导出门槛、SAML SSO、行级权限/审计日志与 NocoDB 云端 9 席封顶。',
+      },
+      sliderLabel: { en: 'Active workspace editors', zh: '活跃编辑成员数（Editors）' },
+      min: 1,
+      max: 50,
+      step: 1,
+      defaultSlider: 15,
+      scaleTicks: {
+        en: ['1 Solo', '9 Cloud Cap', '15 Team', '30 Dept', '50 Org'],
+        zh: ['1 单人', '9 云封顶线', '15 团队', '30 部门', '50 规模'],
+      },
+      presets: [
+        { id: 'freeKanban15', labelEn: '15 Self-Host + Kanban', labelZh: '15人自建+看板评论', sliderValue: 15, toggles: { selfhost: true, kanbanViews: true, ssoFieldAcl: false, rlsAudit: false } },
+        { id: 'shAudit15', labelEn: '15 Self-Host + SSO & Audit', labelZh: '15人自建+SSO+审计', sliderValue: 15, toggles: { selfhost: true, kanbanViews: true, ssoFieldAcl: true, rlsAudit: true } },
+        { id: 'cloudSso20', labelEn: '20 Cloud + SAML SSO', labelZh: '20人云端+SAML SSO', sliderValue: 20, toggles: { selfhost: false, kanbanViews: true, ssoFieldAcl: true, rlsAudit: false } },
+        { id: 'gridOnly5', labelEn: '5 Self-Host Grid Only', labelZh: '5人自建仅基础表格', sliderValue: 5, toggles: { selfhost: true, kanbanViews: false, ssoFieldAcl: false, rlsAudit: false } },
+      ],
+      toggles: [
+        {
+          key: 'selfhost',
+          labelEn: 'Self-host on your own 4 GB PostgreSQL VPS ($24/mo)',
+          labelZh: '使用自有 4 GB PostgreSQL 服务器自建（$24/月）',
+          hintEn: 'Uncheck to compare NocoDB Cloud (9-seat cap on Plus/Business) vs Baserow Cloud',
+          hintZh: '取消勾选则对比官方云端（NocoDB Plus/Business 享 9 席封顶，Baserow 按人数无封顶）',
+          defaultValue: true,
+        },
+        {
+          key: 'kanbanViews',
+          labelEn: 'Kanban / Calendar views, row comments & Excel export',
+          labelZh: '需要看板/日历视图、行级评论或 Excel 导出',
+          hintEn: 'Free on NocoDB CE (CSV/views/comments); triggers Baserow Premium ($10/user/mo annual)',
+          hintZh: 'NocoDB 社区版免费包含看板/日历与评论；Baserow 需升 $10/人/月 Premium',
+          defaultValue: true,
+        },
+        {
+          key: 'ssoFieldAcl',
+          labelEn: 'SAML / OIDC SSO & table / field-level permissions',
+          labelZh: '需要 SAML / OIDC SSO 及表级/字段级权限',
+          hintEn: 'Triggers NocoDB Business ($24/seat, Cloud capped at $216) and Baserow Advanced ($18/user)',
+          hintZh: 'NocoDB 需升 Business（$24/席，云端 $216 封顶）；Baserow 需升 Advanced（$18/人）',
+          defaultValue: false,
+        },
+        {
+          key: 'rlsAudit',
+          labelEn: 'Row-level security (restricted views) & Audit Logs',
+          labelZh: '需要行级权限隔离（RLS）与安全审计日志',
+          hintEn: 'Included in Baserow Advanced ($18/u); pushes NocoDB to Scale ($45/seat, 3-seat min, no 9-seat cap)',
+          hintZh: 'Baserow Advanced ($18/人) 已含审计日志与受限视图；NocoDB 须跳至 Scale ($45/席，无9席封顶)',
+          defaultValue: false,
+        },
+      ],
+    },
+    matrix: [
+      {
+        group: 'license',
+        dimension: { en: 'Core Repository License (2026)', zh: '核心仓库许可证（2026 现行）' },
+        citations: [
+          {
+            label: 'NocoDB SUL 1.0 & Baserow LICENSE',
+            url: 'https://github.com/nocodb/nocodb/blob/develop/LICENSE.md',
+            date: '2026-12-02',
+            quote: 'NocoDB switched LICENSE.md to Sustainable Use License v1.0 on Jan 29, 2026 (internal business use only). Baserow OSE outside premium/ & enterprise/ is MIT Expat.',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: 'Sustainable Use License v1.0 (Jan 2026)', zh: 'Sustainable Use License v1.0（2026-01 改）' },
+        leftDetail: {
+          en: 'Free for internal business use; forbids commercial SaaS hosting/resale.',
+          zh: '内部业务免费可用，但禁止对外提供商业托管转售服务。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: 'OSI MIT Expat core (+ premium/ & enterprise/)', zh: 'OSI MIT 核心（+ 闭源专有目录）' },
+        rightDetail: {
+          en: 'Core Baserow OSE is permissive MIT; paid features live in separate proprietary folders.',
+          zh: 'Baserow OSE 核心保持标准 MIT 宽松许可，商业特性隔离在专有目录。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: '$0 Self-Hosted Free Tier Scope', zh: '$0 免费自托管版能力边界' },
+        citations: [
+          {
+            label: 'Official Plan Matrices',
+            url: 'https://nocodb.com/pricing',
+            date: '2026-12-02',
+            quote: 'NocoDB CE: unlimited rows/seats, all 6 views & comments, max 2 workflows/base & 2 interfaces/workspace. Baserow OSE: unlimited rows/APIs, Grid/Form/Gallery only.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: 'All 6 views & comments free (2 workflows/base)', zh: '免费含全部 6 视图与行评论（限2流/库）' },
+        leftDetail: {
+          en: 'Grid, Kanban, Gallery, Form, Calendar and Map views plus 5 base roles cost $0.',
+          zh: '免费给齐看板、日历、地图与评论，仅限制每库 2 条自动流和每空间 2 个界面。',
+        },
+        rightVerdict: 'caution',
+        rightHeadline: { en: 'Unlimited rows/APIs + App Builder (Grid/Form/Gallery)', zh: '无限行/API + 应用构建器（仅3基础视图）' },
+        rightDetail: {
+          en: 'Includes 500 external app users & 75+ MCP tools, but Kanban, Calendar & Excel export cost $10/u.',
+          zh: '含 500 外部应用访客与 MCP，但看板、日历、行评论与导 Excel 均锁在 $10/人档。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'Self-Hosted SSO, Field ACL & Audit Logs', zh: '自托管 SSO、字段权限与审计日志单价' },
+        citations: [
+          {
+            label: 'Self-Hosted Paid Tiers',
+            url: 'https://baserow.io/pricing',
+            date: '2026-12-02',
+            quote: 'Baserow Self-Hosted Advanced ($18/u annual) includes RBAC, field permissions, SSO, Audit Logs & free read/comment users. NocoDB splits Business ($24) and Scale ($45).',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: '$24/seat Business (SSO/ACL) · $45/seat Scale (RLS/Audit)', zh: '$24/席 Business（SSO）· $45/席 Scale（RLS/审计）' },
+        leftDetail: {
+          en: 'Self-hosted plans have NO 9-seat cap, require PostgreSQL, and charge extra for SCIM/white-label.',
+          zh: '自托管按每位编辑逐席计费（无 9 席封顶），强制要求 PostgreSQL，SCIM 与白标另购。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: '$18/user/mo Advanced bundles SSO + RBAC + Audit', zh: '$18/人/月 Advanced 打包 SSO + 权限 + 审计' },
+        rightDetail: {
+          en: 'Annual Advanced ($22 monthly) includes SAML/OIDC SSO, Audit Logs and free read/comment seats.',
+          zh: '年付 $18/人一步到位解锁 SSO、字段权限与审计日志，且只读与评论成员免费。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'Cloud Scaling & Row / API Caps', zh: '官方云端扩容封顶与行数/并发限制' },
+        citations: [
+          {
+            label: 'Cloud Pricing Rules',
+            url: 'https://nocodb.com/pricing',
+            date: '2026-12-02',
+            quote: 'NocoDB Cloud Plus ($108/mo) and Business ($216/mo) cap billing at 9 seats for unlimited users (50k/300k rows). Baserow Cloud caps Free at 3k rows and 10 concurrent APIs.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: '9-seat flat cap ($108 Plus / $216 Biz) up to 300k rows', zh: '付满 9 席封顶（$108 Plus / $216 Biz 含30万行）' },
+        leftDetail: {
+          en: 'Cloud Business caps seat spend at $216/mo annual (Scale $45/seat for 1M rows has no seat cap).',
+          zh: '10–50 人团队在云端用 Business 封顶仅 $216/月年付（100 万行 Scale 档不封顶）。',
+        },
+        rightVerdict: 'caution',
+        rightHeadline: { en: 'Per-user linear ($10 / $18) + 10 concurrent API cap', zh: '按人数线性累加 + 云端限 10 并发 API' },
+        rightDetail: {
+          en: 'Cloud Free stops at 3,000 rows (Premium 50k, Advanced 250k) and caps concurrent APIs at 10.',
+          zh: '云端免费档仅 3,000 行且全云端限最高 10 个并发 API 请求，重度 API 场景应转自建。',
+        },
+      },
+      {
+        group: 'license',
+        dimension: { en: 'Docker Architecture & Database Backend', zh: 'Docker 部署形态与数据库要求' },
+        citations: [
+          {
+            label: 'Compose & License Docs',
+            url: 'https://nocodb.com/docs/self-hosting/purchase-license',
+            date: '2026-12-02',
+            quote: 'NocoDB Compose runs 4 services (Postgres mandatory for license keys). Baserow ships an all-in-one Docker image or a 10-service Compose stack.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: '4-service Compose (nocodb, worker, pg, redis)', zh: '4 服务轻量栈（激活付费码必装 Postgres）' },
+        leftDetail: {
+          en: 'Light Node.js footprint (2–4 GB RAM); avoid SQLite/MySQL metadata if you may buy a license key.',
+          zh: 'Node 栈内存开销轻（2–4 GB），但切记 SQLite/MySQL 无法激活付费许可证。',
+        },
+        rightVerdict: 'caution',
+        rightHeadline: { en: 'All-in-one image or 10-service Celery Compose', zh: '单容器一体包 或 10 容器 Celery 生产栈' },
+        rightDetail: {
+          en: 'Django + Nuxt + 3 Celery worker pools recommend 4 GB+ RAM; bind Docker ports carefully with ufw.',
+          zh: '多 Celery 队列常驻建议预留 4 GB+ 内存，部署时留意 Docker 端口绕过 ufw 防火墙问题。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'External Apps, Forms & White-Labeling', zh: '外部门户应用、表单与去品牌白标' },
+        citations: [
+          {
+            label: 'NocoDB White Label & Baserow App Builder',
+            url: 'https://nocodb.com/docs/self-hosting/white-label',
+            date: '2026-12-02',
+            quote: 'NocoDB instance-wide white labeling & SCIM are paid add-ons across all tiers. Baserow free self-hosted OSE includes 500 external app users; Advanced removes Made with Baserow.',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: '2 interfaces free; white-label & SCIM are add-ons', zh: '免费限 2 界面；全局白标与 SCIM 需另购' },
+        leftDetail: {
+          en: 'Business unlocks unlimited interfaces; full instance white-labeling costs extra even on Enterprise.',
+          zh: 'Business 解锁无限内部界面；彻底替换实例名称与登录页品牌需额外购买白标插件。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: '500 external app users free; $18 removes badge', zh: '免费含 500 外部应用用户；$18 去底部徽标' },
+        rightDetail: {
+          en: 'Advanced ($18/u annual) removes “Made with Baserow” on portals; full tool co-branding is Enterprise.',
+          zh: 'Advanced（$18/人年付）即可移除外部应用徽标，完整后台联合品牌归属 Enterprise。',
+        },
+      },
+    ],
+    faqs: [
+      {
+        q: { en: 'Is NocoDB still open-source MIT or AGPL in 2026?', zh: '2026 年 NocoDB 还是开源协议吗？' },
+        a: {
+          en: 'No. On January 29, 2026, NocoDB updated its repository LICENSE.md to Sustainable Use License Version 1.0 (fair-code), permitting internal business and non-commercial use while prohibiting commercial hosting/resale. Baserow’s core Open Source Edition remains MIT Expat.',
+          zh: '不是。NocoDB 已于 2026-01-29 将仓库 LICENSE.md 改为 Sustainable Use License v1.0（仅限内部业务或非商业使用，禁商业托管转售）；Baserow 核心 OSE 仍保持标准 MIT 协议。',
+        },
+      },
+      {
+        q: { en: 'Does NocoDB’s “Pay for 9 users, unlimited free after” apply to self-hosted?', zh: 'NocoDB 官网写“付 9 人享无限用户”适用于私有化自建吗？' },
+        a: {
+          en: 'No. The 9-seat billing cap ($108/mo Plus, $216/mo Business billed annually) applies exclusively to NocoDB Cloud. Self-hosted Business ($24/editor/mo annual) and Scale ($45/editor/mo annual, 3-seat minimum) bill every editor seat and require PostgreSQL.',
+          zh: '不适用。9 席封顶（Plus $108/月、Business $216/月年付）仅限官方 NocoDB Cloud；自托管 Business（$24/席）与 Scale（$45/席）均按每位编辑实数计费，且强制要求 PostgreSQL。',
+        },
+      },
+      {
+        q: { en: 'Which is cheaper when self-hosting with SAML SSO and Audit Logs?', zh: '自建环境如果硬性要求 SAML SSO 与审计日志，哪家更划算？' },
+        a: {
+          en: 'Baserow is 60% cheaper per editor: Self-Hosted Advanced ($18/user/mo billed yearly) includes SAML/OIDC SSO, RBAC, field permissions, Audit Logs and free read/comment users, whereas NocoDB places Audit Logs and Row-Level Security in Scale at $45/editor/mo billed yearly.',
+          zh: 'Baserow 便宜 60%：自建 Advanced 年付 $18/人/月已包齐 SAML/OIDC SSO、RBAC、字段权限与审计日志（且只读/评论员免费），而 NocoDB 将审计日志与行级权限放在 $45/席/月的 Scale 档。',
+        },
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 9. n8n vs Zapier
+  // =========================================================================
+  {
+    slug: 'n8n-vs-zapier',
+    categoryId: 'automation',
+    categoryLabel: { en: 'Workflow automation', zh: '工作流自动化' },
+    checkedAt: '2026-12-02',
+    metaTitle: {
+      en: 'n8n vs Zapier: Execution vs Task TCO Calculator (2026)',
+      zh: 'n8n 对比 Zapier：按整条执行 vs 按步扣费算账器（2026）',
+    },
+    metaDescription: {
+      en: 'Primary-source n8n vs Zapier cost audit (Dec 2026): 1 workflow execution vs per-step Zapier tasks ($49–$1,499/mo), plus the SAML SSO & €667 Business crossover.',
+      zh: '2026年12月一手核对 n8n 对比 Zapier：整条流程计 1 次执行 对比 Zapier 每步扣 1 Task（$49–$1,499/月），及 SAML SSO 团队价格交叉点。',
+    },
+    title: { en: 'n8n vs Zapier', zh: 'n8n 对比 Zapier' },
+    subtitle: {
+      en: 'Zapier bills every single action step as a task ($289–$399/mo annual at 50k tasks), while n8n counts one full multi-step run as 1 execution ($24 VPS Community or €50 Cloud Pro)—except low-volume SAML SSO teams where Zapier Team ($69–$169/mo) undercuts n8n Business (€667/mo).',
+      zh: 'Zapier 每执行一个动作步骤就扣 1 个 Task（5 万步年付 $289–$399/月），而 n8n 无论几十步或千次循环只算 1 次工作流执行（自建 $24 VPS 或云端 €50 Pro）——唯独低频但刚需 SAML SSO 的小团队，Zapier Team（$69–$169/月）反而低于 n8n Business（€667/月）。',
+    },
+    winnerTag: { en: 'Multi-step scale: n8n · Low-volume SAML SSO: Zapier', zh: '多步高频流选 n8n · 低量刚需 SAML 选 Zapier' },
+    pricingHighlight: { en: 'n8n $24 VPS / €20–€50 Cloud vs Zapier $19.99–$1,799/mo tasks', zh: 'n8n $24 自建 / €20–€50 云 对比 Zapier 按步阶梯' },
+    starsBadge: 'n8n-io/n8n SUL 1.0 · Zapier SaaS (proprietary)',
+    stickyWinnerBadge: { en: '5-step flows burn 5x tasks on Zapier vs 1 run on n8n', zh: '5 步流程在 Zapier 扣 5 倍配额，n8n 仅计 1 次' },
+    stickyCtaLabel: { en: 'Read n8n VPS RAM Benchmark', zh: '查看 n8n 内存实测报告' },
+    stickyCtaUrl: '/guides/self-hosting-n8n-vps-ram-benchmark/',
+    stickyCtaSponsored: false,
+    linkedProjectIds: ['n8n'],
+    left: {
+      id: 'n8n',
+      name: 'n8n',
+      monogram: 'N8',
+      projectId: 'n8n',
+      highlighted: true,
+      winnerBadge: { en: 'Winner: Multi-step, loops & AI agent economics', zh: '多步长流程、循环批处理与 AI 算账胜出' },
+      tagline: { en: 'Sustainable Use License 1.0 · Billed per full execution', zh: 'SUL 1.0 源码可用 · 按整条工作流执行计费' },
+      pricePills: {
+        en: ['CE $0 (+~$24 VPS)', 'Cloud €20 (2.5k) / €50 (10k)', 'Self-Host Biz €667/mo'],
+        zh: ['CE $0（+~$24 VPS）', '云端 €20 (2.5k) / €50 (10k)', '自建 Business €667/月'],
+      },
+      chooseIf: {
+        en: [
+          'Workflows run 5–30 steps, branches, array loops or LangChain/MCP tool calls that multiply Zapier task burn.',
+          'Internal ops can run Community Edition on a $24/mo 4 GB VPS for unlimited executions without team SSO.',
+          'Under-20-staff startups needing self-hosted SAML SSO qualify for 50% off Business (~€333.50/mo annual).',
+        ],
+        zh: [
+          '单条工作流包含 5–30 个步骤、数组循环或 AI Agent 多次工具调用，不希望每步都被拆成独立 Task 扣钱。',
+          '公司内部自动化无跨部门共享/SAML 刚需，用一台 $24/月 4 GB VPS 自建社区版即可跑无限执行次数。',
+          '20 人以内初创团队若需自托管共享与 SAML SSO，可申请官方 Startup Plan 半价（约 €333.50/月年付）。',
+        ],
+      },
+      watchOut: {
+        en: [
+          'Free CE is single-owner with zero SSO; self-hosted Business jumps to €667/mo (40k runs), and Cloud SAML SSO requires Enterprise quotes.',
+        ],
+        zh: [
+          '免费社区版无项目共享与 SSO；自建 Business 门槛达 €667/月年付（含 4 万次执行），云端开启 SAML SSO 须谈 Enterprise。',
+        ],
+      },
+      ctaLabel: { en: 'View n8n Official Pricing', zh: '查看 n8n 官方定价' },
+      ctaUrl: 'https://n8n.io/pricing/',
+      ctaSponsored: false,
+      secondaryLabel: { en: 'BuilderStack n8n Audit', zh: '看 n8n 五项核对' },
+      secondaryUrl: '/oss/n8n/',
+      disclosure: {
+        en: 'Standard unsponsored reference link · Checked against n8n.io/pricing (2026-12-02).',
+        zh: '无返佣普通参考链接 · 核对自 n8n.io/pricing（2026-12-02）。',
+      },
+    },
+    right: {
+      id: 'zapier',
+      name: 'Zapier',
+      monogram: 'ZP',
+      highlighted: false,
+      winnerBadge: { en: 'Winner: 10,000+ long-tail apps & low-task SAML SSO', zh: '万级长尾 SaaS 连接器与轻量 SAML 团队胜出' },
+      tagline: { en: 'Proprietary SaaS · Billed per completed action task', zh: '纯商业托管 SaaS · 每个成功动作计 1 Task' },
+      pricePills: {
+        en: ['Free $0 (100 tasks, 2-step)', 'Pro $19.99–$489+ (1 seat)', 'Team $69–$599+ (25u + SAML)'],
+        zh: ['Free $0（100步/双步限）', 'Pro $19.99起（限1席）', 'Team $69起（含25席+SAML）'],
+      },
+      chooseIf: {
+        en: [
+          'Non-technical teams rely on niche SaaS apps among Zapier’s 10,000+ managed OAuth integrations with zero server ops.',
+          'A team of <=25 users needs shared folders and SAML SSO under 10,000 monthly tasks ($69–$169/mo annual vs n8n €667/mo).',
+          'Workflows are simple 2-step triggers running only a few thousand times per month.',
+        ],
+        zh: [
+          '非技术业务团队依赖 Zapier 独有的冷门垂直 SaaS 官方连接器（10,000+ 应用），不想碰任何服务器或 Webhook 鉴权。',
+          '25 人以内团队每月总动作数低于 10,000 步且硬性要求共享目录与 SAML SSO（Team 年付 $69–$169/月，显著低于 n8n €667/月）。',
+          '自动化以简单“触发→1步通知”低频流程为主。',
+        ],
+      },
+      watchOut: {
+        en: [
+          'Every action step, loop iteration, MCP call and SDK run burns tasks from one pool; >25 seats, SCIM & Audit Logs require Enterprise quotes.',
+        ],
+        zh: [
+          '流程内每一步动作、循环子项、AI/MCP 调用共用同一 Task 池高速消耗；超 25 席位、SCIM 与审计日志须签 Enterprise。',
+        ],
+      },
+      ctaLabel: { en: 'View Zapier Official Pricing', zh: '查看 Zapier 官方定价' },
+      ctaUrl: 'https://zapier.com/pricing',
+      ctaSponsored: false,
+      secondaryLabel: { en: 'Compare n8n vs Activepieces', zh: '对比 n8n 与 Activepieces' },
+      secondaryUrl: '/oss/vs/n8n-vs-activepieces/',
+      disclosure: {
+        en: 'Standard unsponsored reference link · Checked against zapier.com/pricing (2026-12-02).',
+        zh: '无返佣普通参考链接 · 核对自 zapier.com/pricing（2026-12-02）。',
+      },
+    },
+    trap: {
+      title: {
+        en: 'The 5-Step Multiplier vs The SAML SSO Surprise',
+        zh: '两大算账盲区：5 步流程的 Task 乘数 对比 SAML SSO 反向交叉',
+      },
+      body: {
+        en: '10,000 monthly webhook runs with 5 action steps equal 10,000 executions on n8n (€50/mo Cloud Pro or $24 VPS Community) but 50,000 tasks on Zapier ($289/mo solo Pro or $399/mo Team billed yearly). Yet the reverse holds at low volume with corporate SSO: Zapier Team bundles 25 seats and SAML SSO starting at $69/mo annual (2k tasks) to $169/mo (10k tasks), beating n8n’s €667/mo Business floor.',
+        zh: '每月 1 万次触发、每次跑 5 个动作节点：在 n8n 里只算 10,000 次执行（云端 Pro €50/月年付，自建社区版仅 $24 VPS）；而在 Zapier 里会膨胀为 50,000 个 Tasks（单人 Pro 年付 $289/月，团队版 $399/月）。但反过来，如果团队每月总步数不到 1 万步却必须开 SAML SSO，Zapier Team（年付 $69–$169/月即含 25 席与 SAML SSO）反而远低于 n8n Business 的 €667/月门槛。',
+      },
+      citation: {
+        label: 'Zapier & n8n Pricing',
+        url: 'https://zapier.com/pricing',
+        date: '2026-12-02',
+        quote: 'Zapier counts 1 task per completed action step (Pro 50K = $289/mo annual; Team 2K = $69/mo, 50K = $399/mo annual with 25 seats & SAML SSO). n8n bills per full workflow execution.',
+      },
+    },
+    calcMeta: {
+      title: { en: 'Execution vs Task Multiplier TCO Calculator', zh: '按整条执行 vs 按动作步数 TCO 算账器' },
+      subtitle: {
+        en: 'Slide monthly workflow runs (1k–100k) and toggle step complexity, self-hosting and SAML SSO using verified Dec 2026 annual rates (€1 ≈ $1.08; $24 4 GB VPS).',
+        zh: '拖动每月工作流触发次数（1千–10万次），切换单流步数、自建/上云与团队 SAML SSO，按 2026-12 官方年付阶梯实时折算（€1 ≈ $1.08，自建含 $24 4GB VPS）。',
+      },
+      sliderLabel: { en: 'Monthly workflow runs (in thousands)', zh: '每月工作流运行次数（千次 / 月）' },
+      min: 1,
+      max: 100,
+      step: 1,
+      defaultSlider: 10,
+      scaleTicks: {
+        en: ['1k runs', '10k Pro cap', '40k Biz cap', '70k', '100k runs'],
+        zh: ['1千次', '1万 (Pro线)', '4万 (Biz线)', '7万', '10万次'],
+      },
+      presets: [
+        { id: 'ops10k', labelEn: '10k runs × 5 steps (Self-Host)', labelZh: '1万次×5步（自建CE）', sliderValue: 10, toggles: { multiStep: true, selfhost: true, teamSso: false, startup: false } },
+        { id: 'cloud10k', labelEn: '10k runs × 5 steps (Cloud)', labelZh: '1万次×5步（官方云）', sliderValue: 10, toggles: { multiStep: true, selfhost: false, teamSso: false, startup: false } },
+        { id: 'lowSso2k', labelEn: '2k runs × 2 steps + SAML SSO', labelZh: '2千次×2步+SAML团队', sliderValue: 2, toggles: { multiStep: false, selfhost: true, teamSso: true, startup: false } },
+        { id: 'scale40k', labelEn: '40k runs × 5 steps + Startup SSO', labelZh: '4万次×5步+初创SSO', sliderValue: 40, toggles: { multiStep: true, selfhost: true, teamSso: true, startup: true } },
+      ],
+      toggles: [
+        {
+          key: 'multiStep',
+          labelEn: 'Multi-step workflows (avg 5 action steps per run vs 2 steps)',
+          labelZh: '多步骤业务流（平均每次触发含 5 个动作节点，关闭按 2 步计）',
+          hintEn: 'Multiplies Zapier task consumption 5x per run; n8n still counts 1 workflow execution',
+          hintZh: 'Zapier 按成功动作步数扣减 5 倍 Tasks；n8n 不论多少步仍计为 1 次执行',
+          defaultValue: true,
+        },
+        {
+          key: 'selfhost',
+          labelEn: 'Self-host n8n on a 4 GB Linux VPS ($24/mo)',
+          labelZh: '在自有 4 GB Linux VPS 上自建 n8n（$24/月）',
+          hintEn: 'Uncheck to compare n8n Cloud Starter (€20 / 2.5k) & Pro (€50 / 10k) against Zapier',
+          hintZh: '取消勾选则按 n8n 官方托管云 Starter（€20）与 Pro（€50）对比 Zapier',
+          defaultValue: true,
+        },
+        {
+          key: 'teamSso',
+          labelEn: 'Shared team workspace & SAML SSO (up to 25 users)',
+          labelZh: '需要多人共享目录与 SAML SSO（25 人以内）',
+          hintEn: 'Moves Zapier to Team ($69+/mo) and n8n to self-hosted Business (€667/mo) or Cloud Enterprise',
+          hintZh: 'Zapier 切至 Team（$69/月起已含 SAML）；n8n 自建切至 €667 Business，云端需谈 Enterprise',
+          defaultValue: false,
+        },
+        {
+          key: 'startup',
+          labelEn: 'Under 20 total employees (n8n Startup Plan 50% off Business)',
+          labelZh: '公司总员工少于 20 人（享 n8n Startup 半价 Business）',
+          hintEn: 'Halves self-hosted n8n Business from €667/mo to ~€333.50/mo annual (~$360 + VPS)',
+          hintZh: '符合 <20 人初创条件可将 n8n 自建 Business 降至约 €333.50/月年付',
+          defaultValue: false,
+        },
+      ],
+    },
+    matrix: [
+      {
+        group: 'pricing',
+        dimension: { en: 'Metering Unit (Execution vs Action Task)', zh: '核心计费单位（整条执行 vs 单步动作）' },
+        citations: [
+          {
+            label: 'n8n & Zapier Pricing Rules',
+            url: 'https://n8n.io/pricing/',
+            date: '2026-12-02',
+            quote: 'n8n: pricing is based on monthly workflow executions with unlimited steps. Zapier: a task is used each time Zapier completes an action step, MCP call or SDK action.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: '1 execution = entire workflow (unlimited steps)', zh: '1 次执行 = 整条流程跑完（不限步数与循环）' },
+        leftDetail: {
+          en: 'A 20-node webhook processing 500 items in one loop still counts as 1 execution (or $0 on CE).',
+          zh: '20 个节点加内部批处理循环只扣 1 次执行配额；自建社区版更是不限执行次数。',
+        },
+        rightVerdict: 'bad',
+        rightHeadline: { en: '1 task = every completed action / loop / MCP call', zh: '1 Task = 每个成功动作 / 循环子项 / MCP 调用' },
+        rightDetail: {
+          en: '10k runs × 5 steps = 50k tasks ($289/mo Pro or $399/mo Team annual; $433.50/$598.50 monthly).',
+          zh: '1 万次触发 × 5 步直接烧掉 5 万 Tasks（年付 Pro $289/月、Team $399/月）。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'Team Collaboration & SAML SSO Floor', zh: '团队共享与 SAML SSO 起步门槛' },
+        citations: [
+          {
+            label: 'Zapier Team vs n8n Business',
+            url: 'https://zapier.com/pricing',
+            date: '2026-12-02',
+            quote: 'Zapier Team starts at $69/mo annual ($103.50 monthly) for 2k tasks, 25 users, shared Zaps & SAML SSO. n8n Business is €667/mo annual self-hosted (Cloud SSO is Enterprise).',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: '€667/mo self-hosted Biz (~€333.50 Startup <20)', zh: '自建 Business €667/月（初创五折 ~€333.50）' },
+        leftDetail: {
+          en: 'Cloud Starter (€20) & Pro (€50) include 1–3 shared projects without SAML; Cloud SAML needs Enterprise.',
+          zh: '云端 Pro 含 3 个共享项目但无 SAML；开启 SAML SSO 在自建需 €667/月，在云端需询价。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: '$69/mo annual Team includes 25 seats & SAML SSO', zh: 'Team 年付 $69/月起即含 25 席与 SAML SSO' },
+        rightDetail: {
+          en: 'Low-task teams needing SAML SSO get turnkey cloud governance without managing servers (SCIM/Audit need Enterprise).',
+          zh: '低任务量但要求 SAML 单点登录的 25 人内团队可直接低门槛启用（SCIM 与审计日志仍在 Enterprise）。',
+        },
+      },
+      {
+        group: 'license',
+        dimension: { en: 'Self-Hosting, Data Residency & License', zh: '私有化自建、数据驻留与开源许可' },
+        citations: [
+          {
+            label: 'n8n Sustainable Use License',
+            url: 'https://docs.n8n.io/sustainable-use-license/',
+            date: '2026-11-19',
+            quote: 'n8n runs in your VPC under Sustainable Use License 1.0 (491 MB peak Docker working set in our hands-on test). Zapier is cloud-only SaaS.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: 'Full VPC self-hosting under SUL 1.0 (~$24 VPS)', zh: '支持内网/VPC 完整自托管（~$24 4GB VPS）' },
+        leftDetail: {
+          en: 'Payloads stay inside your database and VPC; prohibited only from reselling hosted workflow access to external clients.',
+          zh: '敏感业务载荷不出公司内网；仅禁止将 n8n 包装成商业 SaaS 给外部客户配流程。',
+        },
+        rightVerdict: 'caution',
+        rightHeadline: { en: 'Cloud-only proprietary SaaS (US-hosted)', zh: '纯公有云闭源 SaaS（不支持私有部署）' },
+        rightDetail: {
+          en: 'Zero server maintenance, but every webhook payload transits Zapier’s multi-tenant cloud.',
+          zh: '免去一切服务器与升级运维，但所有业务数据均须流经 Zapier 云端。',
+        },
+      },
+      {
+        group: 'license',
+        dimension: { en: 'Connector Breadth vs Code & AI Flexibility', zh: '长尾连接器数量 vs 代码与 AI 深度' },
+        citations: [
+          {
+            label: 'Zapier & n8n Platform Specs',
+            url: 'https://zapier.com/pricing',
+            date: '2026-12-02',
+            quote: 'Zapier connects 10,000+ apps (Code step capped at 30s on Pro/Team, 2 min on Enterprise). n8n offers 400+ nodes, full JS/Python, sub-workflows and LangChain/MCP.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: '400+ nodes + unrestricted JS/Python & LangChain', zh: '400+ 节点 + 原生 JS/Python 与 AI Agent 编排' },
+        leftDetail: {
+          en: 'No 30-second code-step timeout on self-hosted workers; first-class HTTP/GraphQL, webhooks and local LLMs.',
+          zh: '自建 Worker 无 30 秒脚本硬超时，支持任意 npm 包、复杂分支合并与本地大模型。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: '10,000+ turnkey SaaS integrations + Zapier MCP', zh: '10,000+ 官方托管连接器 + Zapier MCP' },
+        rightDetail: {
+          en: 'Unmatched long-tail SMB apps with managed OAuth refresh; Code by Zapier steps cap at 30s on Pro/Team.',
+          zh: '长尾小众 SaaS 覆盖率全行业第一；但 Pro/Team 代码节点单步限 30 秒运行时间。',
+        },
+      },
+      {
+        group: 'license',
+        dimension: { en: 'Polling Latency, Concurrency & Error Replay', zh: '触发轮询延迟、并发执行与报错重试' },
+        citations: [
+          {
+            label: 'Zapier & n8n Plan Comparison',
+            url: 'https://zapier.com/pricing',
+            date: '2026-12-02',
+            quote: 'Zapier polling: 15 min Free, 2 min Professional, 1 min Team/Enterprise. n8n Cloud: 5 concurrent runs on Starter, 50 on Pro, 200+ on Enterprise (uncapped on self-hosted workers).',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: 'Instant webhooks + uncapped self-hosted workers', zh: '实时 Webhook + 自建队列并发不设软上限' },
+        leftDetail: {
+          en: 'Cloud allows 5 (Starter) or 50 (Pro) concurrent runs; self-hosted Redis Queue Mode scales with CPU/RAM.',
+          zh: '云端 Starter/Pro 限 5/50 并发；自托管开启 Redis 队列模式后并发仅取决于服务器规格。',
+        },
+        rightVerdict: 'caution',
+        rightHeadline: { en: '15m Free · 2m Pro · 1m Team polling + Autoreplay', zh: '轮询间隔 15m/2m/1m + 报错自动重放' },
+        rightDetail: {
+          en: 'Autoreplay and 2-minute polling start on Professional ($19.99+/mo); 1-minute polling starts on Team ($69+/mo).',
+          zh: '报错自动重放（Autoreplay）在 Pro 开启，1 分钟高频轮询需升级至 Team（$69/月起）。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'Enterprise Governance (SCIM, Audit Logs & Secrets)', zh: '企业级安全治理（SCIM、审计日志与密钥库）' },
+        citations: [
+          {
+            label: 'Enterprise Feature Gates',
+            url: 'https://n8n.io/pricing/',
+            date: '2026-12-02',
+            quote: 'n8n gates External Secrets, log streaming & 365-day history to Enterprise. Zapier gates SCIM, Audit Log, Static IP & custom data retention to Enterprise.',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: 'External Secrets, Log Streaming & HA = Enterprise', zh: '外部密钥库、日志流推送与多主 HA 锁在 Enterprise' },
+        leftDetail: {
+          en: '€667/mo Business covers SAML/LDAP and Git control, but Vault/AWS Secrets and log streaming need Enterprise.',
+          zh: '€667/月 Business 含 SAML/LDAP 与 Git 版本控制，但外部密钥与日志外发仍需谈 Enterprise。',
+        },
+        rightVerdict: 'caution',
+        rightHeadline: { en: 'SCIM, Audit Log & Static IP = Enterprise quote', zh: 'SCIM 同步、审计日志与固定出口 IP 锁在 Enterprise' },
+        rightDetail: {
+          en: 'Team ($69+/mo) includes SAML SSO, while SCIM provisioning, Audit Logs and Static IP require Enterprise.',
+          zh: 'Team 虽含 SAML SSO，但自动开户销户（SCIM）、操作审计日志与白名单固定 IP 均需签企业合同。',
+        },
+      },
+    ],
+    faqs: [
+      {
+        q: { en: 'How do Zapier tasks translate to n8n workflow executions?', zh: 'Zapier 的 Tasks 和 n8n 的工作流执行次数（Executions）怎么换算？' },
+        a: {
+          en: 'Zapier deducts 1 task for every completed action step (so 10,000 runs of a 5-step Zap consume 50,000 tasks = $289/mo Pro or $399/mo Team billed yearly). n8n counts the entire 5-step run—including internal loops—as 1 workflow execution (€50/mo Cloud Pro for 10k runs, or $0 software fee on self-hosted Community).',
+          zh: 'Zapier 每成功跑完 1 个动作步骤扣 1 个 Task（1 万次 × 5 步 = 5 万 Tasks，年付 Pro $289/月、Team $399/月）；n8n 则将整条流程从触发到结束计为 1 次执行（云端 Pro 年付 €50/月含 1 万次，自建社区版不限次数）。',
+        },
+      },
+      {
+        q: { en: 'When is Zapier actually cheaper than n8n?', zh: '什么场景下用 Zapier 反而比 n8n 更便宜？' },
+        a: {
+          en: 'When a team of 2 to 25 people runs relatively low task volume (2,000–10,000 monthly tasks) but requires shared folders and SAML SSO with zero DevOps: Zapier Team costs $69–$169/mo billed yearly with SAML SSO included, whereas self-hosted n8n Business starts at €667/mo (~$720/mo, or ~€333.50 Startup) and n8n Cloud SAML requires Enterprise.',
+          zh: '当 2–25 人团队每月总动作数较低（2,000–10,000 Tasks）但硬性要求共享目录与 SAML SSO 且不想招运维时：Zapier Team 年付仅 $69–$169/月即含 SAML SSO，显著低于 n8n 自建 Business 的 €667/月门槛。',
+        },
+      },
+      {
+        q: { en: 'Can I self-host n8n for client agencies to replace Zapier?', zh: '代运营机构可以免费自建 n8n 给外部客户替代 Zapier 吗？' },
+        a: {
+          en: 'Only for workflows operated internally by your own agency staff without exposing n8n credentials or UI/API configuration to external clients. Under n8n’s Sustainable Use License, letting external paying clients log in or supply credentials requires an n8n Embed / commercial license.',
+          zh: '仅限机构内部员工自用管理流程；根据 n8n Sustainable Use License，一旦让外部付费客户登录配置或通过页面接入其账号凭据，就超出了免费内部使用范围，须采购官方商业 Embed 授权。',
+        },
+      },
+    ],
+  },
 ];
 
 // =========================================================================
@@ -3496,6 +4207,378 @@ export function evaluateVsCalculator(
       copyText: zh
         ? `Windmill 对比 n8n（${builders} 人${sharing ? '，共享+OAuth' : ''}${saml ? '，SAML' : ''}${externalSecrets ? '，外部密钥' : ''}${startup ? '，<20人初创' : ''}）：Windmill ${wmCostLabel}（${wmPlan}）对 n8n ${n8nCopyRef}。https://dceniac.com/zh/oss/vs/windmill-vs-n8n/`
         : `Windmill vs n8n (${builders} ${builderWord}${sharing ? ', sharing+OAuth' : ''}${saml ? ', SAML' : ''}${externalSecrets ? ', External Secrets' : ''}${startup ? ', <20 staff' : ''}): Windmill ${wmCostLabel} (${wmPlan}) vs n8n ${n8nCopyRef}. https://dceniac.com/oss/vs/windmill-vs-n8n/`,
+    };
+  }
+
+  // =========================================================================
+  // 8. NocoDB vs Baserow
+  // =========================================================================
+  if (slug === 'nocodb-vs-baserow') {
+    const editors = sliderValue;
+    const selfhost = toggles.selfhost ?? true;
+    const kanbanViews = toggles.kanbanViews ?? true;
+    const ssoFieldAcl = toggles.ssoFieldAcl ?? false;
+    const rlsAudit = toggles.rlsAudit ?? false;
+
+    const vpsCost = 24;
+    const editorWord = editors === 1 ? 'editor' : 'editors';
+
+    let ncCost = 0;
+    let ncLicense = 0;
+    let ncPlan = '';
+    let ncNote = '';
+
+    if (selfhost) {
+      if (rlsAudit) {
+        const billed = Math.max(3, editors);
+        ncLicense = billed * 45;
+        ncCost = ncLicense + vpsCost;
+        ncPlan = zh
+          ? `Scale 自建 ($45×${billed} + $24 VPS)`
+          : `Scale Self-Host ($45×${billed} + $24 VPS)`;
+        ncNote = zh
+          ? '自建 Scale 年付 $45/席（3席起，无云端9席封顶），解锁行级权限（RLS）与审计日志；激活授权强制要求 PostgreSQL。'
+          : 'Self-Hosted Scale ($45/editor/mo annual, 3-seat min, no 9-seat cap) unlocks RLS & Audit Logs; PostgreSQL mandatory.';
+      } else if (ssoFieldAcl) {
+        ncLicense = editors * 24;
+        ncCost = ncLicense + vpsCost;
+        ncPlan = zh
+          ? `Business 自建 ($24×${editors} + $24 VPS)`
+          : `Biz Self-Host ($24×${editors} + $24 VPS)`;
+        ncNote = zh
+          ? '自建 Business 年付 $24/席（无云端9席封顶），含 SAML/OIDC SSO 与表/字段权限；SQLite/MySQL 不可激活许可证。'
+          : 'Self-Hosted Business ($24/editor/mo annual, no 9-seat cap) adds SAML/OIDC SSO & table/field ACLs on PostgreSQL.';
+      } else {
+        ncLicense = 0;
+        ncCost = vpsCost;
+        ncPlan = zh ? 'CE 自建 ($0 + $24 VPS)' : 'CE Self-Host ($0 + $24 VPS)';
+        ncNote = zh
+          ? 'SUL 1.0 内部自用 $0 免费含全部 6 种视图（含看板/日历/地图）与行评论，每库限 2 条 Workflows、每空间 2 个界面。'
+          : 'SUL 1.0 internal use includes all 6 views (Kanban/Calendar/Map) & record comments at $0 (max 2 workflows/base).';
+      }
+    } else if (rlsAudit) {
+      const billed = Math.max(3, editors);
+      ncCost = billed * 45;
+      ncPlan = zh ? `Cloud Scale ($45×${billed} 年付)` : `Cloud Scale ($45×${billed} ann)`;
+      ncNote = zh
+        ? 'Cloud Scale 年付 $45/席（3席起，无9席封顶），含 100 万行、行级权限（RLS）与操作审计日志。'
+        : 'Cloud Scale ($45/seat/mo annual, 3-seat min, no 9-seat cap) covers 1M rows, RLS & Audit Logs.';
+    } else if (ssoFieldAcl) {
+      const billed = Math.min(editors, 9);
+      ncCost = billed * 24;
+      ncPlan = editors >= 9
+        ? zh ? 'Cloud Business ($216/月 9席封顶)' : 'Cloud Biz ($216/mo 9-seat cap)'
+        : zh ? `Cloud Business ($24×${editors} 年付)` : `Cloud Biz ($24×${editors} ann)`;
+      ncNote = zh
+        ? 'NocoDB Cloud Business 年付 $24/席，付满 9 席（$216/月）享无限用户，含 SAML SSO 与 30 万行上限。'
+        : 'Cloud Business ($24/seat annual) caps at $216/mo (9 seats) for unlimited users, SAML SSO & 300k rows.';
+    } else if (editors <= 3) {
+      ncCost = 0;
+      ncPlan = zh ? 'Cloud Free ($0 · 限3席/1k行)' : 'Cloud Free ($0 · <=3u / 1k rows)';
+      ncNote = zh
+        ? '云端免费档支持最多 3 名编辑与 6 种视图，但总记录数上限仅 1,000 行。'
+        : 'Cloud Free covers up to 3 editors and 6 views, capped at 1,000 records and 100 automation runs.';
+    } else {
+      const billed = Math.min(editors, 9);
+      ncCost = billed * 12;
+      ncPlan = editors >= 9
+        ? zh ? 'Cloud Plus ($108/月 9席封顶)' : 'Cloud Plus ($108/mo 9-seat cap)'
+        : zh ? `Cloud Plus ($12×${editors} 年付)` : `Cloud Plus ($12×${editors} ann)`;
+      ncNote = zh
+        ? 'Cloud Plus 年付 $12/席，付满 9 席（$108/月）享无限用户与 5 万行（不支持外接外部 SQL 库）。'
+        : 'Cloud Plus ($12/seat annual) caps at $108/mo (9 seats) for unlimited users & 50k rows (no external DBs).';
+    }
+
+    const brNeedAdv = ssoFieldAcl || rlsAudit;
+    const brNeedPrem = !brNeedAdv && kanbanViews;
+    let brLicense = 0;
+    let brCost = 0;
+    let brPlan = '';
+    let brNote = '';
+
+    if (selfhost) {
+      if (brNeedAdv) {
+        brLicense = editors * 18;
+        brCost = brLicense + vpsCost;
+        brPlan = zh
+          ? `Advanced 自建 ($18×${editors} + $24 VPS)`
+          : `Adv Self-Host ($18×${editors} + $24 VPS)`;
+        brNote = zh
+          ? '自建 Advanced 年付 $18/人（月付 $22），一次包含 RBAC、字段权限、SAML/OIDC SSO 与审计日志，且只读/评论员免费。'
+          : 'Self-Hosted Advanced ($18/user/mo annual) bundles RBAC, field ACLs, SAML/OIDC SSO, Audit Logs & free read/comment users.';
+      } else if (brNeedPrem) {
+        brLicense = editors * 10;
+        brCost = brLicense + vpsCost;
+        brPlan = zh
+          ? `Premium 自建 ($10×${editors} + $24 VPS)`
+          : `Prem Self-Host ($10×${editors} + $24 VPS)`;
+        brNote = zh
+          ? 'MIT 免费版缺看板/日历/评论与导 Excel，需升年付 $10/人 Premium（不限自托管行数与 API 并发）。'
+          : 'Kanban/Calendar/Timeline views, row comments & Excel export require $10/user/mo annual Premium on self-hosted.';
+      } else {
+        brLicense = 0;
+        brCost = vpsCost;
+        brPlan = zh ? 'MIT OSE 自建 ($0 + $24 VPS)' : 'MIT OSE ($0 + $24 VPS)';
+        brNote = zh
+          ? 'MIT 核心自建永久不限行数与 API 并发，含 Grid/Form/Gallery、应用构建器（500 访客）与 75+ MCP 工具。'
+          : 'MIT core self-hosts with unlimited rows & API calls, Grid/Form/Gallery, App Builder (500 users) & 75+ MCP tools.';
+      }
+    } else if (brNeedAdv) {
+      brCost = editors * 18;
+      brPlan = zh ? `Cloud Advanced ($18×${editors} 年付)` : `Cloud Adv ($18×${editors} ann)`;
+      brNote = zh
+        ? 'Cloud Advanced 年付 $18/人按实数累加（无席位封顶），每空间限 25 万行与最高 10 并发 API。'
+        : 'Cloud Advanced ($18/user/mo annual, uncapped seats) covers SSO/Audit Logs, 250k rows & max 10 concurrent APIs.';
+    } else if (brNeedPrem) {
+      brCost = editors * 10;
+      brPlan = zh ? `Cloud Premium ($10×${editors} 年付)` : `Cloud Prem ($10×${editors} ann)`;
+      brNote = zh
+        ? 'Cloud Premium 年付 $10/人解锁看板/日历/评论与导 Excel，每空间限 5 万行与 10 并发 API。'
+        : 'Cloud Premium ($10/user/mo annual) unlocks all views & Excel export, capped at 50k rows & 10 concurrent APIs.';
+    } else {
+      brCost = 0;
+      brPlan = zh ? 'Cloud Free ($0 · 限3k行)' : 'Cloud Free ($0 · 3k rows cap)';
+      brNote = zh
+        ? 'Baserow 云免费档仅含 Grid/Form/Gallery，每工作区严限 3,000 行与最高 10 个并发 API。'
+        : 'Baserow Cloud Free includes Grid/Form/Gallery only, capped at 3,000 rows/workspace & 10 concurrent APIs.';
+    }
+
+    const ncCostLabel = zh ? `$${ncCost.toLocaleString()}/月` : `$${ncCost.toLocaleString()}/mo`;
+    const brCostLabel = zh ? `$${brCost.toLocaleString()}/月` : `$${brCost.toLocaleString()}/mo`;
+    const maxVal = Math.max(ncCost, brCost, 120);
+    const diff = brCost - ncCost; // >0 means NocoDB cheaper; <0 means Baserow cheaper
+
+    let deltaText: string;
+    if (ncCost === 0 && brCost === 0) {
+      deltaText = zh
+        ? '两家云端免费档均为 $0/月（注意 NocoDB 云限 1,000 行，Baserow 云限 3,000 行）'
+        : 'Both Cloud Free tiers are $0/mo (capped at 1,000 rows on NocoDB Cloud and 3,000 rows on Baserow Cloud)';
+    } else if (diff === 0 && selfhost && ncLicense === 0 && brLicense === 0) {
+      deltaText = zh
+        ? '仅用基础表格时两家自建均约 $24/月（4 GB VPS）；Baserow 为宽松 MIT，NocoDB 为 SUL 1.0'
+        : 'For basic Grid/Form self-hosting, both run ~$24/mo (4 GB VPS); Baserow ships MIT core vs NocoDB SUL 1.0';
+    } else if (diff === 0) {
+      deltaText = zh
+        ? `当前配置下两家月均账单恰好持平（均为 ${ncCostLabel} 年付口径）`
+        : `At ${editors} ${editorWord}, both break even at ${ncCostLabel} (annual billing)`;
+    } else if (diff > 0) {
+      deltaText = zh
+        ? `NocoDB（${ncCostLabel}）较 Baserow（${brCostLabel}）每月少花 $${diff.toLocaleString()}，年省 $${(diff * 12).toLocaleString()}`
+        : `NocoDB (${ncCostLabel}) costs $${diff.toLocaleString()}/mo less than Baserow (${brCostLabel}), saving $${(diff * 12).toLocaleString()}/yr`;
+    } else {
+      const save = Math.abs(diff);
+      deltaText = zh
+        ? `Baserow（${brCostLabel}）较 NocoDB（${ncCostLabel}）每月少花 $${save.toLocaleString()}，年省 $${(save * 12).toLocaleString()}`
+        : `Baserow (${brCostLabel}) costs $${save.toLocaleString()}/mo less than NocoDB (${ncCostLabel}), saving $${(save * 12).toLocaleString()}/yr`;
+    }
+
+    return {
+      sliderFormatted: zh ? `${editors} 名编辑` : `${editors} ${editorWord}`,
+      bars: [
+        {
+          id: 'nocodb',
+          name: 'NocoDB',
+          planBadge: ncPlan,
+          costLabel: ncCostLabel,
+          note: ncNote,
+          percent: Math.max(6, (ncCost / maxVal) * 100),
+          dot: rlsAudit ? 'caution' : 'good',
+          tone: diff >= 0 ? 'ink' : 'muted',
+        },
+        {
+          id: 'baserow',
+          name: 'Baserow',
+          planBadge: brPlan,
+          costLabel: brCostLabel,
+          note: brNote,
+          percent: Math.max(6, (brCost / maxVal) * 100),
+          dot: brNeedPrem && !brNeedAdv && selfhost ? 'caution' : 'good',
+          tone: diff < 0 ? 'ink' : 'muted',
+        },
+      ],
+      deltaText,
+      copyText: zh
+        ? `NocoDB 对比 Baserow（${editors} 名编辑，${selfhost ? '自建' : '云端'}${kanbanViews ? '，看板/导出' : ''}${ssoFieldAcl ? '，SSO/权限' : ''}${rlsAudit ? '，RLS/审计' : ''}）：NocoDB ${ncCostLabel}（${ncPlan}）对 Baserow ${brCostLabel}（${brPlan}）。https://dceniac.com/zh/oss/vs/nocodb-vs-baserow/`
+        : `NocoDB vs Baserow (${editors} ${editorWord}, ${selfhost ? 'Self-Host' : 'Cloud'}${kanbanViews ? ', Kanban/Excel' : ''}${ssoFieldAcl ? ', SSO/ACL' : ''}${rlsAudit ? ', RLS/Audit' : ''}): NocoDB ${ncCostLabel} (${ncPlan}) vs Baserow ${brCostLabel} (${brPlan}). https://dceniac.com/oss/vs/nocodb-vs-baserow/`,
+    };
+  }
+
+  // =========================================================================
+  // 9. n8n vs Zapier
+  // =========================================================================
+  if (slug === 'n8n-vs-zapier') {
+    const runsK = sliderValue;
+    const multiStep = toggles.multiStep ?? true;
+    const selfhost = toggles.selfhost ?? true;
+    const teamSso = toggles.teamSso ?? false;
+    const startup = toggles.startup ?? false;
+
+    const stepsPerRun = multiStep ? 5 : 2;
+    const tasks = runsK * 1000 * stepsPerRun;
+    const tasksK = runsK * stepsPerRun;
+    const vpsCost = 24;
+    const eurToUsd = 1.08;
+
+    const ZAPIER_PRO_ANNUAL: readonly [number, number][] = [
+      [2000, 49],
+      [5000, 89],
+      [10000, 129],
+      [20000, 189],
+      [50000, 289],
+      [100000, 489],
+      [200000, 769],
+      [300000, 1069],
+      [400000, 1269],
+      [500000, 1499],
+    ];
+    const ZAPIER_TEAM_ANNUAL: readonly [number, number][] = [
+      [2000, 69],
+      [5000, 119],
+      [10000, 169],
+      [20000, 249],
+      [50000, 399],
+      [100000, 599],
+      [200000, 999],
+      [300000, 1199],
+      [400000, 1399],
+      [500000, 1799],
+    ];
+
+    const tierList = teamSso ? ZAPIER_TEAM_ANNUAL : ZAPIER_PRO_ANNUAL;
+    const matchedTier = tierList.find(([cap]) => cap >= tasks) ?? tierList[tierList.length - 1];
+    const [zpTierTasks, zpCost] = matchedTier;
+    const zpTierK = `${zpTierTasks / 1000}K`;
+    const zpPlan = teamSso
+      ? zh
+        ? `Team ${zpTierK} 年付（含25席+SAML）`
+        : `Team ${zpTierK} Annual (25u + SAML)`
+      : zh
+        ? `Professional ${zpTierK} 年付（限1席）`
+        : `Professional ${zpTierK} Annual (1 seat)`;
+    const zpCostLabel = zh ? `$${zpCost.toLocaleString()}/月` : `$${zpCost.toLocaleString()}/mo`;
+    const zpNote = zh
+      ? `${runsK}k 次运行 × ${stepsPerRun} 步 = ${tasksK}k Tasks/月，落入 Zapier ${zpTierK} 阶梯（月付账单比年付再高约 50%）。`
+      : `${runsK}k runs × ${stepsPerRun} action steps = ${tasksK}k tasks/mo, landing on Zapier’s ${zpTierK}-task annual tier (monthly billing runs ~50% higher).`;
+
+    let n8nCost: number | null = vpsCost;
+    let n8nPlan = '';
+    let n8nCostLabel = '';
+    let n8nNote = '';
+
+    if (selfhost) {
+      if (!teamSso) {
+        n8nCost = vpsCost;
+        n8nPlan = zh ? 'Community 自建 ($24 VPS)' : 'Community Self-Host ($24 VPS)';
+        n8nCostLabel = zh ? '$24/月 (VPS)' : '$24/mo (VPS)';
+        n8nNote = zh
+          ? 'SUL 1.0 内部自用 $0 授权费，不限执行次数与每流步数（单人个人工作区，不含共享项目与 SSO）。'
+          : 'SUL 1.0 internal self-hosting has $0 software fee with unlimited runs & steps (single-owner workspace, no SSO).';
+      } else if (runsK > 40) {
+        const quote = zh ? 'Enterprise（超4万次执行询价）' : 'Enterprise (>40k runs quote)';
+        n8nCost = null;
+        n8nPlan = quote;
+        n8nCostLabel = quote;
+        n8nNote = zh
+          ? '自建 Business（€667/月年付）标准配额含 40,000 次月执行；更高团队合规并发需联系官方扩展或签 Enterprise。'
+          : 'Self-hosted Business (€667/mo annual) bundles 40,000 monthly executions; higher SSO volumes require expansion or Enterprise quotes.';
+      } else if (startup) {
+        n8nCost = Math.round(333.5 * eurToUsd) + vpsCost; // ~$384/mo
+        n8nPlan = zh ? 'Startup 五折自建 (~€333.50 + $24 VPS)' : 'Startup 50% Off (~€333.50 + $24 VPS)';
+        n8nCostLabel = zh ? `~$${n8nCost}/月` : `~$${n8nCost}/mo`;
+        n8nNote = zh
+          ? '<20 人初创享 Business 半价（约 €333.50/月年付 ≈ $360 + $24 VPS），含 4 万次整条执行、6 共享项目与 SAML/LDAP SSO。'
+          : 'Under-20-staff Startup halves Business to ~€333.50/mo annual (~$360 + $24 VPS) with 40k executions, 6 shared projects & SAML SSO.';
+      } else {
+        n8nCost = Math.round(667 * eurToUsd) + vpsCost; // ~$744/mo
+        n8nPlan = zh ? 'Business 自建 (€667/月年付 + $24 VPS)' : 'Biz Self-Host (€667/mo ann + $24 VPS)';
+        n8nCostLabel = zh ? `~$${n8nCost}/月` : `~$${n8nCost}/mo`;
+        n8nNote = zh
+          ? '自建 Business 年付 €667/月（≈$720 + $24 VPS）含 4 万次执行、共享项目与 SAML SSO（<100 员工）。'
+          : 'Self-hosted Business (€667/mo annual ≈ $720 + $24 VPS) covers 40k executions, shared projects & SAML SSO (<100 staff).';
+      }
+    } else if (teamSso) {
+      const quote = zh ? 'Cloud Enterprise（云端SSO询价）' : 'Cloud Enterprise (Custom quote)';
+      n8nCost = null;
+      n8nPlan = quote;
+      n8nCostLabel = quote;
+      n8nNote = zh
+        ? 'n8n 云端 Starter/Pro 含 1–3 个共享项目但不含 SAML SSO，云端 SAML SSO 须联系销售签 Enterprise。'
+        : 'n8n Cloud Starter/Pro include 1–3 shared projects without SAML; Cloud SAML SSO requires an Enterprise quote.';
+    } else if (runsK <= 2) {
+      n8nCost = 22;
+      n8nPlan = zh ? 'Cloud Starter (€20/月年付 ≈ $22)' : 'Cloud Starter (€20/mo ann ≈ $22)';
+      n8nCostLabel = zh ? '~$22/月' : '~$22/mo';
+      n8nNote = zh
+        ? 'Cloud Starter（€20/月年付）含 2,500 次不限步数工作流执行与 1 个共享项目。'
+        : 'n8n Cloud Starter (€20/mo annual) covers up to 2,500 multi-step workflow executions and 1 shared project.';
+    } else if (runsK <= 10) {
+      n8nCost = 54;
+      n8nPlan = zh ? 'Cloud Pro (€50/月年付 ≈ $54)' : 'Cloud Pro (€50/mo ann ≈ $54)';
+      n8nCostLabel = zh ? '~$54/月' : '~$54/mo';
+      n8nNote = zh
+        ? 'Cloud Pro（€50/月年付）含 10,000 次不限步数执行与 3 个共享项目（同量级 5 步流在 Zapier 已达 5 万 Tasks）。'
+        : 'n8n Cloud Pro (€50/mo annual) covers 10,000 multi-step executions and 3 shared projects.';
+    } else {
+      const quote = zh ? 'Cloud 高执行包 / 建议转 $24 自建' : 'Cloud >10k pack (or $24 VPS CE)';
+      n8nCost = null;
+      n8nPlan = quote;
+      n8nCostLabel = quote;
+      n8nNote = zh
+        ? '超过 1 万次月执行超出 €50 基础 Pro 卡，需加购更高云配额包或直接勾选“自建 VPS”跑无限次数。'
+        : 'Past 10,000 monthly runs exceeds base €50 Cloud Pro; select a higher Cloud execution tier or toggle $24 VPS self-hosting for unlimited runs.';
+    }
+
+    const maxVal = Math.max(n8nCost ?? 0, zpCost, 200);
+    let deltaText: string;
+    if (n8nCost === null) {
+      deltaText = zh
+        ? `当前选项下 n8n 需 ${n8nCostLabel}；Zapier 对应 ${zpPlan} 为 ${zpCostLabel}（${tasksK}k Tasks/月）。`
+        : `Under these settings n8n uses ${n8nCostLabel}; Zapier ${zpPlan} is ${zpCostLabel} (${tasksK}k tasks/mo).`;
+    } else if (zpCost > n8nCost) {
+      const save = zpCost - n8nCost;
+      deltaText = zh
+        ? `${tasksK}k 月度动作下：n8n（${n8nCostLabel}）较 Zapier（${zpCostLabel}）每月省约 $${save.toLocaleString()}，年省约 $${(save * 12).toLocaleString()}`
+        : `At ${tasksK}k monthly action steps: n8n (${n8nCostLabel}) saves ~$${save.toLocaleString()}/mo (~$${(save * 12).toLocaleString()}/yr) vs Zapier (${zpCostLabel})`;
+    } else if (zpCost < n8nCost) {
+      const save = n8nCost - zpCost;
+      deltaText = zh
+        ? `低任务量且刚需 SAML SSO 时：Zapier Team（${zpCostLabel}）反而比 n8n（${n8nCostLabel}）每月少花约 $${save.toLocaleString()}`
+        : `At low task volume (${tasksK}k tasks) with SAML SSO: Zapier Team (${zpCostLabel}) costs ~$${save.toLocaleString()}/mo less than n8n (${n8nCostLabel})`;
+    } else {
+      deltaText = zh
+        ? `当前参数下两家月均估算持平（约 ${zpCostLabel}）`
+        : `At ${tasksK}k monthly tasks, both land at the same ~${zpCostLabel} estimate`;
+    }
+
+    const n8nCopy = n8nCost === null ? n8nCostLabel : `${n8nCostLabel} (${n8nPlan})`;
+    return {
+      sliderFormatted: zh ? `${runsK}k 次运行 (${tasksK}k 步)` : `${runsK}k runs (${tasksK}k steps)`,
+      bars: [
+        {
+          id: 'n8n',
+          name: 'n8n',
+          planBadge: n8nPlan,
+          costLabel: n8nCostLabel,
+          note: n8nNote,
+          percent: n8nCost === null ? 0 : Math.max(6, (n8nCost / maxVal) * 100),
+          dot: n8nCost === null || (n8nCost > zpCost) ? 'caution' : 'good',
+          tone: n8nCost !== null && n8nCost <= zpCost ? 'ink' : 'muted',
+        },
+        {
+          id: 'zapier',
+          name: zh ? 'Zapier (年付阶梯)' : 'Zapier (Annual)',
+          planBadge: zpPlan,
+          costLabel: zpCostLabel,
+          note: zpNote,
+          percent: Math.max(6, (zpCost / maxVal) * 100),
+          dot: n8nCost !== null && zpCost > n8nCost ? 'caution' : 'good',
+          tone: n8nCost !== null && zpCost < n8nCost ? 'ink' : 'muted',
+        },
+      ],
+      deltaText,
+      copyText: zh
+        ? `n8n 对比 Zapier（${runsK}k 次运行 × ${stepsPerRun} 步 = ${tasksK}k Tasks，${selfhost ? '自建' : '云端'}${teamSso ? '，SAML团队' : ''}）：n8n ${n8nCopy} 对 Zapier ${zpCostLabel}（${zpPlan}）。https://dceniac.com/zh/oss/vs/n8n-vs-zapier/`
+        : `n8n vs Zapier (${runsK}k runs × ${stepsPerRun} steps = ${tasksK}k tasks, ${selfhost ? 'Self-Host' : 'Cloud'}${teamSso ? ', SAML Team' : ''}): n8n ${n8nCopy} vs Zapier ${zpCostLabel} (${zpPlan}). https://dceniac.com/oss/vs/n8n-vs-zapier/`,
     };
   }
 

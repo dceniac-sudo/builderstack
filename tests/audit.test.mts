@@ -681,9 +681,141 @@ test('GEO-07: Batch-3 projects (flagsmith, uptime-kuma, directus) enforce primar
   assert.equal(ossExtras('directus').comparisons?.[0]?.otherId, 'appsmith');
 });
 
-test('S2-06: all 67 sitemap entries emit lastModified derived from data', () => {
+test('BS-06: Batch-3 B-Pack calculators (nocodb-vs-baserow, n8n-vs-zapier) enforce exact 2026 crossovers, zero affiliate links & zero CJK in EN', () => {
+  for (const lang of ['en', 'zh'] as const) {
+    // 1) NocoDB vs Baserow
+    const nbView = ossVsComparison('nocodb-vs-baserow', lang)!;
+    assert.ok(nbView, 'nocodb-vs-baserow must exist');
+    assert.equal(nbView.checkedAt, '2026-12-02');
+    assert.equal(nbView.stickyCtaSponsored, false);
+    assert.equal(nbView.left.ctaSponsored, false);
+    assert.equal(nbView.right.ctaSponsored, false);
+    assert.deepEqual(nbView.calc.toggles.map((t) => t.key), ['selfhost', 'kanbanViews', 'ssoFieldAcl', 'rlsAudit']);
+
+    // Case A: 15 Self-Host + Kanban/Comments -> NocoDB $24 VPS vs Baserow $174 ($10×15 + $24) => NocoDB saves $150/mo
+    const shKanban15 = evaluateVsCalculator('nocodb-vs-baserow', 15, { selfhost: true, kanbanViews: true, ssoFieldAcl: false, rlsAudit: false }, lang);
+    assert.match(shKanban15.bars[0].costLabel, /\$24/);
+    assert.match(shKanban15.bars[1].costLabel, /\$174/);
+    assert.match(shKanban15.deltaText, /\$150/);
+
+    // Case B: 15 Self-Host + SSO & Audit -> NocoDB Scale $699 ($45×15 + $24) vs Baserow Advanced $294 ($18×15 + $24) => Baserow saves $405/mo
+    const shAudit15 = evaluateVsCalculator('nocodb-vs-baserow', 15, { selfhost: true, kanbanViews: true, ssoFieldAcl: true, rlsAudit: true }, lang);
+    assert.match(shAudit15.bars[0].costLabel, /\$699/);
+    assert.match(shAudit15.bars[1].costLabel, /\$294/);
+    assert.match(shAudit15.deltaText, /\$405/);
+
+    // Case C: 20 Cloud + SAML SSO (no RLS/Audit) -> NocoDB Cloud Business $216 (9-seat cap) vs Baserow Cloud Advanced $360 ($18×20) => NocoDB saves $144/mo
+    const cloudSso20 = evaluateVsCalculator('nocodb-vs-baserow', 20, { selfhost: false, kanbanViews: true, ssoFieldAcl: true, rlsAudit: false }, lang);
+    assert.match(cloudSso20.bars[0].costLabel, /\$216/);
+    assert.match(cloudSso20.bars[1].costLabel, /\$360/);
+    assert.match(cloudSso20.deltaText, /\$144/);
+
+    // Case D: 12 Cloud + SAML SSO break-even ($216 == $216)
+    const cloudTie12 = evaluateVsCalculator('nocodb-vs-baserow', 12, { selfhost: false, kanbanViews: true, ssoFieldAcl: true, rlsAudit: false }, lang);
+    assert.match(cloudTie12.bars[0].costLabel, /\$216/);
+    assert.match(cloudTie12.bars[1].costLabel, /\$216/);
+    assert.match(cloudTie12.deltaText, /break even|持平/);
+
+    // 2) n8n vs Zapier
+    const nzView = ossVsComparison('n8n-vs-zapier', lang)!;
+    assert.ok(nzView, 'n8n-vs-zapier must exist');
+    assert.equal(nzView.checkedAt, '2026-12-02');
+    assert.equal(nzView.stickyCtaSponsored, false);
+    assert.equal(nzView.left.ctaSponsored, false);
+    assert.equal(nzView.right.ctaSponsored, false);
+    assert.deepEqual(nzView.calc.toggles.map((t) => t.key), ['multiStep', 'selfhost', 'teamSso', 'startup']);
+
+    // Case A: 10k runs × 5 steps = 50k Zapier tasks ($289 Pro annual) vs $24 VPS n8n CE => saves $265/mo
+    const sh10k = evaluateVsCalculator('n8n-vs-zapier', 10, { multiStep: true, selfhost: true, teamSso: false, startup: false }, lang);
+    assert.match(sh10k.bars[0].costLabel, /\$24/);
+    assert.match(sh10k.bars[1].costLabel, /\$289/);
+    assert.match(sh10k.deltaText, /\$265/);
+
+    // Case B: 2k runs × 2 steps = 4k Zapier tasks + SAML SSO -> Zapier Team 5K ($119/mo) beats n8n Business (~$744/mo) by $625/mo
+    const lowSso2k = evaluateVsCalculator('n8n-vs-zapier', 2, { multiStep: false, selfhost: true, teamSso: true, startup: false }, lang);
+    assert.match(lowSso2k.bars[0].costLabel, /\$744/);
+    assert.match(lowSso2k.bars[1].costLabel, /\$119/);
+    assert.match(lowSso2k.deltaText, /\$625/);
+
+    // Case C: Cloud + SAML SSO -> n8n Cloud Enterprise quote (percent = 0)
+    const cloudSso = evaluateVsCalculator('n8n-vs-zapier', 5, { multiStep: true, selfhost: false, teamSso: true, startup: false }, lang);
+    assert.equal(cloudSso.bars[0].percent, 0);
+    assert.match(cloudSso.bars[0].costLabel, /Cloud Enterprise/);
+
+    if (lang === 'en') {
+      const nbSolo = evaluateVsCalculator('nocodb-vs-baserow', 1, { selfhost: true, kanbanViews: true, ssoFieldAcl: true, rlsAudit: true }, 'en');
+      assert.match(nbSolo.copyText, /\b1 editor\b/);
+      assert.match(nbSolo.bars[0].costLabel, /\$159/); // 3-seat Scale minimum ($45×3 + $24)
+      assertNoCjk(nbView, 'nocodb-vs-baserow EN view');
+      assertNoCjk(shKanban15, 'nocodb-vs-baserow shKanban15 EN');
+      assertNoCjk(shAudit15, 'nocodb-vs-baserow shAudit15 EN');
+      assertNoCjk(cloudSso20, 'nocodb-vs-baserow cloudSso20 EN');
+      assertNoCjk(nzView, 'n8n-vs-zapier EN view');
+      assertNoCjk(sh10k, 'n8n-vs-zapier sh10k EN');
+      assertNoCjk(lowSso2k, 'n8n-vs-zapier lowSso2k EN');
+      assertNoCjk(cloudSso, 'n8n-vs-zapier cloudSso EN');
+    }
+  }
+
+  // Primary comparison resolution order must preserve n8n-vs-activepieces on n8n while assigning nocodb-vs-baserow to nocodb & baserow.
+  assert.equal(ossVsPairForProject('n8n', 'en')?.slug, 'n8n-vs-activepieces');
+  assert.equal(ossVsPairForProject('nocodb', 'en')?.slug, 'nocodb-vs-baserow');
+  assert.equal(ossVsPairForProject('baserow', 'en')?.slug, 'nocodb-vs-baserow');
+});
+
+test('GEO-08: Batch-3 B-Pack projects (nocodb, baserow, supabase) enforce primary-source guardrails & clean metadata', () => {
+  const PUBLIC_DIR = path.resolve(SRC_DIR, '../public');
+  assert.ok(OSS_USES.some((u) => u.id === 'database-tables'));
+  assert.ok(OSS_USES.some((u) => u.id === 'baas'));
+
+  for (const id of ['nocodb', 'baserow', 'supabase']) {
+    const project = ossProject(id)!;
+    assert.ok(project, `${id} must exist in OSS_PROJECTS`);
+    assert.equal(project.confirmed, true);
+    assert.equal(project.checkedAt, '2026-12-02');
+    assert.ok(project.logo && existsSync(path.join(PUBLIC_DIR, project.logo.replace(/^\//, ''))), `missing logo on disk for ${id}`);
+
+    const summary = ossSearchSummaryEn(id)!;
+    const priceAnswer = ossPriceAnswerEn(id)!;
+    assert.ok(summary && summary.length <= 158, `${id} SEARCH_SUMMARY_EN missing or >158 chars (${summary?.length})`);
+    assert.ok(priceAnswer && priceAnswer.length >= 60, `${id} PRICE_ANSWER_EN missing`);
+    assertNoCjk(summary, `${id} SEARCH_SUMMARY_EN`);
+    assertNoCjk(priceAnswer, `${id} PRICE_ANSWER_EN`);
+    assertNoCjk(
+      {
+        whatEn: project.whatEn,
+        commercialEn: project.facts.commercial.detailEn,
+        deployEn: project.facts.deploy.detailEn,
+        costEn: project.facts.cost.detailEn,
+        caveatsEn: project.facts.caveats.detailEn,
+      },
+      `${id} EN facts`,
+    );
+  }
+
+  const nocodb = ossProject('nocodb')!;
+  assert.equal(nocodb.use, 'database-tables');
+  assert.match(nocodb.facts.commercial.detailEn!, /Sustainable Use License Version 1\.0/);
+  assert.match(nocodb.facts.deploy.detailEn!, /SQLite and MySQL.*cannot activate/i);
+  assert.match(nocodb.facts.cost.detailEn!, /NO 9-seat cap/);
+
+  const baserow = ossProject('baserow')!;
+  assert.equal(baserow.use, 'database-tables');
+  assert.match(baserow.facts.commercial.detailEn!, /MIT Expat/);
+  assert.match(baserow.facts.cost.detailEn!, /\$18\/user\/mo/);
+  assert.match(baserow.facts.cost.detailEn!, /free read\/comment users/i);
+
+  const supabase = ossProject('supabase')!;
+  assert.equal(supabase.use, 'baas');
+  assert.match(supabase.facts.commercial.detailEn!, /Apache-2\.0/);
+  assert.match(supabase.facts.commercial.detailEn!, /zero telemetry|does not phone home/i);
+  assert.match(supabase.facts.deploy.detailEn!, /11 microservice containers/);
+  assert.match(supabase.facts.caveats.detailEn!, /single project/i);
+});
+
+test('S2-06: all 74 sitemap entries emit lastModified derived from data', () => {
   const entries = sitemap();
-  assert.equal(entries.length, 67, `expected 67 EN sitemap URLs, got ${entries.length}`);
+  assert.equal(entries.length, 74, `expected 74 EN sitemap URLs, got ${entries.length}`);
   const urls = new Set(entries.map((e) => e.url));
   assert.equal(urls.size, entries.length, 'sitemap URLs must be unique');
   for (const e of entries) {

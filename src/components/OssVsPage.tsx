@@ -112,17 +112,22 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
       lang: lang as Language,
       dateModified: data.checkedAt,
     }),
-    {
-      '@type': 'FAQPage',
-      mainEntity: data.faqs.map((item) => ({
-        '@type': 'Question',
-        name: item.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: item.a,
-        },
-      })),
-    },
+    // Google retired FAQPage rich results on 2026-05-07: keep legacy pages intact, omit FAQPage JSON-LD on newly added 2026-12+ pages.
+    ...(data.checkedAt < '2026-12-01'
+      ? [
+          {
+            '@type': 'FAQPage',
+            mainEntity: data.faqs.map((item) => ({
+              '@type': 'Question',
+              name: item.q,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.a,
+              },
+            })),
+          },
+        ]
+      : []),
   ]);
 
   // Reciprocal internal links back to the GEO 2.0 flagship guide cluster.
@@ -133,7 +138,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
       kicker: 'BS-GUIDE-01',
       title: zh ? '2026 Open-Core 付费墙横向矩阵（12 款工具）' : '2026 Open-Core Paywall Matrix (12 tools)',
     },
-    ...(data.slug === 'n8n-vs-activepieces' || data.slug === 'windmill-vs-n8n'
+    ...(data.slug === 'n8n-vs-activepieces' || data.slug === 'windmill-vs-n8n' || data.slug === 'n8n-vs-zapier'
       ? [
           {
             href: localePath(lang, '/guides/self-hosting-n8n-vps-ram-benchmark/'),

@@ -21,6 +21,7 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
   const { lang, t } = useI18n();
   const o = t.oss;
   const pagePath = localePath(lang, '/oss/vs/');
+  const latestChecked = pairs.map((p) => p.checkedAt).sort().pop() ?? '2026-11-15';
 
   const jsonLd = pageGraph([
       {
@@ -35,7 +36,7 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
         name: o.vsHubTitle,
         description: o.vsHubSub,
         lang: lang as Language,
-        dateModified: '2026-11-15',
+        dateModified: latestChecked,
       }),
   ]);
 
@@ -85,7 +86,7 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
           </p>
           <Badge variant="outline" className="font-mono text-[11.5px] text-[var(--sub)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
-            {o.vsHubBadge}
+            {o.vsHubBadge(pairs.length)}
           </Badge>
           <h1 className="mt-3 text-[clamp(28px,4.2vw,44px)] font-semibold leading-[1.16] tracking-[-0.02em] text-[var(--ink)]">
             {o.vsHubTitle}

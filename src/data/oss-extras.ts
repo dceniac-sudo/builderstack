@@ -438,6 +438,57 @@ const ALL_EXTRAS: Record<string, OssExtras> = {
       },
     ],
   },
+  nocodb: {
+    fit: {
+      considerIf: '公司内部团队想在自有 PostgreSQL 上免费用齐不限行数、全部 6 种视图（含看板/日历/地图）与行评论（每库 ≤2 条自动流够用），或 10+ 人团队上官方云想吃满 $108/$216（付满 9 席享无限用户）封顶红利。',
+      considerIfEn: 'Your internal team wants unlimited rows, all 6 views (including Kanban, Calendar and Map) and record comments for $0 on PostgreSQL (with <=2 workflows/base), or 10+ users on NocoDB Cloud want the 9-seat flat cap ($108 Plus / $216 Business).',
+      lookElsewhereIf: '需要对外提供商业托管服务（违反 SUL 1.0），已在 SQLite/MySQL 上部署却想买许可证（官方强制要求 PostgreSQL），或自建需要 SSO + 行级权限 + 审计日志却不想付 $45/编辑席/月 Scale（Baserow Advanced 仅 $18/人/月）。',
+      lookElsewhereIfEn: 'You plan to resell hosted access (barred by SUL 1.0), run SQLite/MySQL and expect to activate a paid key (PostgreSQL mandatory), or need self-hosted SSO + Audit Logs without paying $45/editor/mo on Scale (Baserow Advanced is $18/user/mo).',
+      confirmed: true,
+    },
+    comparisons: [
+      {
+        otherId: 'directus',
+        heading: 'NocoDB 对比 Directus：把现有 PostgreSQL 变成业务操作台选谁？',
+        headingEn: 'NocoDB vs Directus: spreadsheet grid vs admin studio over PostgreSQL',
+        pickThis: '业务团队习惯像 Excel/Airtable 一样直接在表格、看板、日历里协作录数，且不希望撞上 Directus Core 仅 3 席 / 25 张表的免费上限时，NocoDB 社区版不限席位和表数。',
+        pickThisEn: 'Pick NocoDB when non-technical staff prefer an Airtable-like grid/Kanban/Calendar experience and you want to avoid Directus Core’s 3-seat / 25-collection free ceiling.',
+        pickOther: '团队更看重围绕复杂关系库自动生成规范的 REST / GraphQL 接口与后台表单，且符合年收 <$5M 且 <50 人免费 Grant（或愿意上 $499/月 Team）时选 Directus。',
+        pickOtherEn: 'Pick Directus when engineers want instant REST/GraphQL APIs and structured relational admin forms, and you fit Core (<=3 seats, <=25 tables) or the <$5M / <50 staff Grant.',
+        confirmed: true,
+      },
+    ],
+  },
+  baserow: {
+    fit: {
+      considerIf: '重视宽松的 MIT 核心协议与永久不限行数/API 并发的自托管底座，或者中大团队在自建环境需要一次性配齐 RBAC、字段权限、SAML/OIDC SSO 与审计日志（Advanced 仅 $18/人/月年付，且只读/评论成员免费）。',
+      considerIfEn: 'You value a permissive MIT core with unlimited self-hosted rows and API concurrency, or your self-hosted team needs RBAC, field permissions, SAML/OIDC SSO and Audit Logs bundled at $18/user/mo annual (with free read/comment users).',
+      lookElsewhereIf: '希望 $0 免费自建版就直接带齐看板/日历视图、行评论和 Excel 导出（这些在 Baserow 需 $10/人/月 Premium，而 NocoDB 社区版免费包含），或想用官方云免费档跑超 3,000 行与高频并发 API。',
+      lookElsewhereIfEn: 'You expect $0 self-hosting to include Kanban/Calendar views, row comments and Excel export out of the box (gated at $10/user/mo Premium here, free on NocoDB CE), or plan to push >3,000 rows or >10 concurrent API calls on Cloud Free.',
+      confirmed: true,
+    },
+  },
+  supabase: {
+    fit: {
+      considerIf: '全栈团队需要纯正 Apache-2.0 协议（零遥测回传）的一站式 PostgreSQL + Auth + PostgREST + Realtime + Storage 底座，且具备 Linux/Docker 运维能力维护一台 4–8 GB 内存服务器与自主备份方案。',
+      considerIfEn: 'Your engineering team wants a permissive Apache-2.0 Postgres + Auth + REST + Realtime + Storage stack with zero telemetry, and has Docker/Postgres ops capacity to maintain a 4–8 GB+ RAM host and WAL backups.',
+      lookElsewhereIf: '一家外包/矩阵团队想在一台机器上用同一套 Studio 面板切管十几个独立小项目（自建单实例硬锁单项目），或强依赖开箱即用的数据库分支（Branching）、托管按秒 PITR 与 Management API。',
+      lookElsewhereIfEn: 'You run many small client apps and expect multi-project Studio switching on one install (self-hosted runs 11 containers per single project), or rely on turnkey database Branching, managed PITR and the Management API.',
+      confirmed: true,
+    },
+    comparisons: [
+      {
+        otherId: 'directus',
+        heading: 'Supabase 对比 Directus：同样基于 PostgreSQL 生成后端接口有什么区别？',
+        headingEn: 'Supabase vs Directus: developer BaaS vs ops data studio on PostgreSQL',
+        pickThis: '面向C端或SaaS外部用户开发产品，需要内置终端用户注册登录（Auth + PostgreSQL RLS 行级安全）、WebSocket 实时推送、对象存储与边缘函数，且要求纯 Apache-2.0 无席位上限时选 Supabase。',
+        pickThisEn: 'Pick Supabase when building customer-facing SaaS apps needing end-user Auth with Postgres RLS, Realtime websockets, S3-compatible Storage and Edge Functions under pure Apache-2.0.',
+        pickOther: '核心诉求是给公司内部运营、编辑和客服一套零代码可视化数据增删改查（CRUD）工作台与审批流，而非让前端工程师手写 SQL 策略时选 Directus。',
+        pickOtherEn: 'Pick Directus when internal operations, editors or support teams need a polished no-code CRUD admin studio and approval flows on top of existing SQL tables.',
+        confirmed: true,
+      },
+    ],
+  },
 };
 
 // 英文详情页在搜索结果里显示的摘要：先说结论（免不免费、什么许可证、要花多少、最要紧的一条注意事项），160 个字符以内。
@@ -474,6 +525,9 @@ const SEARCH_SUMMARY_EN: Record<string, string> = {
   flagsmith: 'BSD-3-Clause core is $0 to self-host, but SAML SSO, RBAC & Audit Logs use closed Enterprise images. Cloud starts at $0, $40 Start-Up & $250/mo Scale-Up.',
   'uptime-kuma': '100% free under MIT: unlimited monitors, custom status pages & 90+ alerts on a $5 VPS. Watch single-node limits, no NFS mounts & BYO voice/SMS paging.',
   directus: 'MSCL-1.0-GPL Core is $0 self-hosted up to 3 Studio seats & 25 collections (no SSO); Team jumps to $499/mo annual ($0 grant if <$5M rev & <50 staff).',
+  nocodb: 'Free internal self-hosting under SUL 1.0 (unlimited rows & 6 views; 2 workflows/base). Self-hosted SSO/ACL is $24/seat & RLS/Audit $45/seat annual.',
+  baserow: 'MIT core is $0 self-hosted with unlimited rows & API calls. Kanban/Excel export need $10/user Premium; RBAC, SSO & Audit Logs are $18/user annual.',
+  supabase: 'Apache-2.0 BaaS is $0 self-hosted (zero telemetry), but runs 11 Docker services (4–8 GB RAM) for 1 project. Cloud Pro is $25/mo + $100 PITR/$599 SSO.',
 };
 
 // 英文详情页的标题默认是“Is 项目名 free? Pricing, license and caveats”。名字里已经带 open source 的不适合这么问，在这里单独写。
@@ -485,6 +539,7 @@ const SEARCH_TITLE_EN: Record<string, string> = {
   jupyterhub: 'What is JupyterHub? Free? Pricing, license and caveats',
   medusa: 'Is the Medusa commerce platform free? Pricing and caveats',
   twenty: 'Is Twenty CRM free? Pricing, license and caveats',
+  supabase: 'Supabase self-hosted vs Cloud: pricing, RAM & caveats',
 };
 
 // 英文详情页第一屏的一句价格结论，放在项目简介下面。给有搜索展示和价格查询的前排项目直接作答。
@@ -509,6 +564,9 @@ const PRICE_ANSWER_EN: Record<string, string> = {
   flagsmith: 'Self-hosting BSD-3-Clause core is $0/mo (unlimited flags/calls); on-prem SAML SSO, LDAP, RBAC, Change Requests & Audit Logs use closed Enterprise images (Contact Sales). Flagsmith Cloud: Free $0 (50k calls, 1 user), Start-Up $40/mo yearly ($45 monthly; 1M calls, 3 users, Scheduled Flags) & Scale-Up $250/mo yearly ($300 monthly; 5M+ calls, 5–20 users +$50/mo each, Cloud SSO/RBAC/Audit). Checked Nov 29, 2026.',
   'uptime-kuma': '100% free forever under MIT: unlimited monitors, zero-branding status pages and 90+ alert channels on a ~$5–$12/mo Linux VPS (plus optional Twilio SMS/voice or a second VPS for cross-checks). No NFS mounts, native SAML SSO or subscriber mailers. Checked Nov 29, 2026.',
   directus: 'Under MSCL-1.0-GPL, Self-Hosted Core is $0/mo (Cloud $89/mo yearly) with 3 Studio seats, 25 Collections, 5 Flows and zero SSO. Team jumps to $499/mo yearly ($5,988/yr; $599 monthly) with 10 SAML/OIDC seats & 50 Collections; 200+ tables or telemetry opt-out need Enterprise. Orgs <$5M rev & <50 staff get $0 Grant ($99 Cloud) with mandatory telemetry. Checked Nov 29, 2026.',
+  nocodb: 'Self-Hosted Community is $0/mo for internal business use under SUL 1.0 (unlimited rows/seats, all 6 views, 2 workflows/base & 2 interfaces/workspace). Self-Hosted Business is $24/editor/mo yearly ($30 monthly; SAML/OIDC SSO & table/field ACLs, Postgres required) and Scale is $45/editor/mo yearly ($54 monthly, 3-seat min; RLS & Audit Logs). Cloud Plus/Business cap at 9 paid seats ($108/$216/mo yearly for unlimited users). Checked Dec 2, 2026.',
+  baserow: 'Self-Hosted Open Source (MIT core) is $0/mo forever with unlimited rows, storage and API concurrency. Self-Hosted Premium costs $10/user/mo yearly ($12 monthly; Kanban/Calendar/Timeline views, row comments & Excel/JSON/XML export) and Advanced costs $18/user/mo yearly ($22 monthly; RBAC, field permissions, SAML/OIDC SSO, Audit Logs & free read/comment users). Cloud Free caps at 3,000 rows and 10 concurrent API calls. Checked Dec 2, 2026.',
+  supabase: 'Self-hosting is $0 in license fees under Apache-2.0 (zero telemetry), requiring a 2-core / 4 GB RAM minimum (8 GB+ recommended, ~$24–$48/mo VPS) for its 11-container single-project stack. Cloud Free is $0 (pauses after 7d inactive); Pro starts at $25/mo (includes $10 Micro 1 GB compute credit) plus $10/mo Custom Domain, $100+/mo PITR and $60/drain Log Drains, while Dashboard SSO & SOC2 start at $599/mo on Team. Checked Dec 2, 2026.',
 };
 
 export function ossSearchSummaryEn(id: string): string | undefined {
