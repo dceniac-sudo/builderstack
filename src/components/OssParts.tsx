@@ -101,7 +101,7 @@ export const OssCta: React.FC = () => {
   const o = t.oss;
 
   return (
-    <section className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-2xl border border-[var(--line)] bg-gradient-to-b from-white to-[var(--wash)] p-6 sm:p-8">
+    <section className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-xl border border-[var(--card-border)] bg-white p-6 shadow-[0_1px_3px_rgba(20,20,20,0.06)] sm:p-8">
       <div className="min-w-0 flex-[1_1_320px]">
         <h2 className="text-[clamp(19px,2.2vw,24px)] font-semibold tracking-[-0.01em]">{o.ctaTitle}</h2>
         <p className="mt-1 text-[15px] text-[var(--sub)]">{o.ctaBody}</p>

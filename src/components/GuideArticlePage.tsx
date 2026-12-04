@@ -191,10 +191,10 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
         {/* Section 01 — Executive Verdicts */}
         <section id="verdicts" className="scroll-mt-24">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#737370]">
+            <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
               {g.sec01Tag}
             </span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#737370]">
+            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--muted)]">
               {guide.verdictsRightTag}
             </span>
           </div>
@@ -211,7 +211,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#737370]">
+                    <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
                       {card.kicker}
                     </span>
                     <span
@@ -233,7 +233,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                       {card.metricPrimary}
                     </span>
                     {card.metricSub && (
-                      <span className="font-mono text-[14px] text-[#737370]">{card.metricSub}</span>
+                      <span className="font-mono text-[14px] text-[var(--muted)]">{card.metricSub}</span>
                     )}
                   </div>
                   <h3 className="mt-3 text-[15.5px] font-semibold leading-[1.4] text-[var(--ink)]">
@@ -251,7 +251,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
           <section id={guide.matrixSection.id} className="mt-14 scroll-mt-24 border-t border-[var(--line)] pt-12">
             <div className="flex flex-col gap-4">
               <div>
-                <div className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#737370]">
+                <div className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
                   {guide.matrixSection.kicker}
                 </div>
                 <h2
@@ -424,7 +424,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                     <Dot verdict="bad" /> {g.legendBad}
                   </span>
                 </div>
-                <span className="font-mono text-[11px] text-[#737370]">{guide.matrixSection.legendNote}</span>
+                <span className="font-mono text-[11px] text-[var(--muted)]">{guide.matrixSection.legendNote}</span>
               </div>
             </div>
           </section>
@@ -433,7 +433,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
         {/* Section 03 — Stacked Bar TCO Crossover & Granular Table */}
         {guide.tcoSection && (
           <section id="tco-model" className="mt-14 scroll-mt-24 border-t border-[var(--line)] pt-12">
-            <div className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#737370]">
+            <div className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
               {guide.tcoSection.kicker}
             </div>
             <div className="mt-5 rounded-[10px] border border-[var(--line)] bg-[var(--wash)] p-6 sm:p-8">
@@ -461,7 +461,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                         : 'Scaled to highest monthly tier';
                     return (
                       <div className="mt-6">
-                        <div className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#737370]">
+                        <div className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
                           {scaleCue}
                         </div>
                         <div className="mt-3 space-y-5">
@@ -603,7 +603,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                 {/* Right Interactive Bridge Card */}
                 <Card className="p-6 lg:col-span-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#737370]">
+                    <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
                       {guide.tcoSection.ctaKicker}
                     </span>
                     <Badge variant="outline" className="font-mono text-[10.5px]">
@@ -642,7 +642,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
         {guide.proseSections.map((sec) => (
           <section key={sec.id} id={sec.id} className="mt-14 scroll-mt-24 border-t border-[var(--line)] pt-12">
             <div className="min-w-0 max-w-[780px]">
-              <div className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#737370]">
+              <div className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
                 {sec.kicker}
               </div>
               <h2 className="mt-2 text-[22px] font-semibold leading-[1.3] tracking-[-0.018em] text-[var(--ink)]">
@@ -718,10 +718,10 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
         {guide.faqs.length > 0 && (
           <section id="faq" className="mt-14 scroll-mt-24 border-t border-[var(--line)] pt-12">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#737370]">
+              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
                 {g.faqKicker}
               </span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#737370]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--muted)]">
                 {g.schemaSynced}
               </span>
             </div>
@@ -773,7 +773,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                   href={peer.href}
                   className="group rounded-[10px] border border-[var(--line)] bg-white p-5 transition-colors hover:border-[var(--ink)]/35 hover:bg-[var(--wash)]"
                 >
-                  <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[#737370]">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--muted)]">
                     <span>{peer.docId}</span>
                     <span>{peer.updatedAt}</span>
                   </div>

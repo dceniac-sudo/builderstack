@@ -20,7 +20,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
 
   const navItems: { id: 'industries' | 'comparisons' | 'guides' | 'about'; href: string; label: string; count?: number }[] = [
     { id: 'industries', href: '/oss/', label: t.nav.industries },
-    { id: 'comparisons', href: '/oss/vs/', label: t.nav.comparisons, count: 5 },
+    { id: 'comparisons', href: '/oss/vs/', label: t.nav.comparisons, count: 9 },
     { id: 'guides', href: '/guides/', label: t.nav.guides, count: 2 },
     { id: 'about', href: '/about/', label: t.nav.methodology },
   ];
@@ -50,12 +50,12 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
   const menuLabel = lang === 'zh' ? (open ? '关闭菜单' : '打开菜单') : open ? 'Close menu' : 'Open menu';
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#E6E6E2] bg-white/95 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-[1140px] items-center justify-between gap-2 px-5 sm:gap-4 sm:px-10">
+    <header className="sticky top-0 z-40 w-full border-b border-[var(--line)] bg-white/95 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-[1160px] items-center justify-between gap-2 px-5 sm:gap-4 sm:px-10">
         {/* Logo 区域 */}
         <Link href={localePath(lang, '/')} className="flex shrink-0 items-center gap-2.5" onClick={close}>
           <Logo size={28} decorative className="shrink-0" />
-          <span className="sr-only text-[15.5px] font-semibold tracking-[-0.015em] text-[#141414] sm:not-sr-only sm:inline">
+          <span className="sr-only text-[15.5px] font-semibold tracking-[-0.02em] text-[var(--ink)] sm:not-sr-only sm:inline">
             BuilderStack
           </span>
         </Link>
@@ -75,8 +75,8 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
                 className={cn(
                   'relative inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 transition-colors',
                   isActive
-                    ? 'font-medium text-[#141414]'
-                    : 'font-normal text-[#5E5E5A] hover:text-[#141414]'
+                    ? 'font-semibold text-[var(--ink)]'
+                    : 'font-normal text-[var(--sub)] hover:text-[var(--ink)]'
                 )}
               >
                 {isActive && (
@@ -84,7 +84,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
                     layoutId="nav-active-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 34 }}
                     aria-hidden="true"
-                    className="nav-active-pill absolute inset-0 -z-10 rounded-lg border border-transparent bg-[#F0F0EC] forced-colors:border-[Highlight]"
+                    className="nav-active-pill absolute inset-0 -z-10 rounded-lg border border-transparent bg-[#F4F4F5] forced-colors:border-[Highlight]"
                   />
                 )}
                 <span>{item.label}</span>
@@ -103,7 +103,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
           <a
             href="/rss.xml"
             aria-label={lang === 'zh' ? 'BuilderStack RSS 订阅源' : 'BuilderStack RSS Feed'}
-            className="hidden items-center gap-1.5 rounded-lg border border-[var(--control-border)] bg-white px-2.5 py-1.5 font-mono text-[11px] font-medium text-[#5E5E5A] transition-colors hover:border-[#141414] hover:text-[#141414] md:inline-flex"
+            className="hidden items-center gap-1.5 rounded-lg border border-[var(--line)] bg-white px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--sub)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)] md:inline-flex"
           >
             <Rss aria-hidden="true" className="h-3 w-3 text-[#F59E0B]" />
             <span>RSS</span>
@@ -115,7 +115,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
             href={SUBSTACK_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-1.5 rounded-lg border border-[#141414] bg-white px-3 py-1.5 text-[12px] font-medium text-[#141414] transition-colors hover:bg-[#141414] hover:text-white lg:inline-flex"
+            className="hidden items-center gap-1.5 rounded-lg bg-[#121215] px-3 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-[#27272A] lg:inline-flex"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
             <span>{t.nav.watch}</span>
@@ -127,7 +127,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
             aria-controls="mobile-nav-panel"
             aria-label={menuLabel}
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[#141414] transition-colors hover:bg-[#F0F0EC] md:hidden"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[var(--ink)] transition-colors hover:bg-[#F4F4F5] md:hidden"
           >
             {open ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
           </button>
@@ -138,10 +138,10 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
       <div
         id="mobile-nav-panel"
         hidden={!open}
-        className="border-t border-[#E6E6E2] bg-white md:hidden"
+        className="border-t border-[var(--line)] bg-white md:hidden"
       >
-        <nav aria-label={lang === 'zh' ? '移动端导航' : 'Mobile'} className="mx-auto max-w-[1140px] px-5 sm:px-10">
-          <ul className="divide-y divide-[#E6E6E2]">
+        <nav aria-label={lang === 'zh' ? '移动端导航' : 'Mobile'} className="mx-auto max-w-[1160px] px-5 sm:px-10">
+          <ul className="divide-y divide-[var(--line)]">
             {navItems.map((item) => {
               const isActive = active === item.id;
               return (
@@ -152,7 +152,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
                     onClick={close}
                     className={cn(
                       'flex min-h-[48px] items-center justify-between gap-3 text-[15px] transition-colors',
-                      isActive ? 'font-medium text-[#141414]' : 'text-[#5E5E5A] hover:text-[#141414]'
+                      isActive ? 'font-medium text-[var(--ink)]' : 'text-[var(--sub)] hover:text-[var(--ink)]'
                     )}
                   >
                     <span>{item.label}</span>
@@ -167,7 +167,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
               <a
                 href="/rss.xml"
                 onClick={close}
-                className="flex min-h-[48px] items-center gap-2 font-mono text-[13px] text-[#5E5E5A] transition-colors hover:text-[#141414]"
+                className="flex min-h-[48px] items-center gap-2 font-mono text-[13px] text-[var(--sub)] transition-colors hover:text-[var(--ink)]"
               >
                 <Rss aria-hidden="true" className="h-3.5 w-3.5 text-[#F59E0B]" />
                 <span>RSS</span>
@@ -179,7 +179,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={close}
-                className="flex min-h-[48px] items-center gap-2 text-[15px] font-medium text-[#141414]"
+                className="flex min-h-[48px] items-center gap-2 text-[15px] font-medium text-[var(--ink)]"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
                 <span>{t.nav.watch}</span>

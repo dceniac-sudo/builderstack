@@ -193,66 +193,100 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
   const renderSideCard = (side: VsSideView, isLeft: boolean) => (
     <Card
       className={cn(
-        'flex flex-col justify-between transition-shadow duration-200 hover:shadow-[0_10px_28px_-8px_rgba(20,20,20,0.08)]',
-        side.highlighted && 'border-[#141414]/25 shadow-[0_8px_24px_-6px_rgba(20,20,20,0.07)]'
+        'flex flex-col justify-between overflow-hidden transition-shadow duration-200',
+        side.highlighted
+          ? 'border-2 border-[#141414] bg-white shadow-[0_12px_28px_-10px_rgba(20,20,20,0.16)]'
+          : 'border border-[var(--card-border)] bg-[#FAFAF7] shadow-[0_1px_3px_rgba(20,20,20,0.05)]'
       )}
     >
-      <CardHeader className="pb-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <div
+          className={cn(
+            'flex items-center justify-between gap-2 border-b px-5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.05em] sm:px-6',
+            side.highlighted
+              ? 'border-[#141414] bg-[#141414] text-white'
+              : 'border-[var(--card-border)] bg-[#ECECE6] text-[#2E2E2B]'
+          )}
+        >
+          <span className="inline-flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className={cn(
+                'dot-status h-2 w-2 rounded-full',
+                side.highlighted ? 'bg-[#4ADE80]' : 'bg-[var(--muted)]'
+              )}
+            />
+            <span>{side.winnerBadge}</span>
+          </span>
+          <span className={cn('text-[10.5px]', side.highlighted ? 'text-[#D4D4CE]' : 'text-[var(--sub)]')}>
+            {isLeft ? '01' : '02'}
+          </span>
+        </div>
+
+        <CardHeader className="pb-4">
           <div className="flex items-center gap-3">
             <span
               className={cn(
                 'grid h-10 w-10 shrink-0 place-items-center rounded-lg border font-mono text-sm font-semibold',
                 side.highlighted
                   ? 'border-[#141414] bg-[#141414] text-white'
-                  : 'border-[var(--line)] bg-[var(--wash)] text-[var(--ink)]'
+                  : 'border-[var(--card-border)] bg-white text-[var(--ink)]'
               )}
             >
               {side.monogram}
             </span>
-            <div>
-              <CardTitle as="h2" className="text-[18px]">{side.name}</CardTitle>
+            <div className="min-w-0">
+              <CardTitle as="h2" className="text-[19px] font-bold">
+                {side.name}
+              </CardTitle>
               <p className="mt-0.5 text-[12.5px] text-[var(--sub)]">{side.tagline}</p>
             </div>
           </div>
-          <Badge variant={side.highlighted ? 'good' : 'secondary'}>{side.winnerBadge}</Badge>
-        </div>
 
-        <div className="flex flex-wrap gap-1.5 pt-3">
-          {side.pricePills.map((pill) => (
-            <Badge key={pill} variant="mono" className={side.highlighted ? 'text-[var(--ink)]' : 'text-[var(--sub)]'}>
-              {pill}
-            </Badge>
-          ))}
-        </div>
-      </CardHeader>
-
-      <CardContent className="space-y-4">
-        <Separator />
-        <div className="space-y-2.5 text-[13.5px]">
-          <div className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--sub)]">
-            {o.chooseIfPrefix(side.name)}
+          <div className="flex flex-wrap gap-1.5 pt-3">
+            {side.pricePills.map((pill) => (
+              <Badge
+                key={pill}
+                variant="mono"
+                className={
+                  side.highlighted
+                    ? 'border-[#141414]/25 bg-[#F2F2EC] font-semibold text-[#141414]'
+                    : 'bg-white text-[var(--sub)]'
+                }
+              >
+                {pill}
+              </Badge>
+            ))}
           </div>
-          {side.chooseIf.map((point) => (
-            <div key={point} className="flex items-start gap-2 text-[var(--ink)]">
-              <Check aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--good)]" strokeWidth={2.5} />
-              <span>{point}</span>
-            </div>
-          ))}
+        </CardHeader>
 
-          <div className="pt-2 font-mono text-[11px] font-medium uppercase tracking-wider text-[#9a5200]">
-            {o.watchOutPrefix}
+        <CardContent className="space-y-4">
+          <Separator />
+          <div className="space-y-2.5 text-[13.5px]">
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink)]">
+              {o.chooseIfPrefix(side.name)}
+            </div>
+            {side.chooseIf.map((point) => (
+              <div key={point} className="flex items-start gap-2 text-[var(--ink)]">
+                <Check aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--good)]" strokeWidth={2.5} />
+                <span>{point}</span>
+              </div>
+            ))}
+
+            <div className="pt-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--warn-text)]">
+              {o.watchOutPrefix}
+            </div>
+            {side.watchOut.map((warnText) => (
+              <div key={warnText} className="flex items-start gap-2 text-[var(--sub)]">
+                <AlertTriangle aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--warn)]" />
+                <span>{warnText}</span>
+              </div>
+            ))}
           </div>
-          {side.watchOut.map((warnText) => (
-            <div key={warnText} className="flex items-start gap-2 text-[var(--sub)]">
-              <AlertTriangle aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--warn)]" />
-              <span>{warnText}</span>
-            </div>
-          ))}
-        </div>
-      </CardContent>
+        </CardContent>
+      </div>
 
-      <CardFooter className="flex-col items-stretch gap-2 pt-4">
+      <CardFooter className={cn('flex-col items-stretch gap-2 pt-4', side.highlighted ? 'bg-[#FAFAF8]' : 'bg-white/70')}>
         <div className="flex flex-wrap gap-2">
           {renderActionLink(
             side.ctaLabel,
@@ -271,7 +305,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
             false
           )}
         </div>
-        <p className="text-[11.5px] text-[#737370]">{side.disclosure}</p>
+        <p className="text-[11.5px] text-[var(--muted)]">{side.disclosure}</p>
       </CardFooter>
     </Card>
   );
@@ -334,10 +368,10 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
         )}
       </AnimatePresence>
 
-      <main id="main-content" className="mx-auto w-full max-w-[1040px] flex-1 px-5 pb-16 pt-8 sm:px-10 sm:pt-12">
+      <main id="main-content" className="flex-1 pb-16">
         {/* Hero */}
-        <section className="dot-fade relative -mx-5 border-b border-[var(--line)] px-5 pb-8 pt-2 sm:-mx-10 sm:px-10">
-          <div>
+        <section className="dot-fade relative border-b border-[var(--card-border)] bg-white">
+          <div className="relative mx-auto w-full max-w-[1040px] px-5 pb-7 pt-7 sm:px-10 sm:pb-8 sm:pt-9">
             <p className="relative flex flex-wrap items-center gap-2 text-[13px] text-[var(--sub)]">
               <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
                 {o.crumb}
@@ -351,32 +385,32 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                 {t.nav.comparisons}
               </Link>
             </p>
-          </div>
 
-          <div className="relative mt-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="font-mono text-[11px] text-[var(--sub)]">
-                <span aria-hidden="true" className="dot-status h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
-                {o.checkedPrefix} {data.checkedAt} · {o.primarySourcesLabel}
-              </Badge>
-              <Badge variant="mono" className="text-[var(--sub)]">
-                {data.starsBadge}
-              </Badge>
-              <Link
-                href={localePath(lang, '/about/')}
-                className="text-[12px] text-[var(--sub)] underline decoration-[#CFCFCA] underline-offset-[3px] transition-colors hover:text-[var(--ink)] hover:decoration-[var(--ink)]"
-              >
-                {o.howWeVerifyLink}
-              </Link>
+            <div className="relative mt-3.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="outline" className="font-mono text-[11px] text-[var(--ink)]">
+                  <span aria-hidden="true" className="dot-status h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
+                  {o.checkedPrefix} {data.checkedAt} · {o.primarySourcesLabel}
+                </Badge>
+                <Badge variant="mono" className="text-[var(--ink)]">
+                  {data.starsBadge}
+                </Badge>
+                <Link
+                  href={localePath(lang, '/about/')}
+                  className="text-[12px] text-[var(--sub)] underline decoration-[#CFCFCA] underline-offset-[3px] transition-colors hover:text-[var(--ink)] hover:decoration-[var(--ink)]"
+                >
+                  {o.howWeVerifyLink}
+                </Link>
+              </div>
+              <h1 className="mt-3 text-[clamp(28px,4vw,42px)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink)]">
+                {data.title}
+              </h1>
+              <p className="mt-2 max-w-[46rem] text-[15.5px] leading-[1.6] text-[var(--sub)]">{data.subtitle}</p>
             </div>
-            <h1 className="mt-3 text-[clamp(28px,4vw,42px)] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--ink)]">
-              {data.title}
-            </h1>
-            <p className="mt-2.5 max-w-[46rem] text-[16px] leading-[1.6] text-[var(--sub)]">{data.subtitle}</p>
           </div>
         </section>
 
-        <div className="mt-7 space-y-6">
+        <div className="mx-auto mt-7 w-full max-w-[1040px] space-y-6 px-5 sm:px-10">
           {/* Option A Split Verdict Cards */}
           <FadeUp as="section" delay={0.08} className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {renderSideCard(data.left, true)}
@@ -671,7 +705,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
 
           {/* Reciprocal flagship guide links (GEO 2.0 cluster) */}
           <section aria-labelledby={`guide-links-${data.slug}`} className="rounded-xl border border-[var(--line)] bg-[var(--wash)] px-4 py-3.5">
-            <h2 id={`guide-links-${data.slug}`} className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#737370]">
+            <h2 id={`guide-links-${data.slug}`} className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
               {zh ? '延伸阅读 · 一手核验报告' : 'Related benchmark reports'}
             </h2>
             <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -682,7 +716,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                     className="group flex min-h-[36px] items-center justify-between gap-3 rounded-md border border-[var(--line)] bg-white px-3 py-2 text-[13.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]/35"
                   >
                     <span className="min-w-0">
-                      <span className="mr-2 font-mono text-[11px] text-[#737370]">{guide.kicker}</span>
+                      <span className="mr-2 font-mono text-[11px] text-[var(--muted)]">{guide.kicker}</span>
                       {guide.title}
                     </span>
                     <ArrowRight

@@ -2,15 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 英文和数字用 Geist，文件放在站内（public/fonts），不依赖外部字体服务。
-   只覆盖基本拉丁字符：中文和中文标点交给系统自带的中文字体，避免引号变窄。 */
+/* 英文和数字用自托管 Geist 与 Geist Mono（public/fonts），不依赖外部字体服务。
+   覆盖完整拉丁区与 € / – / — / ’ / “” / ≤ / → 等符号，避免在 Windows 上掉落到微软雅黑或 Consolas。 */
 @font-face {
   font-family: "Geist";
   src: url("/fonts/geist-latin.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0020-007E, U+00A0-00FF;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+2264-2265, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+2264-2265, U+FEFF, U+FFFD;
 }
 
 /* 仅限拉丁区的度量对齐回退字体，降低 Geist 加载切换时的行高/宽度抖动，不影响中文回退栈。 */
@@ -21,26 +30,28 @@
   ascent-override: 93%;
   descent-override: 23%;
   line-gap-override: 0%;
-  unicode-range: U+0020-007E, U+00A0-00FF;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+2264-2265, U+FEFF, U+FFFD;
 }
 
 :root {
   color-scheme: light;
-  /* 两个字体栈都在英文字体后面明确列出中文黑体，避免等宽中文落到宋体。 */
-  --font-sans: "Geist", "Geist Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "Cascadia Code", Menlo, Monaco, Consolas, "Liberation Mono", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", monospace;
+  /* 英文系统字体置前防数学/标点落入雅黑；中文字体紧随其后避免中文落回宋体。 */
+  --font-sans: "Geist", "Geist Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, "Cascadia Code", "Liberation Mono", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", monospace;
 
-  /* 全站一套颜色：近乎黑白，细线，颜色只留给结论的小圆点 */
-  --ink: #141414;
-  --sub: #5e5e5a;
-  --muted: #6f6f6a;
-  --line: #e6e6e2;
-  --control-border: #8e8e89;
-  --wash: #fafaf8;
-  --good: #15803d;
-  --warn: #c2700a;
-  --warn-text: #9a5200;
-  --bad: #c0281f;
+  /* 全站 2+1 中性建筑色板：纯白画布 + 中性冷灰阶 + 墨黑主锚，红绿琥珀仅用于真实裁决与品牌识别 */
+  --canvas: #ffffff;
+  --ink: #121215;
+  --sub: #52525b;
+  --muted: #71717a;
+  --line: #e4e4e7;
+  --card-border: #d8d8de;
+  --control-border: #8a8a93;
+  --wash: #f7f7f8;
+  --good: #059669;
+  --warn: #d97706;
+  --warn-text: #92400e;
+  --bad: #dc2626;
   accent-color: var(--ink);
 }
 
@@ -51,7 +62,7 @@
 
   body {
     color: var(--ink);
-    background-color: #ffffff;
+    background-color: var(--canvas);
     min-height: 100vh;
     min-height: 100dvh;
     font-feature-settings: "rlig" 1, "calt" 1;
@@ -221,15 +232,33 @@
 }
 
 @layer utilities {
-  /* 标题区背后很淡的点阵，往下渐隐 */
+  /* 标题区背后很淡的中性点阵，往下渐隐 */
   .dot-fade::before {
     content: "";
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(circle at 1px 1px, #cfcfca 1px, transparent 0);
+    background-image: radial-gradient(circle at 1px 1px, #d4d4d8 1px, transparent 0);
     background-size: 22px 22px;
     -webkit-mask-image: radial-gradient(ellipse 62% 78% at 50% 0%, #000 0%, transparent 76%);
     mask-image: radial-gradient(ellipse 62% 78% at 50% 0%, #000 0%, transparent 76%);
+    pointer-events: none;
+  }
+
+  /* 方案 C 暖光工坊首屏背景：右侧微琥珀光晕 + 右上点阵渐隐 */
+  .studio-hero-bg {
+    background:
+      radial-gradient(ellipse 64% 70% at 82% 0%, rgba(245, 158, 11, 0.08), transparent 68%),
+      linear-gradient(180deg, #fafafa 0%, #ffffff 100%);
+  }
+
+  .studio-dot-fade::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 1px 1px, #d4d4d8 1px, transparent 0);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse 56% 78% at 78% 12%, #000 0%, transparent 74%);
+    mask-image: radial-gradient(ellipse 56% 78% at 78% 12%, #000 0%, transparent 74%);
     pointer-events: none;
   }
 
@@ -297,8 +326,59 @@
   }
 }
 
+/* Folk 通栏建筑对比目录表容器查询（<820px 自动折叠为无横向溢出的堆叠结构） */
+.vs-directory-frame {
+  container-type: inline-size;
+  container-name: vs-studio-table;
+}
+
+@container vs-studio-table (inline-size < 820px) {
+  .vs-directory-table,
+  .vs-directory-table tbody,
+  .vs-directory-table tr,
+  .vs-directory-table th,
+  .vs-directory-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .vs-directory-table colgroup,
+  .vs-directory-table thead {
+    display: none;
+  }
+
+  .vs-directory-row {
+    position: relative;
+    padding: 18px 16px;
+  }
+
+  .vs-directory-row th,
+  .vs-directory-row td {
+    padding: 0;
+  }
+
+  .vs-directory-row th[scope="row"] {
+    padding-right: 44px;
+  }
+
+  .vs-directory-row td.vs-verdict-cell {
+    margin-top: 12px;
+  }
+
+  .vs-directory-row td.vs-cost-cell {
+    margin-top: 12px;
+  }
+
+  .vs-directory-row td.vs-action-cell {
+    position: absolute;
+    top: 18px;
+    right: 16px;
+    width: auto;
+  }
+}
+
 /* 自定义高亮选择 */
 ::selection {
-  background-color: #141414;
+  background-color: var(--ink);
   color: #ffffff;
 }

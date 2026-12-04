@@ -75,7 +75,7 @@ export const GuidesHubPage: React.FC<GuidesHubPageProps> = ({ guides }) => {
             >
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-medium text-[#737370]">{item.docId}</span>
+                  <span className="font-mono text-[11px] font-medium text-[var(--muted)]">{item.docId}</span>
                   <Badge variant={item.auditBasis === 'hands-on' ? 'good' : 'mono'}>
                     {item.auditBasis === 'hands-on' ? g.basisHandsOn : g.basisPrimary}
                   </Badge>

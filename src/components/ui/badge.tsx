@@ -8,12 +8,12 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: 'border-transparent bg-[var(--ink)] text-white',
-        secondary: 'border-[var(--line)] bg-[var(--wash)] text-[var(--sub)]',
-        outline: 'border-[var(--line)] bg-white text-[var(--ink)] shadow-[0_1px_2px_rgba(0,0,0,0.03)]',
-        good: 'border-[#166534]/20 bg-[#E8F3EC] text-[#166534]',
-        warn: 'border-[#9a5200]/25 bg-[#FEF5E7] text-[#9a5200]',
-        bad: 'border-[#c0281f]/20 bg-[#FDECEB] text-[#c0281f]',
-        mono: 'rounded-md border-[var(--line)] bg-[var(--wash)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink)]',
+        secondary: 'border-[var(--card-border)] bg-[#F4F4F5] text-[#27272A]',
+        outline: 'border-[var(--card-border)] bg-white text-[var(--ink)] shadow-[0_1px_2px_rgba(18,18,21,0.05)]',
+        good: 'border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46] font-semibold',
+        warn: 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E] font-semibold',
+        bad: 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B] font-semibold',
+        mono: 'rounded-md border-[var(--line)] bg-[#F4F4F5] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--ink)]',
       },
     },
     defaultVariants: {

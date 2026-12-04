@@ -23,7 +23,7 @@ registerHooks({
 
 const { evaluateVsCalculator, ossVsComparison, ossVsPairForProject, ossVsSlugs } = await import('@/data/oss-vs');
 const { OSS_PROJECTS, OSS_USES, ossProject } = await import('@/data/oss');
-const { ossExtras, ossPriceAnswerEn, ossSearchSummaryEn } = await import('@/data/oss-extras');
+const { ossExtras, ossPriceAnswerEn, ossSearchSummaryEn, ossSearchTitleEn } = await import('@/data/oss-extras');
 const { guideArticle, guideSummaries } = await import('@/data/guides');
 const { buildLlmsFullTxt, buildLlmsTxt } = await import('@/lib/llms');
 const { buildRssXml } = await import('@/lib/rss');
@@ -329,19 +329,29 @@ test('GEO-03: Static RSS 2.0 feed is valid XML with absolute HTTPS URLs and zero
   assertNoCjk(xml, 'rss.xml');
 });
 
-test('GEO-04: ZH pages emit noindex, follow and EN pages omit zh-CN hreflang while advertising RSS', () => {
-  const enMeta = pageMetadata('en', '/guides/open-core-paywall-matrix-2026/', {
+test('GEO-04: EN and ZH pages both allow indexing, emit reciprocal hreflang, and EN advertises RSS', () => {
+  const path = '/guides/open-core-paywall-matrix-2026/';
+  const enMeta = pageMetadata('en', path, {
     title: 'Test Guide',
     description: 'Test description for EN page metadata verification.',
   });
-  const zhMeta = pageMetadata('zh', '/guides/open-core-paywall-matrix-2026/', {
+  const zhMeta = pageMetadata('zh', path, {
     title: '测试指南',
     description: '中文测试描述。',
   });
 
   assert.equal(enMeta.robots, undefined);
-  assert.deepEqual(zhMeta.robots, { index: false, follow: true });
-  assert.equal(enMeta.alternates?.languages?.['zh-CN'], undefined);
+  assert.equal(zhMeta.robots, undefined);
+  assert.deepEqual(enMeta.alternates?.languages, {
+    en: path,
+    'zh-CN': `/zh${path}`,
+    'x-default': path,
+  });
+  assert.deepEqual(zhMeta.alternates?.languages, {
+    en: path,
+    'zh-CN': `/zh${path}`,
+    'x-default': path,
+  });
   assert.equal(enMeta.alternates?.types?.['application/rss+xml'], 'https://dceniac.com/rss.xml');
 });
 
@@ -813,19 +823,39 @@ test('GEO-08: Batch-3 B-Pack projects (nocodb, baserow, supabase) enforce primar
   assert.match(supabase.facts.caveats.detailEn!, /single project/i);
 });
 
-test('S2-06: all 74 sitemap entries emit lastModified derived from data', () => {
+test('S2-06: all 148 sitemap entries (74 EN + 74 ZH) emit lastModified derived from data', () => {
   const entries = sitemap();
-  assert.equal(entries.length, 74, `expected 74 EN sitemap URLs, got ${entries.length}`);
+  assert.equal(entries.length, 148, `expected 148 sitemap URLs (74 EN + 74 ZH), got ${entries.length}`);
   const urls = new Set(entries.map((e) => e.url));
   assert.equal(urls.size, entries.length, 'sitemap URLs must be unique');
   for (const e of entries) {
     assert.ok(e.lastModified, `${e.url} is missing lastModified`);
     assert.match(String(e.lastModified), /^\d{4}-\d{2}-\d{2}$/, `${e.url} lastModified is not YYYY-MM-DD`);
-    assert.ok(!e.url.includes('/zh/'), `${e.url} must not be in the EN sitemap`);
+    if (!e.url.includes('/zh/')) {
+      const zhUrl = e.url.replace('https://dceniac.com', 'https://dceniac.com/zh');
+      assert.ok(urls.has(zhUrl), `sitemap missing matching ZH URL ${zhUrl}`);
+    }
   }
   for (const project of OSS_PROJECTS) {
-    const entry = entries.find((e) => e.url === `https://dceniac.com/oss/${project.id}/`);
-    assert.ok(entry, `sitemap missing ${project.id}`);
-    assert.ok(String(entry.lastModified) >= project.checkedAt, `${project.id} lastModified older than checkedAt`);
+    for (const prefix of ['', '/zh']) {
+      const entry = entries.find((e) => e.url === `https://dceniac.com${prefix}/oss/${project.id}/`);
+      assert.ok(entry, `sitemap missing ${prefix}/oss/${project.id}/`);
+      assert.ok(String(entry.lastModified) >= project.checkedAt, `${project.id} lastModified older than checkedAt`);
+    }
+  }
+});
+
+test('SEO-LOOP-01: Top-3 Batch 1 targets (chatwoot, windmill, twenty) satisfy SEO title/summary length & CJK-free EN bounds', () => {
+  for (const id of ['chatwoot', 'windmill', 'twenty'] as const) {
+    const project = ossProject(id)!;
+    const title = ossSearchTitleEn(id, project.name);
+    const fullTitle = `${title} — BuilderStack`;
+    const summary = ossSearchSummaryEn(id)!;
+    const priceAnswer = ossPriceAnswerEn(id)!;
+    assert.notEqual(title, `Is ${project.name} free? Pricing, license and caveats`, `${id} must have custom search title`);
+    assert.ok(fullTitle.length >= 20 && fullTitle.length <= 74, `${id} full title out of 20-74 range (${fullTitle.length}): ${fullTitle}`);
+    assert.ok(summary.length >= 55 && summary.length <= 158, `${id} summary out of 55-158 range (${summary.length}): ${summary}`);
+    assert.ok(priceAnswer.length >= 100, `${id} priceAnswer too short`);
+    assertNoCjk({ title, summary, priceAnswer }, `${id} SEO-LOOP-01`);
   }
 });

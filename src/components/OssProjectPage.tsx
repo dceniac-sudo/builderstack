@@ -242,7 +242,7 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
                 className="group flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-[var(--line)] bg-[var(--wash)] px-5 py-4 transition-colors hover:border-[var(--ink)]/35"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#737370]">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--muted)]">
                     <span>{g.relatedGuideKicker}</span>
                     <span>·</span>
                     <span>{guide.docId}</span>

@@ -21,9 +21,16 @@ export function RootShell({ lang, children }: { lang: Language; children: React.
           type="font/woff2"
           crossOrigin="anonymous"
         />
+        <link
+          rel="preload"
+          href="/fonts/geist-mono-latin.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         {lang === 'en' && <script dangerouslySetInnerHTML={{ __html: REDIRECT_TO_ZH }} />}
       </head>
-      <body className="flex min-h-dvh flex-col bg-white text-[#141414] antialiased">
+      <body className="flex min-h-dvh flex-col bg-[var(--canvas)] text-[var(--ink)] antialiased">
         <a href="#main-content" className="skip-link">
           {skipLabel}
         </a>

@@ -213,10 +213,10 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
       <Navbar active={active} />
 
       <main id="main-content" className="flex-1">
-        <section className="border-b border-[var(--line)]">
-          <div className="dot-fade relative mx-auto max-w-[1120px] overflow-hidden px-5 pb-8 pt-10 text-center sm:px-10 sm:pb-12 sm:pt-[72px]">
+        <section className="border-b border-[var(--card-border)] bg-white">
+          <div className="dot-fade relative mx-auto max-w-[1120px] overflow-hidden px-5 pb-6 pt-7 text-center sm:px-10 sm:pb-8 sm:pt-10">
             <div className="relative flex justify-center">
-              <Badge variant="outline" className="gap-2 px-3.5 py-[5px] text-[13px] font-normal text-[var(--sub)]">
+              <Badge variant="outline" className="gap-2 px-3 py-1 font-mono text-[12px] font-medium text-[var(--ink)]">
                 <span aria-hidden="true" className="dot-status h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
                 {o.homeBadge(projects.length, allUses.filter((u) => u.count > 0).length, checkedAt)}
               </Badge>
@@ -225,7 +225,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
             <div className="relative">
               <h1
                 className={cn(
-                  'mx-auto mt-[18px] max-w-[20em] text-balance text-[clamp(28px,4.2vw,50px)] font-semibold leading-[1.16] tracking-[-0.02em]',
+                  'mx-auto mt-3.5 max-w-[20em] text-balance text-[clamp(28px,3.8vw,46px)] font-bold leading-[1.14] tracking-[-0.025em]',
                   lang === 'zh' && '[word-break:keep-all] [overflow-wrap:anywhere]'
                 )}
               >
@@ -234,7 +234,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
             </div>
 
             <div className="relative">
-              <p className="mx-auto mt-3.5 max-w-[34em] text-[clamp(15px,1.4vw,18px)] text-[var(--sub)]">
+              <p className="mx-auto mt-2.5 max-w-[36em] text-[clamp(14.5px,1.35vw,17px)] text-[var(--sub)]">
                 {current.sub}
               </p>
             </div>
@@ -242,7 +242,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
             <search className="relative block">
               <label
                 htmlFor="oss-directory-search"
-                className="mx-auto mt-[26px] flex min-h-12 max-w-[520px] items-center gap-2.5 rounded-xl border border-[var(--control-border)] bg-white px-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--ink)] focus-within:shadow-[0_0_0_4px_rgba(20,20,20,0.08)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-transparent forced-colors:focus-within:outline-[Highlight]"
+                className="mx-auto mt-5 flex min-h-11 max-w-[520px] items-center gap-2.5 rounded-xl border border-[var(--control-border)] bg-white px-4 shadow-[0_2px_6px_rgba(20,20,20,0.06)] transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--ink)] focus-within:shadow-[0_0_0_4px_rgba(20,20,20,0.08)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-transparent forced-colors:focus-within:outline-[Highlight]"
               >
                 <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--muted)]" />
                 <input
@@ -258,14 +258,14 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                 />
                 <kbd
                   aria-hidden="true"
-                  className="hidden rounded border border-[var(--line)] bg-[var(--wash)] px-1.5 py-0.5 font-mono text-[10.5px] text-[var(--sub)] sm:inline-block"
+                  className="hidden rounded border border-[var(--card-border)] bg-[#F2F2EC] px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--ink)] sm:inline-block"
                 >
                   ⌘K
                 </kbd>
               </label>
               {query.trim() && (industry !== 'all' || use !== 'all') && (
                 <p role="status" className="mt-3 flex justify-center">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--wash)] px-3 py-1 font-mono text-[11.5px] text-[var(--sub)]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--card-border)] bg-[#F2F2EC] px-3 py-1 font-mono text-[11.5px] text-[var(--ink)]">
                     <Search aria-hidden="true" className="h-3 w-3" />
                     {lang === 'zh'
                       ? `正在全站 ${projects.length} 个项目中搜索`
@@ -275,7 +275,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
               )}
             </search>
 
-            <div className="relative mt-[22px] flex flex-wrap justify-center gap-x-[26px] gap-y-2 text-[13px] text-[var(--sub)]">
+            <div className="relative mt-4 flex flex-wrap justify-center gap-x-6 gap-y-1.5 text-[12.5px] font-medium text-[var(--sub)]">
               {o.basisItems.map((item) => (
                 <span key={item} className="inline-flex items-center gap-1.5">
                   <Check aria-hidden="true" className="h-3.5 w-3.5 text-[var(--good)]" strokeWidth={2.6} />
@@ -288,32 +288,32 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
 
         <div className="mx-auto w-full max-w-[1120px] px-5 sm:px-10">
         {industry === 'all' && use === 'all' && !query.trim() && flagshipGuides.length > 0 && (
-          <section aria-labelledby="flagship-audits-heading" className="mt-8">
+          <section aria-labelledby="flagship-audits-heading" className="mt-6">
             <h2
               id="flagship-audits-heading"
-              className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#737370]"
+              className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]"
             >
               {lang === 'zh' ? '旗舰一手实证报告' : 'Flagship Primary-Source Audits'}
             </h2>
-            <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="mt-2.5 grid grid-cols-1 gap-3.5 md:grid-cols-2">
               {flagshipGuides.map((fg) => (
                 <Link
                   key={fg.slug}
                   href={fg.href}
-                  className="group flex flex-col justify-between gap-3 rounded-[10px] border border-[#E6E6E2] bg-[#FAFAF8] px-5 py-4 transition-colors hover:border-[var(--ink)]/35"
+                  className="group flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--card-border)] border-l-[3px] border-l-[#141414] bg-white px-5 py-3.5 shadow-[0_1px_3px_rgba(20,20,20,0.06)] transition-[border-color,box-shadow] hover:border-[#141414] hover:shadow-[0_8px_20px_-8px_rgba(20,20,20,0.14)]"
                 >
                   <div className="min-w-0">
-                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-[#737370]">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-medium tabular-nums text-[var(--muted)]">
                       <span>{fg.docId}</span>
                       <time dateTime={fg.updatedAt}>{fg.updatedAt}</time>
                     </div>
-                    <div className="mt-1.5 text-[15.5px] font-semibold leading-[1.35] text-[var(--ink)] group-hover:underline group-hover:underline-offset-4">
+                    <div className="mt-1 text-[15px] font-semibold leading-[1.35] text-[var(--ink)] group-hover:underline group-hover:underline-offset-4">
                       {fg.title}
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--ink)]">
+                  <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--ink)]">
                     <span>{t.guides.readReport}</span>
-                    <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
                   </span>
                 </Link>
               ))}
@@ -324,7 +324,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
           <section className="mt-8 overflow-hidden rounded-[10px] border border-[var(--line)] bg-white">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--wash)] px-5 py-4">
               <div>
-                <div className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#737370]">
+                <div className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
                   {t.categoryMatrix.kicker}
                 </div>
                 <h2 id="cat-matrix-heading" className="mt-1 text-[17px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
@@ -435,7 +435,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
           </section>
         )}
 
-        <div className="mt-6 rounded-[14px] border border-[var(--line)] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] [overflow:clip] md:mt-8">
+        <div className="mt-5 rounded-xl border border-[var(--card-border)] bg-white shadow-[0_2px_6px_rgba(20,20,20,0.06)] [overflow:clip] md:mt-6">
           <div className="flex flex-wrap items-stretch gap-x-6 border-b border-[var(--line)] px-3.5 md:px-[18px]">
             {tabs.map((i) => {
               const isSelected = i.id === industry;
@@ -511,7 +511,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
 
           <div
             className={cn(
-              'sticky top-16 z-[2] flex min-h-9 items-center border-y border-[var(--line)] bg-[var(--wash)] px-3.5 text-[12.5px] font-medium text-[var(--sub)] md:grid md:min-h-10 md:gap-3 md:px-[18px]',
+              'sticky top-16 z-[2] flex min-h-9 items-center border-y border-[var(--card-border)] bg-[#ECECE6] px-3.5 text-[12.5px] font-semibold text-[#141414] md:grid md:min-h-10 md:gap-3 md:px-[18px]',
               COLS
             )}
           >

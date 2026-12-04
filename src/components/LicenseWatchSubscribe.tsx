@@ -15,11 +15,11 @@ export const LicenseWatchSubscribe: React.FC<{ id?: string; className?: string }
   return (
     <section
       id={id}
-      className={`${className} scroll-mt-24 rounded-[10px] border border-[var(--line)] bg-[var(--wash)] p-6 sm:p-7`}
+      className={`${className} scroll-mt-24 rounded-xl border border-[var(--card-border)] border-l-4 border-l-[var(--ink)] bg-white p-6 shadow-[0_1px_3px_rgba(20,20,20,0.06)] sm:p-7`}
     >
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-[560px]">
-          <div className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#737370]">
+          <div className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
             <span>{w.kicker}</span>
           </div>

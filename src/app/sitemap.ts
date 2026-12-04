@@ -18,7 +18,7 @@ function latest(dates: (string | undefined)[]): string | undefined {
 
 // 站点地图，构建时生成 /sitemap.xml，给搜索引擎看全站有哪些页面。
 // 只列线上真有内容的页面：还没有项目的用途和行业不列，草稿不列。
-// 只列英文页面（作者 2026-10-13 定）：站点做给英文读者，中文页面照常能打开，但不放进站点地图。
+// 2026-12-02：根据 GSC 实测（/zh/ 贡献 6/9 点击），放开英文与 /zh/ 中文页面同时收录进站点地图。
 // lastModified 全部由数据推导（项目 checkedAt、对比页 checkedAt、指南 updatedAt），不再手写日期。
 export default function sitemap(): MetadataRoute.Sitemap {
   const guides = guideSummaries('en');
@@ -43,26 +43,30 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: lastModified ?? siteUpdatedAt,
   });
 
+  const enRoutes: Array<[string, string | undefined]> = [
+    ['/', siteUpdatedAt],
+    ['/about/', ABOUT_UPDATED_AT],
+    ['/guides/', guidesUpdatedAt],
+    ...guides.map((g): [string, string | undefined] => [g.href, g.updatedAt]),
+    ['/oss/', projectsUpdatedAt],
+    ['/oss/vs/', vsUpdatedAt],
+    ...vsPairs.map((v): [string, string | undefined] => [`/oss/vs/${v.slug}/`, v.checkedAt]),
+    ...OSS_USES.filter((u) => ossProjectsOfUse(u.id).length > 0).map((u): [string, string | undefined] => [
+      `/oss/${u.id}/`,
+      latest([
+        ...ossProjectsOfUse(u.id).map((p) => p.checkedAt),
+        ...vsPairs.filter((v) => v.categoryId === u.id).map((v) => v.checkedAt),
+      ]),
+    ]),
+    ...OSS_INDUSTRIES.filter((i) => ossProjectsOfIndustry(i.id).length > 0).map((i): [string, string | undefined] => [
+      `/for/${i.id}/`,
+      latest(ossProjectsOfIndustry(i.id).map((p) => p.checkedAt)),
+    ]),
+    ...OSS_PROJECTS.map((p): [string, string | undefined] => [`/oss/${p.id}/`, projectUpdatedAt(p)]),
+  ];
+
   return [
-    page('/', siteUpdatedAt),
-    page('/about/', ABOUT_UPDATED_AT),
-    page('/guides/', guidesUpdatedAt),
-    ...guides.map((g) => page(g.href, g.updatedAt)),
-    page('/oss/', projectsUpdatedAt),
-    page('/oss/vs/', vsUpdatedAt),
-    ...vsPairs.map((v) => page(`/oss/vs/${v.slug}/`, v.checkedAt)),
-    ...OSS_USES.filter((u) => ossProjectsOfUse(u.id).length > 0).map((u) =>
-      page(
-        `/oss/${u.id}/`,
-        latest([
-          ...ossProjectsOfUse(u.id).map((p) => p.checkedAt),
-          ...vsPairs.filter((v) => v.categoryId === u.id).map((v) => v.checkedAt),
-        ]),
-      ),
-    ),
-    ...OSS_INDUSTRIES.filter((i) => ossProjectsOfIndustry(i.id).length > 0).map((i) =>
-      page(`/for/${i.id}/`, latest(ossProjectsOfIndustry(i.id).map((p) => p.checkedAt))),
-    ),
-    ...OSS_PROJECTS.map((p) => page(`/oss/${p.id}/`, projectUpdatedAt(p))),
+    ...enRoutes.map(([p, lm]) => page(p, lm)),
+    ...enRoutes.map(([p, lm]) => page(`/zh${p}`, lm)),
   ];
 }

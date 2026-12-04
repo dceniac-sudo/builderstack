@@ -39,12 +39,23 @@ export function pageMetadata(
     icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }] },
     ...(lang === 'zh'
       ? {
-          robots: { index: false, follow: true },
-          alternates: { canonical: url },
+          alternates: {
+            canonical: url,
+            languages: {
+              en: path,
+              'zh-CN': `/zh${path}`,
+              'x-default': path,
+            },
+          },
         }
       : {
           alternates: {
             canonical: url,
+            languages: {
+              en: path,
+              'zh-CN': `/zh${path}`,
+              'x-default': path,
+            },
             types: { 'application/rss+xml': `${SITE}/rss.xml` },
           },
         }),

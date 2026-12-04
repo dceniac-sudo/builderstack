@@ -7,8 +7,8 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        default: 'border-[var(--line)] bg-[var(--wash)] text-[var(--ink)]',
-        warn: 'border-[#c2700a]/25 bg-[var(--wash)] text-[var(--ink)]',
+        default: 'border-[var(--card-border)] bg-white text-[var(--ink)]',
+        warn: 'border-[#E6BE7A] border-l-4 border-l-[#C2700A] bg-[#FFFBEB] text-[var(--ink)] shadow-[0_2px_8px_rgba(194,112,10,0.08)]',
       },
     },
     defaultVariants: {
