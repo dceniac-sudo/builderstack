@@ -48,13 +48,16 @@ export const OssIndustriesPage: React.FC<{ groups: OssCategoryGroup[] }> = ({ gr
 
       <main id="main-content" className="mx-auto w-full max-w-[1120px] flex-1 px-5 pt-10 sm:px-10 sm:pt-16">
         <div>
-          <p className="mb-4 text-sm text-[var(--sub)]">
+          <nav
+            aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'}
+            className="mb-4 text-sm text-[var(--sub)]"
+          >
             <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
               {o.crumb}
             </Link>
             {' / '}
-            {t.nav.industries}
-          </p>
+            <span aria-current="page">{t.nav.industries}</span>
+          </nav>
           <h1 className="text-[clamp(28px,4.2vw,44px)] font-semibold leading-[1.16] tracking-[-0.02em]">
             {o.industriesTitle}
           </h1>

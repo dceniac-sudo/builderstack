@@ -15,13 +15,13 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ active }) => {
-  const { lang, t } = useI18n();
+  const { lang, t, navCounts } = useI18n();
   const [open, setOpen] = React.useState(false);
 
   const navItems: { id: 'industries' | 'comparisons' | 'guides' | 'about'; href: string; label: string; count?: number }[] = [
     { id: 'industries', href: '/oss/', label: t.nav.industries },
-    { id: 'comparisons', href: '/oss/vs/', label: t.nav.comparisons, count: 9 },
-    { id: 'guides', href: '/guides/', label: t.nav.guides, count: 2 },
+    { id: 'comparisons', href: '/oss/vs/', label: t.nav.comparisons, count: navCounts.comparisons },
+    { id: 'guides', href: '/guides/', label: t.nav.guides, count: navCounts.guides },
     { id: 'about', href: '/about/', label: t.nav.methodology },
   ];
 

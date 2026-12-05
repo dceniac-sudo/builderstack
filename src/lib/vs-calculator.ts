@@ -21,6 +21,32 @@ export interface VsCalcResult {
   copyText: string;
 }
 
+function roundCents(v: number): number {
+  return Math.round(v * 100) / 100;
+}
+
+function formatUsd(v: number): string {
+  const r = roundCents(v);
+  if (Math.abs(r - Math.round(r)) < 0.005) {
+    return `$${Math.round(r).toLocaleString()}`;
+  }
+  return `$${r.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function fmtZhCount(n: number): string {
+  if (n >= 10000) {
+    const w = n / 10000;
+    const str = Number.isInteger(w) ? String(w) : w.toFixed(2).replace(/\.?0+$/, '');
+    return `${str}万`;
+  }
+  if (n >= 1000) {
+    const k = n / 1000;
+    const str = Number.isInteger(k) ? String(k) : k.toFixed(1).replace(/\.?0+$/, '');
+    return `${str}千`;
+  }
+  return String(n);
+}
+
 // Pure Cost Calculation Engine for Each Comparison Pair (client-safe: imports zero static comparison data).
 export function evaluateVsCalculator(
   slug: string,
@@ -139,7 +165,9 @@ export function evaluateVsCalculator(
         },
       ],
       deltaText,
-      copyText: `Cal.com vs Calendly (${seats} seats, ${annual ? 'annual' : 'monthly'}${sso ? ', SAML SSO' : ''}): Cal.com Cloud $${calCost}/mo vs Calendly $${clyCost}/mo — ${deltaText}. https://dceniac.com/oss/vs/cal-vs-calendly/`,
+      copyText: zh
+        ? `Cal.com 对比 Calendly（${seats} 席，${annual ? '年付' : '月付'}${sso ? '，SAML SSO' : ''}）：Cal.com Cloud $${calCost}/月 对 Calendly $${clyCost}/月 — ${deltaText}。https://dceniac.com/zh/oss/vs/cal-vs-calendly/`
+        : `Cal.com vs Calendly (${seats} seats, ${annual ? 'annual' : 'monthly'}${sso ? ', SAML SSO' : ''}): Cal.com Cloud $${calCost}/mo vs Calendly $${clyCost}/mo — ${deltaText}. https://dceniac.com/oss/vs/cal-vs-calendly/`,
     };
   }
 
@@ -441,7 +469,9 @@ export function evaluateVsCalculator(
         },
       ],
       deltaText,
-      copyText: `Papermark vs DocSend (${seats} seats${vdr ? ', VDR + NDA' : ''}): Papermark Cloud €${pmEur}/mo (~$${pmUsd}) vs DocSend ~$${dsUsd}/mo. https://dceniac.com/oss/vs/papermark-vs-docsend/`,
+      copyText: zh
+        ? `Papermark 对比 DocSend（${seats} 席${vdr ? '，数据室+NDA' : ''}）：Papermark Cloud €${pmEur}/月（约 $${pmUsd}）对 DocSend 约 $${dsUsd}/月。https://dceniac.com/zh/oss/vs/papermark-vs-docsend/`
+        : `Papermark vs DocSend (${seats} seats${vdr ? ', VDR + NDA' : ''}): Papermark Cloud €${pmEur}/mo (~$${pmUsd}) vs DocSend ~$${dsUsd}/mo. https://dceniac.com/oss/vs/papermark-vs-docsend/`,
     };
   }
 
@@ -1194,6 +1224,375 @@ export function evaluateVsCalculator(
   }
 
   // =========================================================================
+  // 10. Firecrawl vs Crawl4AI
+  // =========================================================================
+  if (slug === 'firecrawl-vs-crawl4ai') {
+    const pagesK = sliderValue;
+    const selfhost = toggles.selfhost ?? false;
+    const jsonExtract = toggles.jsonExtract ?? false;
+    const annual = toggles.annual ?? true;
+    const enterpriseSso = toggles.enterpriseSso ?? false;
+
+    const pages = pagesK * 1000;
+    const fcCredits = pages * (jsonExtract ? 5 : 1);
+    const c4Credits = Math.round(pages * (jsonExtract ? 3 : 0.8));
+
+    let fcCost: number | null;
+    let fcPlan: string;
+    let fcCostLabel: string;
+    let fcNote: string;
+
+    let c4Cost: number | null;
+    let c4Plan: string;
+    let c4CostLabel: string;
+    let c4Note: string;
+
+    if (selfhost) {
+      fcCost = pagesK <= 100 ? 48 : 96;
+      fcPlan = zh ? 'AGPL-3.0 自建（7 服务栈）' : 'AGPL-3.0 Self-Host (7-service)';
+      fcCostLabel = zh ? `~$${fcCost}/月 (VPS)` : `~$${fcCost}/mo (VPS)`;
+      fcNote = enterpriseSso
+        ? zh
+          ? '自建无原生 SSO，需前置反代鉴权；含 FoundationDB + RabbitMQ + Playwright 等 7 服务，且不含云端 Browser/Agent 与反爬代理。'
+          : 'Self-hosting omits Enterprise SSO (add an auth proxy), Cloud Browser/Agent & anti-bot proxies while running 7 Docker services incl. FoundationDB.'
+        : zh
+          ? '官方 docker-compose 含 FoundationDB、RabbitMQ、Postgres、Redis 与 Playwright 等 7 容器（不含云端增强反爬代理与自备抽取模型费）。'
+          : 'Runs 7 Docker services (Playwright, API, Redis, RabbitMQ, Postgres & FoundationDB); excludes Cloud anti-bot proxies & LLM keys.';
+
+      c4Cost = pagesK <= 100 ? 24 : 48;
+      c4Plan = zh ? 'Apache-2.0 自建（单容器）' : 'Apache-2.0 Self-Host (1 container)';
+      c4CostLabel = zh ? `~$${c4Cost}/月 (VPS)` : `~$${c4Cost}/mo (VPS)`;
+      c4Note = zh
+        ? 'Apache-2.0 宽松许可 + 单容器部署（0.9.0+ 强制设 CRAWL4AI_API_TOKEN 鉴权）；困难反爬站需自购住宅代理与抽取模型 API。'
+        : 'Permissive Apache-2.0 single-container Docker image (0.9.0+ requires CRAWL4AI_API_TOKEN); bring your own proxies & LLM keys.';
+    } else if (enterpriseSso) {
+      fcCost = null;
+      fcPlan = zh ? 'Cloud Enterprise（SSO/零留存询价）' : 'Cloud Enterprise (SSO quote)';
+      fcCostLabel = zh ? 'Enterprise（联系销售报价）' : 'Enterprise (Custom quote)';
+      fcNote = zh
+        ? 'Firecrawl Cloud 仅在定制 Enterprise 档开放企业 SSO 与零数据留存（Zero-data retention）。'
+        : 'Firecrawl Cloud locks enterprise SSO and zero-data retention behind custom Enterprise quotes.';
+
+      c4Cost = null;
+      c4Plan = zh ? 'Crawl4AI Enterprise（定制询价）' : 'Crawl4AI Enterprise (Custom quote)';
+      c4CostLabel = zh ? 'Enterprise（联系销售报价）' : 'Enterprise (Custom quote)';
+      c4Note = zh
+        ? 'Crawl4AI Cloud 企业专属 SSO/定制合规须联系官方销售，或改用单容器 Apache-2.0 自建置于内网认证网关之后。'
+        : 'Crawl4AI Cloud Enterprise security/SSO uses custom quotes; alternatively self-host Apache-2.0 behind your internal auth gateway.';
+    } else {
+      const cycleLabel = annual ? (zh ? '年付' : 'annual') : (zh ? '月付' : 'monthly');
+      if (fcCredits <= 1000) {
+        fcCost = 0;
+        fcPlan = zh ? 'Free ($0 · 1千积分)' : 'Free ($0 · 1k credits)';
+        fcCostLabel = zh ? '$0/月' : '$0/mo';
+      } else {
+        const fcTiers = [
+          { name: 'Hobby', base: annual ? 16 : 19, included: 5000, packCr: 1000 },
+          { name: 'Standard', base: annual ? 83 : 99, included: 100000, packCr: 2000 },
+          { name: 'Growth', base: annual ? 333 : 399, included: 500000, packCr: 2500 },
+          { name: 'Scale', base: annual ? 599 : 749, included: 1000000, packCr: 5000 },
+        ];
+        let bestFc = { name: 'Scale', cost: Number.POSITIVE_INFINITY, extraPacks: 0, included: 1000000 };
+        for (const tier of fcTiers) {
+          const extraPacks = fcCredits > tier.included ? Math.ceil((fcCredits - tier.included) / tier.packCr) : 0;
+          const total = tier.base + extraPacks * 5;
+          if (total <= bestFc.cost) {
+            bestFc = { name: tier.name, cost: total, extraPacks, included: tier.included };
+          }
+        }
+        fcCost = bestFc.cost;
+        fcPlan =
+          bestFc.extraPacks > 0
+            ? zh
+              ? `${bestFc.name} + 加购 (${cycleLabel} · ${fmtZhCount(fcCredits)}积分)`
+              : `${bestFc.name} + PAYG (${cycleLabel} · ${(fcCredits / 1000).toLocaleString()}k cr)`
+            : zh
+              ? `${bestFc.name} (${cycleLabel} · ${fmtZhCount(bestFc.included)}积分)`
+              : `${bestFc.name} (${cycleLabel} · ${(bestFc.included / 1000).toLocaleString()}k cr)`;
+        fcCostLabel = zh ? `${formatUsd(fcCost)}/月` : `${formatUsd(fcCost)}/mo`;
+      }
+      fcNote = jsonExtract
+        ? zh
+          ? `${fmtZhCount(pages)}页 × 5 积分（基础 1 + JSON/结构化抽取 +4）= ${fmtZhCount(fcCredits)}积分/月（403/404 错页亦扣 1 积分）。`
+          : `${pagesK}k pages × 5 credits (1 base + 4 JSON/Question add-on) = ${(fcCredits / 1000).toLocaleString()}k credits/mo (403/404 still bill 1 cr).`
+        : zh
+          ? `${fmtZhCount(pages)}页 Markdown 抓取 = ${fmtZhCount(fcCredits)}积分/月（含云端 Browser/增强代理，403/404 错页亦扣 1 积分）。`
+          : `${pagesK}k standard pages = ${(fcCredits / 1000).toLocaleString()}k credits/mo (includes managed proxies; 403/404 errors still cost 1 cr).`;
+
+      if (c4Credits <= 1000) {
+        c4Cost = 0;
+        c4Plan = zh ? 'Free ($0 · 1千积分)' : 'Free ($0 · 1k credits)';
+        c4CostLabel = zh ? '$0/月' : '$0/mo';
+      } else {
+        const c4Tiers = [
+          { name: 'Starter', base: annual ? 8.33 : 10, included: 10000, extraPerK: 1.0 },
+          { name: 'Builder', base: annual ? 82.5 : 99, included: 125000, extraPerK: 0.79 },
+          { name: 'Scale', base: annual ? 415.83 : 499, included: 750000, extraPerK: 0.67 },
+        ];
+        let bestC4 = { name: 'Scale', cost: Number.POSITIVE_INFINITY, extraK: 0, included: 750000 };
+        for (const tier of c4Tiers) {
+          const extraK = c4Credits > tier.included ? Math.ceil((c4Credits - tier.included) / 1000) : 0;
+          const total = roundCents(tier.base + extraK * tier.extraPerK);
+          if (total <= bestC4.cost) {
+            bestC4 = { name: tier.name, cost: total, extraK, included: tier.included };
+          }
+        }
+        c4Cost = bestC4.cost;
+        c4Plan =
+          bestC4.extraK > 0
+            ? zh
+              ? `${bestC4.name} + 加购 (${cycleLabel} · ${fmtZhCount(c4Credits)}积分)`
+              : `${bestC4.name} + PAYG (${cycleLabel} · ${(c4Credits / 1000).toLocaleString()}k cr)`
+            : zh
+              ? `${bestC4.name} (${cycleLabel} · ${fmtZhCount(bestC4.included)}积分)`
+              : `${bestC4.name} (${cycleLabel} · ${(bestC4.included / 1000).toLocaleString()}k cr)`;
+        c4CostLabel = zh ? `${formatUsd(c4Cost)}/月` : `${formatUsd(c4Cost)}/mo`;
+      }
+      c4Note = jsonExtract
+        ? zh
+          ? `按难站反爬 3 积分/页折算 ${fmtZhCount(c4Credits)}积分/月（官网标注调用失败不扣费）。`
+          : `${pagesK}k hard anti-bot pages × 3 credits = ${(c4Credits / 1000).toLocaleString()}k credits/mo (failed calls are free).`
+        : zh
+          ? `按真实浏览器渲染 0.8 积分/页折算 ${fmtZhCount(c4Credits)}积分/月（纯静态 HTML 仅 0.1 积分/页）。`
+          : `${pagesK}k real-browser pages × 0.8 credit = ${(c4Credits / 1000).toLocaleString()}k credits/mo (plain pages cost 0.1 cr).`;
+    }
+
+    const maxVal = Math.max(fcCost ?? 0, c4Cost ?? 0, 120);
+    let deltaText: string;
+    if (fcCost === null || c4Cost === null) {
+      deltaText = zh
+        ? `企业 SSO / 零数据留存均需各自 ${fcCostLabel}（或改用单容器 Apache-2.0 Crawl4AI 自建前置内网网关）`
+        : `Both managed Clouds require ${fcCostLabel} for Enterprise SSO/retention (or self-host Crawl4AI behind your VPC gateway)`;
+    } else if (selfhost) {
+      const save = roundCents(fcCost - c4Cost);
+      deltaText = zh
+        ? `自托管模式下 Crawl4AI 单容器比 Firecrawl 七服务栈每月省约 ${formatUsd(save)} 服务器成本，且无 AGPL 传染与多服务运维负担`
+        : `Self-hosting Crawl4AI saves ~${formatUsd(save)}/mo in baseline VPS infra vs Firecrawl’s 7-service stack (Apache-2.0 vs AGPL-3.0)`;
+    } else if (fcCost < c4Cost) {
+      const save = roundCents(c4Cost - fcCost);
+      const yrSave = roundCents(save * 12);
+      deltaText = zh
+        ? `当前云端用量下 Firecrawl（${fcCostLabel}）较 Crawl4AI Cloud（${c4CostLabel}）每月少花 ${formatUsd(save)}（年省 ${formatUsd(yrSave)}）`
+        : `On Cloud at ${pagesK}k pages/mo: Firecrawl (${fcCostLabel}) saves ${formatUsd(save)}/mo (${formatUsd(yrSave)}/yr) vs Crawl4AI (${c4CostLabel})`;
+    } else if (c4Cost < fcCost) {
+      const save = roundCents(fcCost - c4Cost);
+      const yrSave = roundCents(save * 12);
+      deltaText = zh
+        ? `当前云端用量下 Crawl4AI Cloud（${c4CostLabel}）较 Firecrawl（${fcCostLabel}）每月少花 ${formatUsd(save)}（年省 ${formatUsd(yrSave)}）`
+        : `On Cloud at ${pagesK}k pages/mo: Crawl4AI (${c4CostLabel}) saves ${formatUsd(save)}/mo (${formatUsd(yrSave)}/yr) vs Firecrawl (${fcCostLabel})`;
+    } else {
+      deltaText = zh
+        ? `当前用量下两家云端月费持平（均为 ${fcCostLabel}）；注意 Firecrawl 按页数扣 403/404 错页，Crawl4AI 失败不扣费`
+        : `At ${pagesK}k pages/mo, both Clouds break even at ${fcCostLabel} (Crawl4AI skips failed calls; Firecrawl bills 403/404)`;
+    }
+
+    return {
+      sliderFormatted: zh ? `每月 ${fmtZhCount(pages)}页` : `${pagesK}k pages/mo`,
+      bars: [
+        {
+          id: 'firecrawl',
+          name: 'Firecrawl',
+          planBadge: fcPlan,
+          costLabel: fcCostLabel,
+          note: fcNote,
+          percent: fcCost === null ? 0 : Math.max(6, (fcCost / maxVal) * 100),
+          dot: fcCost === null || selfhost || jsonExtract ? 'caution' : 'good',
+          tone: fcCost !== null && c4Cost !== null && fcCost <= c4Cost ? 'ink' : 'muted',
+        },
+        {
+          id: 'crawl4ai',
+          name: 'Crawl4AI',
+          planBadge: c4Plan,
+          costLabel: c4CostLabel,
+          note: c4Note,
+          percent: c4Cost === null ? 0 : Math.max(6, (c4Cost / maxVal) * 100),
+          dot: 'good',
+          tone: c4Cost !== null && (fcCost === null || c4Cost < fcCost) ? 'ink' : 'muted',
+        },
+      ],
+      deltaText,
+      copyText: zh
+        ? `Firecrawl 对比 Crawl4AI（每月 ${fmtZhCount(pages)}页，${selfhost ? '自建' : annual ? '云端年付' : '云端月付'}${jsonExtract ? '，JSON/高反爬' : ''}${enterpriseSso ? '，企业SSO' : ''}）：Firecrawl ${fcCostLabel}（${fcPlan}）对 Crawl4AI ${c4CostLabel}（${c4Plan}）。https://dceniac.com/zh/oss/vs/firecrawl-vs-crawl4ai/`
+        : `Firecrawl vs Crawl4AI (${pagesK}k pages/mo, ${selfhost ? 'Self-Host' : annual ? 'Cloud annual' : 'Cloud monthly'}${jsonExtract ? ', JSON/Hard-site' : ''}${enterpriseSso ? ', Enterprise SSO' : ''}): Firecrawl ${fcCostLabel} (${fcPlan}) vs Crawl4AI ${c4CostLabel} (${c4Plan}). https://dceniac.com/oss/vs/firecrawl-vs-crawl4ai/`,
+    };
+  }
+
+  // =========================================================================
+  // 11. Pipecat vs LiveKit
+  // =========================================================================
+  if (slug === 'pipecat-vs-livekit') {
+    const minsK = sliderValue;
+    const selfhost = toggles.selfhost ?? false;
+    const video = toggles.video ?? false;
+    const telephony = toggles.telephony ?? false;
+    const hipaaRbac = toggles.hipaaRbac ?? false;
+
+    const mins = minsK * 1000;
+
+    let pcCost: number | null;
+    let pcPlan: string;
+    let pcCostLabel: string;
+    let pcNote: string;
+
+    let lkCost: number;
+    let lkPlan: string;
+    let lkCostLabel: string;
+    let lkNote: string;
+
+    if (selfhost) {
+      const selfUnpricedZh = [
+        video ? '视频 Egress/高配 SFU' : '',
+        telephony ? '外部 PSTN 线路费' : '',
+        hipaaRbac ? '自建 HIPAA 合规运维' : '',
+      ].filter(Boolean);
+      const selfUnpricedEn = [
+        video ? 'video Egress/SFU scale' : '',
+        telephony ? 'SIP/PSTN carrier trunks' : '',
+        hipaaRbac ? 'HIPAA compliance ops' : '',
+      ].filter(Boolean);
+      const extraWarnZh = selfUnpricedZh.length > 0 ? `；当前仅算基础算力，另须自付${selfUnpricedZh.join('、')}` : '';
+      const extraWarnEn = selfUnpricedEn.length > 0 ? `; excludes ${selfUnpricedEn.join(', ')}` : '';
+
+      pcCost = minsK <= 20 ? 30 : 65;
+      pcPlan = zh ? 'BSD-2 自建（Python 流水线）' : 'BSD-2 Self-Host (Python worker)';
+      pcCostLabel = zh ? `~$${pcCost}/月 (算力)` : `~$${pcCost}/mo (compute)`;
+      pcNote = zh
+        ? `BSD-2-Clause 开源框架本身 $0（不含自带 STT/LLM/TTS 费用）；须自配 Daily/LiveKit/SmallWebRTC 传输与电话中继${extraWarnZh}。`
+        : `BSD-2-Clause framework is $0 (excl. BYO STT/LLM/TTS); pair with Daily, LiveKit, SmallWebRTC or Twilio Media Streams${extraWarnEn}.`;
+
+      lkCost = minsK <= 20 ? 40 : 85;
+      lkPlan = zh ? 'Apache-2.0 自建（Server+Redis）' : 'Apache-2.0 Self-Host (SFU+Redis)';
+      lkCostLabel = zh ? `~$${lkCost}/月 (主机)` : `~$${lkCost}/mo (infra)`;
+      lkNote = zh
+        ? `Apache-2.0 自建含 LiveKit Server + Redis + Agents（不含自带模型推理）；需独立域名、UDP 50000–60000，若录制另加 4 核 4 GB Egress${extraWarnZh}。`
+        : `Apache-2.0 Server + Redis + Agents (excl. BYO inference); requires domain, UDP 50000–60000, and 4-CPU/4 GB per Egress recorder${extraWarnEn}.`;
+    } else {
+      const lkTel = telephony ? mins * 0.01 : 0;
+      if (hipaaRbac) {
+        pcCost = null;
+        pcPlan = zh ? 'Pipecat Enterprise（自托管集群）' : 'Pipecat Enterprise (BYOC K8s)';
+        pcCostLabel = zh ? 'Enterprise（联系销售报价）' : 'Enterprise (Custom quote)';
+        pcNote = zh
+          ? 'Pipecat Enterprise 支持把数据面装进自有 Kubernetes 集群（控制面由 Daily 托管），合规条款须联系 Daily 定制报价。'
+          : 'Pipecat Enterprise deploys a self-hosted Kubernetes region under Pipecat Cloud’s control plane on custom org contracts.';
+
+        const lkBvc = Math.max(0, mins - 10000) * 0.0012;
+        lkCost = roundCents(500 + Math.max(0, mins - 50000) * 0.01 + lkTel + lkBvc);
+        lkPlan = zh ? 'Scale ($500/月起 · 含5万分)' : 'Scale ($500/mo · 50k min)';
+        lkCostLabel = zh ? `${formatUsd(lkCost)}/月` : `${formatUsd(lkCost)}/mo`;
+        lkNote = zh
+          ? `Scale 档起包含 HIPAA/RBAC 与区域锁定（含 5 万会话分钟与 1 万分 Krisp BVC，超出 $0.0012/分${video ? '，视频流量另计' : ''}${telephony ? '，电话 $0.01/分' : ''}；控制台 SSO 须另签 Enterprise，推理另计）。`
+          : `Scale unlocks HIPAA, RBAC & region pinning (50k agent min + 10k Krisp BVC incl., $0.0012/min after${video ? '; video transfer extra' : ''}${telephony ? '; +$0.01/min telephony' : ''}; UI SSO needs Enterprise, inference extra).`;
+      } else {
+        const compute = mins * (video ? 0.02 : 0.01);
+        const transport = video ? mins * 0.004 : 0;
+        const krisp = mins > 10000 ? (mins - 10000) * 0.0015 : 0;
+        const pcTel = telephony ? mins * 0.018 : 0;
+        pcCost = roundCents(compute + transport + krisp + pcTel);
+        pcPlan = video
+          ? zh
+            ? 'Cloud agent-2x ($0.02/分+视频)'
+            : 'Cloud agent-2x ($0.02/min + video)'
+          : zh
+            ? 'Cloud agent-1x ($0.01/分·1:1免费)'
+            : 'Cloud agent-1x ($0.01/min · free 1:1)';
+        pcCostLabel = zh ? `${formatUsd(pcCost)}/月` : `${formatUsd(pcCost)}/mo`;
+        pcNote = zh
+          ? `$0 月租保底且不限并发；1:1 语音免传输费，Krisp VIVA 前 1 万分免费（超出 $0.0015/分）${telephony ? '，Daily 电话约 $0.018/分' : ''}（常驻预热与自带 STT/LLM/TTS 另计）。`
+          : `$0 base fee & unlimited concurrency; 1:1 Daily voice is free, Krisp VIVA free <=10k min ($0.0015/min after)${telephony ? ', Daily PSTN ~$0.018/min' : ''} (warm min-agents & BYO STT/LLM/TTS extra).`;
+
+        if (mins <= 1000 && !video) {
+          lkCost = roundCents(lkTel);
+          lkPlan = zh ? 'Build ($0 · 含1千分/限5并发)' : 'Build ($0 · 1k min / 5 conc)';
+          lkCostLabel = zh ? `${formatUsd(lkCost)}/月` : `${formatUsd(lkCost)}/mo`;
+          lkNote = zh
+            ? `Build 免费档含 1,000 分钟、1 个免费美国号码及普通降噪（限 5 并发且无防冷启动预热；Krisp BVC 限 100 分钟${telephony ? '，通话按 $0.01/分估算' : ''}）。`
+            : `Build $0 covers 1,000 agent min, 1 free number & Enhanced NC (5 concurrent max, no warm slots; Krisp BVC caps at 100 min${telephony ? '; +$0.01/min telephony' : ''}).`;
+        } else if (mins < 50000) {
+          const lkBvc = Math.max(0, mins - 1000) * 0.0012;
+          lkCost = roundCents(50 + Math.max(0, mins - 5000) * 0.01 + lkTel + lkBvc);
+          lkPlan = zh ? 'Ship ($50/月 · 含5千分/限20并发)' : 'Ship ($50/mo · 5k min / 20 conc)';
+          lkCostLabel = zh ? `${formatUsd(lkCost)}/月` : `${formatUsd(lkCost)}/mo`;
+          lkNote = zh
+            ? `Ship 月租 $50 含 5,000 分钟（超出 $0.01/分）与 1,000 分 Krisp BVC（超出 $0.0012/分），限 20 并发${video ? '（视频流量/Egress 另计）' : ''}${telephony ? ' + 电话 $0.01/分' : ''}；STT/LLM/TTS 另计。`
+            : `Ship starts at $50/mo incl. 5k agent min ($0.01/min overage, 20 conc max) + 1k Krisp BVC ($0.0012/min after${video ? '; video transfer/Egress extra' : ''}${telephony ? '; +$0.01/min telephony' : ''}); inference extra.`;
+        } else {
+          const lkBvc = Math.max(0, mins - 10000) * 0.0012;
+          lkCost = roundCents(500 + Math.max(0, mins - 50000) * 0.01 + lkTel + lkBvc);
+          lkPlan = zh ? 'Scale ($500/月 · 含5万分)' : 'Scale ($500/mo · 50k min)';
+          lkCostLabel = zh ? `${formatUsd(lkCost)}/月` : `${formatUsd(lkCost)}/mo`;
+          lkNote = zh
+            ? `Scale 月租 $500 含 50,000 分钟（超出 $0.01/分，最多 600 并发）与 1 万分 Krisp BVC（超出 $0.0012/分${video ? '，视频流量另计' : ''}${telephony ? '，电话 $0.01/分' : ''}）；推理另计。`
+            : `Scale starts at $500/mo incl. 50k agent min ($0.01/min overage, up to 600 conc) + 10k Krisp BVC ($0.0012/min after${video ? '; video transfer extra' : ''}${telephony ? '; +$0.01/min telephony' : ''}); inference extra.`;
+        }
+      }
+    }
+
+    const maxVal = Math.max(pcCost ?? 0, lkCost, 120);
+    let deltaText: string;
+    if (pcCost === null) {
+      deltaText = zh
+        ? `合规/RBAC 模式下：Pipecat 须签 ${pcCostLabel}，LiveKit Cloud Scale 档明码 ${lkCostLabel}${mins <= 50000 && !telephony ? ' 起' : ''}`
+        : `With HIPAA/RBAC enabled: Pipecat uses ${pcCostLabel} while LiveKit Cloud Scale lists ${lkCostLabel}`;
+    } else if (selfhost) {
+      const save = roundCents(lkCost - pcCost);
+      const hasUnpriced = video || telephony || hipaaRbac;
+      deltaText = zh
+        ? `全自托管下两者软件费均为 $0（未计外部模型${hasUnpriced ? '、PSTN/Egress 视频与 HIPAA 合规成本' : ''}），Pipecat 单管道比 LiveKit SFU+Redis 栈省约 ${formatUsd(save)}/月基建费`
+        : `Both OSS licenses are $0 (excl. AI APIs${hasUnpriced ? ', PSTN/Egress video & HIPAA ops' : ''}); Pipecat worker infra runs ~${formatUsd(save)}/mo lighter than LiveKit SFU + Redis`;
+    } else if (pcCost < lkCost) {
+      const save = roundCents(lkCost - pcCost);
+      deltaText = zh
+        ? `当前用量下 Pipecat Cloud（${pcCostLabel}）较 LiveKit Cloud（${lkCostLabel}）每月少花 ${formatUsd(save)}（无月租且不限并发）`
+        : `At ${minsK}k min/mo on Cloud: Pipecat (${pcCostLabel}) saves ${formatUsd(save)}/mo vs LiveKit (${lkCostLabel}) with $0 base fee & unlimited concurrency`;
+    } else if (lkCost < pcCost) {
+      const save = roundCents(pcCost - lkCost);
+      const reasonZh = telephony ? '含 $0.01/分电话与更低 BVC 费率' : video ? '含打包会话分钟，未计视频流量' : 'Krisp BVC 超额费率更低 ($0.0012 对 $0.0015)';
+      const reasonEn = telephony ? 'via $0.01/min telephony & lower BVC rate' : video ? 'via bundled agent minutes (excl. video transfer)' : 'via lower Krisp BVC overage ($0.0012 vs $0.0015/min)';
+      deltaText = zh
+        ? `当前用量下 LiveKit Cloud（${lkCostLabel}）较 Pipecat Cloud（${pcCostLabel}）每月少花 ${formatUsd(save)}（${reasonZh}）`
+        : `At ${minsK}k min/mo on Cloud: LiveKit (${lkCostLabel}) saves ${formatUsd(save)}/mo vs Pipecat (${pcCostLabel}) ${reasonEn}`;
+    } else {
+      deltaText = zh
+        ? `当前用量下两家云端月费持平（均为 ${pcCostLabel}；Pipecat 胜在 $0 月租与无限并发，LiveKit Ship 含 20 并发防冷启动）`
+        : `At ${minsK}k min/mo, both Clouds break even at ${pcCostLabel} (Pipecat gives unlimited concurrency; LiveKit Ship includes cold-start prevention)`;
+    }
+
+    const selfhostScopeSuffixZh = selfhost && (video || telephony || hipaaRbac) ? '，纯基础算力（不含视频Egress/PSTN/HIPAA）' : '';
+    const selfhostScopeSuffixEn = selfhost && (video || telephony || hipaaRbac) ? ', compute only (excl. video/PSTN/HIPAA)' : '';
+
+    return {
+      sliderFormatted: zh ? `每月 ${fmtZhCount(mins)}分钟` : `${minsK}k min/mo`,
+      bars: [
+        {
+          id: 'pipecat',
+          name: 'Pipecat',
+          planBadge: pcPlan,
+          costLabel: pcCostLabel,
+          note: pcNote,
+          percent: pcCost === null ? 0 : Math.max(6, (pcCost / maxVal) * 100),
+          dot: pcCost === null ? 'caution' : 'good',
+          tone: pcCost !== null && pcCost <= lkCost ? 'ink' : 'muted',
+        },
+        {
+          id: 'livekit',
+          name: 'LiveKit',
+          planBadge: lkPlan,
+          costLabel: lkCostLabel,
+          note: lkNote,
+          percent: Math.max(6, (lkCost / maxVal) * 100),
+          dot: hipaaRbac ? 'caution' : 'good',
+          tone: pcCost === null || lkCost < pcCost ? 'ink' : 'muted',
+        },
+      ],
+      deltaText,
+      copyText: zh
+        ? `Pipecat 对比 LiveKit（每月 ${fmtZhCount(mins)}分钟，${selfhost ? '自建' : '云端'}${selfhost ? selfhostScopeSuffixZh : `${video ? '，多模态视频' : ''}${telephony ? '，PSTN电话' : ''}${hipaaRbac ? '，HIPAA/RBAC' : ''}`}）：Pipecat ${pcCostLabel}（${pcPlan}）对 LiveKit ${lkCostLabel}（${lkPlan}）。https://dceniac.com/zh/oss/vs/pipecat-vs-livekit/`
+        : `Pipecat vs LiveKit (${minsK}k min/mo, ${selfhost ? 'Self-Host' : 'Cloud'}${selfhost ? selfhostScopeSuffixEn : `${video ? ', Video' : ''}${telephony ? ', PSTN Telephony' : ''}${hipaaRbac ? ', HIPAA/RBAC' : ''}`}): Pipecat ${pcCostLabel} (${pcPlan}) vs LiveKit ${lkCostLabel} (${lkPlan}). https://dceniac.com/oss/vs/pipecat-vs-livekit/`,
+    };
+  }
+
+  // =========================================================================
   // 5. Medusa vs Saleor
   // =========================================================================
   const gmv = sliderValue;
@@ -1283,6 +1682,8 @@ export function evaluateVsCalculator(
       },
     ],
     deltaText,
-    copyText: `Medusa vs Saleor ($${gmv.toLocaleString()}/mo GMV${cloud ? ', Cloud' : ', Self-Host'}${rbac ? ', RBAC needed' : ''}): Medusa ${rbac ? 'Enterprise quote' : `$${medusaCost}/mo`} vs Saleor $${saleorCost}/mo. https://dceniac.com/oss/vs/medusa-vs-saleor/`,
+    copyText: zh
+      ? `Medusa 对比 Saleor（月流水 $${gmv.toLocaleString()}，${cloud ? '官方云' : '自建'}${rbac ? '，需 RBAC/SSO' : ''}）：Medusa ${rbac ? 'Enterprise 联系报价' : `$${medusaCost}/月`} 对 Saleor $${saleorCost}/月。https://dceniac.com/zh/oss/vs/medusa-vs-saleor/`
+      : `Medusa vs Saleor ($${gmv.toLocaleString()}/mo GMV${cloud ? ', Cloud' : ', Self-Host'}${rbac ? ', RBAC needed' : ''}): Medusa ${rbac ? 'Enterprise quote' : `$${medusaCost}/mo`} vs Saleor $${saleorCost}/mo. https://dceniac.com/oss/vs/medusa-vs-saleor/`,
   };
 }

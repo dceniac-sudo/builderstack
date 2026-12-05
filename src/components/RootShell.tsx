@@ -1,5 +1,7 @@
 import React from 'react';
 import { Providers } from '@/components/Providers';
+import { guideSummaries } from '@/data/guides';
+import { ossVsSlugs } from '@/data/oss-vs';
 import type { Language } from '@/lib/i18n';
 
 // 只放在英文页面里，在页面绘制之前运行：访客上次自己选了中文，就直接换到同一页面的中文地址。
@@ -10,6 +12,10 @@ const REDIRECT_TO_ZH = `(function(){try{if(localStorage.getItem('builderstack_la
 // 所以切换语言等于打开另一个语言的页面，不存在页面内容中途变化的问题。
 export function RootShell({ lang, children }: { lang: Language; children: React.ReactNode }) {
   const skipLabel = lang === 'zh' ? '跳到正文' : 'Skip to main content';
+  const navCounts = {
+    comparisons: ossVsSlugs().length,
+    guides: guideSummaries('en').length,
+  };
 
   return (
     <html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
@@ -34,7 +40,9 @@ export function RootShell({ lang, children }: { lang: Language; children: React.
         <a href="#main-content" className="skip-link">
           {skipLabel}
         </a>
-        <Providers lang={lang}>{children}</Providers>
+        <Providers lang={lang} navCounts={navCounts}>
+          {children}
+        </Providers>
       </body>
     </html>
   );

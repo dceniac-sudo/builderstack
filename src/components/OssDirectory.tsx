@@ -215,6 +215,20 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
       <main id="main-content" className="flex-1">
         <section className="border-b border-[var(--card-border)] bg-white">
           <div className="dot-fade relative mx-auto max-w-[1120px] overflow-hidden px-5 pb-6 pt-7 text-center sm:px-10 sm:pb-8 sm:pt-10">
+            {!isHome && initialPage && (
+              <nav
+                aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'}
+                className="relative mb-3 flex flex-wrap justify-center gap-1.5 text-[13px] text-[var(--sub)]"
+              >
+                <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
+                  {o.crumb}
+                </Link>
+                <span>/</span>
+                <span aria-current="page" className="text-[var(--ink)]">
+                  {initialPage.title}
+                </span>
+              </nav>
+            )}
             <div className="relative flex justify-center">
               <Badge variant="outline" className="gap-2 px-3 py-1 font-mono text-[12px] font-medium text-[var(--ink)]">
                 <span aria-hidden="true" className="dot-status h-1.5 w-1.5 rounded-full bg-[var(--good)]" />

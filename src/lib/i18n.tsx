@@ -125,8 +125,8 @@ export const DICTIONARY = {
       chooseIfPrefix: (name: string) => `Choose ${name} if...`,
       watchOutPrefix: 'Watch out for...',
       vsHubBadge: (n: number) => `${n} verified head-to-head audits · Interactive cost calculators`,
-      vsHubTitle: 'Open-source vs SaaS comparisons',
-      vsHubSub: 'Side-by-side audits of commercial license traps, self-hosted RAM footprints, and real seat-cost math before you commit.',
+      vsHubTitle: 'Open-source & SaaS comparisons',
+      vsHubSub: 'Side-by-side audits of commercial license traps, self-hosted RAM footprints, and real cloud vs OSS TCO math before you commit.',
       vsMethodTitle: 'How we audit head-to-head comparisons',
       howWeVerifyLink: 'How we verify & commercial disclosure',
     },
@@ -249,8 +249,8 @@ export const DICTIONARY = {
       chooseIfPrefix: (name: string) => `适合选 ${name} 的情况`,
       watchOutPrefix: '需留神',
       vsHubBadge: (n: number) => `${n} 组一手核对选型对比 · 内置真实价格试算器`,
-      vsHubTitle: '开源方案对比商业 SaaS',
-      vsHubSub: '并排拆解许可证坑点、自建服务器门槛与按人数/用量计费的真实拐点。',
+      vsHubTitle: '开源与商业云选型对比',
+      vsHubSub: '并排拆解许可证坑点、自建服务器门槛与按人数/用量计费的真实拐点（涵盖开源对比 SaaS 与云托管对比）。',
       vsMethodTitle: '选型对比核对口径说明',
       howWeVerifyLink: '核验口径与商业披露',
     },
@@ -264,15 +264,27 @@ export const DICTIONARY = {
   },
 };
 
+export interface NavCounts {
+  comparisons: number;
+  guides: number;
+}
+
+const DEFAULT_NAV_COUNTS: NavCounts = { comparisons: 11, guides: 2 };
+
 interface I18nContextType {
   lang: Language;
   setLang: (lang: Language) => void;
   t: (typeof DICTIONARY)['en'];
+  navCounts: NavCounts;
 }
 
 const I18nContext = createContext<I18nContextType | null>(null);
 
-export const I18nProvider: React.FC<{ lang: Language; children: React.ReactNode }> = ({ lang, children }) => {
+export const I18nProvider: React.FC<{
+  lang: Language;
+  navCounts?: NavCounts;
+  children: React.ReactNode;
+}> = ({ lang, navCounts = DEFAULT_NAV_COUNTS, children }) => {
   // 切换语言就是跳到另一种语言的同一个页面，并记住这次选择
   const setLang = (newLang: Language) => {
     if (newLang === lang) return;
@@ -285,7 +297,7 @@ export const I18nProvider: React.FC<{ lang: Language; children: React.ReactNode 
   };
 
   return (
-    <I18nContext.Provider value={{ lang, setLang, t: DICTIONARY[lang] }}>{children}</I18nContext.Provider>
+    <I18nContext.Provider value={{ lang, setLang, t: DICTIONARY[lang], navCounts }}>{children}</I18nContext.Provider>
   );
 };
 

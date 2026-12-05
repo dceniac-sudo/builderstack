@@ -1,6 +1,7 @@
 import type { OssVerdict } from '@/types/oss';
 import type { Language } from '@/lib/i18n-path';
 import type { SourceCitationData } from '@/components/motion/MotionPrimitives';
+import { ossProject } from '@/data/oss';
 
 export type AuditGroup = 'all' | 'license' | 'pricing';
 
@@ -27,6 +28,7 @@ export interface VsSideView {
   id: string;
   name: string;
   monogram: string;
+  logo?: string;
   projectId?: string;
   winnerBadge: string;
   tagline: string;
@@ -2067,7 +2069,7 @@ const ALL_VS_RAW: VsPairRaw[] = [
       ctaUrl: 'https://betterstack.com/pricing',
       ctaSponsored: false,
       secondaryLabel: { en: 'Compare On-Call TCO Below', zh: '用下方计算器算账' },
-      secondaryUrl: '#tco-section',
+      secondaryUrl: '/oss/vs/uptime-kuma-vs-better-stack/#tco-section',
       disclosure: {
         en: 'Standard reference link · Checked against betterstack.com/pricing (2026-11-29).',
         zh: '普通参考链接 · 核对自 betterstack.com/pricing（2026-11-29）。',
@@ -3388,6 +3390,718 @@ const ALL_VS_RAW: VsPairRaw[] = [
       },
     ],
   },
+
+  // =========================================================================
+  // 10. Firecrawl vs Crawl4AI
+  // =========================================================================
+  {
+    slug: 'firecrawl-vs-crawl4ai',
+    categoryId: 'ai-crawling',
+    categoryLabel: { en: 'AI web scraping', zh: 'AI 网页抓取与采集' },
+    checkedAt: '2026-12-05',
+    metaTitle: {
+      en: 'Firecrawl vs Crawl4AI: AGPL Stack & Credit TCO (2026)',
+      zh: 'Firecrawl 对比 Crawl4AI：算账协议',
+    },
+    metaDescription: {
+      en: 'Primary-source Firecrawl vs Crawl4AI audit (Dec 2026): AGPL-3.0 7-service stack vs Apache-2.0 single container, symmetric Cloud annual & PAYG credit TCO.',
+      zh: '2026年12月一手核对 Firecrawl 对比 Crawl4AI：AGPL 7服务自建与 5 倍 JSON 积分对比 Apache-2.0 单容器、年付及按量加购算账。',
+    },
+    title: { en: 'Firecrawl vs Crawl4AI', zh: 'Firecrawl 对比 Crawl4AI' },
+    subtitle: {
+      en: 'Self-hosting Firecrawl runs 7 Docker services (optional FoundationDB) under AGPL-3.0 while omitting Cloud Browser/Agent and proxies; Apache-2.0 Crawl4AI runs in 1 container, and on annual + PAYG Cloud plans it beats Firecrawl across entry, 100k browser and JSON tiers.',
+      zh: 'Firecrawl 自建需维护含可选 FoundationDB 在内的 7 个容器并受 AGPL-3.0 约束；Crawl4AI 核心为宽松 Apache-2.0 单容器，且按官方年付及加购规则在入门、10万浏览器页与 JSON 档均更省，Firecrawl 优势主要在云端托管强反爬与内置 Agent/Monitor。',
+    },
+    winnerTag: { en: 'Self-host & annual Cloud: Crawl4AI · Managed anti-bot/Agent: Firecrawl', zh: '自建与多数云端算账选 Crawl4AI · 强反爬与 Agent 选 Firecrawl' },
+    pricingHighlight: { en: 'Firecrawl $0 OSS / $16–$599 Cloud vs Crawl4AI $0 Apache-2.0 / $8.33–$415.83 Cloud', zh: 'Firecrawl $0 自建 / $16–$599 云 对 Crawl4AI $0 Apache / $8.33–$415.83 云' },
+    starsBadge: 'firecrawl/firecrawl AGPL-3.0 · unclecode/crawl4ai Apache-2.0',
+    stickyWinnerBadge: { en: 'Apache-2.0 single-container Crawl4AI vs Firecrawl Cloud proxies', zh: 'Apache-2.0 单容器 Crawl4AI 对比 Firecrawl 云端托管' },
+    stickyCtaLabel: { en: 'Calculate Scraping TCO', zh: '测算抓网页月度成本' },
+    stickyCtaUrl: '/oss/vs/firecrawl-vs-crawl4ai/#tco-section',
+    stickyCtaSponsored: false,
+    linkedProjectIds: ['firecrawl', 'crawl4ai'],
+    left: {
+      id: 'firecrawl',
+      name: 'Firecrawl',
+      monogram: 'FC',
+      projectId: 'firecrawl',
+      highlighted: false,
+      winnerBadge: { en: 'Best on Cloud for managed Agent, Browser & 1-credit anti-bot proxies', zh: '托管云内置 Browser/Agent 与强反爬 1 积分抓取胜出' },
+      tagline: { en: 'AGPL-3.0 core (7-service Compose) · Firecrawl Cloud ($16–$599/mo annual)', zh: 'AGPL-3.0（7 服务 Compose）· 云端 $16–$599/月年付' },
+      pricePills: {
+        en: ['OSS $0 (AGPL-3.0)', 'Hobby $16 · Std $83/mo', 'JSON = 5 cr/page'],
+        zh: ['OSS $0 (AGPL-3.0)', 'Hobby $16 · Std $83/月', 'JSON 扣 5 积分/页'],
+      },
+      chooseIf: {
+        en: [
+          'You want Firecrawl Cloud’s managed Browser, Agent, Alexandria providers & enhanced anti-bot proxies out of the box.',
+          'You scrape hard anti-bot targets in Markdown where Firecrawl bills 1 credit/page ($83/mo for 100k) vs Crawl4AI’s 3 credits/page ($220.75/mo).',
+          'You need built-in SERP search, page Monitor checks & turnkey JSON extraction without wiring your own proxies.',
+        ],
+        zh: [
+          '不想自维浏览器池与代理 IP，需要 Firecrawl Cloud 独占的托管 Browser、Agent 与增强反爬代理。',
+          '抓取强反爬网站只需要 Markdown，Firecrawl 标准抓仍按 1 积分/页计费（10万页 $83/月），低于 Crawl4AI 难站 3 积分（$220.75/月）。',
+          '需要一体化 Search、变化监测（Monitor）与开箱结构化 JSON 输出。',
+        ],
+      },
+      watchOut: {
+        en: [
+          'Self-hosting runs 7 Compose services (optional FoundationDB + RabbitMQ), omits Cloud anti-bot proxies, and Cloud JSON adds +4 credits/page (403/404 errors still bill 1 credit).',
+        ],
+        zh: [
+          '自建包含 RabbitMQ、Redis、nuq-postgres 与可选 FoundationDB 等 7 服务且缺云端增强反爬；云端 JSON 抽取按每页 5 积分（1+4）扣费，403/404 错页亦扣 1 积分。',
+        ],
+      },
+      ctaLabel: { en: 'View Firecrawl Official Pricing', zh: '查看 Firecrawl 官方定价' },
+      ctaUrl: 'https://www.firecrawl.dev/pricing',
+      ctaSponsored: false,
+      secondaryLabel: { en: 'BuilderStack Firecrawl Audit', zh: '看 Firecrawl 五项核对' },
+      secondaryUrl: '/oss/firecrawl/',
+      disclosure: {
+        en: 'Standard unsponsored reference link · Verified against firecrawl/LICENSE & firecrawl.dev/pricing (2026-12-05).',
+        zh: '无返佣普通参考链接 · 核对自 firecrawl LICENSE 与官方定价页（2026-12-05）。',
+      },
+    },
+    right: {
+      id: 'crawl4ai',
+      name: 'Crawl4AI',
+      monogram: 'C4',
+      projectId: 'crawl4ai',
+      highlighted: true,
+      winnerBadge: { en: 'Winner: Apache-2.0 1-container self-host & Cloud annual/PAYG TCO', zh: 'Apache-2.0 单容器自建与云端年付/加购算账胜出' },
+      tagline: { en: 'Apache-2.0 single Docker container · Cloud ($8.33 / $82.50 / $415.83 annual)', zh: 'Apache-2.0 单容器镜像 · 云端年付 $8.33 / $82.50 / $415.83' },
+      pricePills: {
+        en: ['OSS $0 (Apache-2.0)', 'Starter $8.33 ann ($10 mo)', '0.1–3 cr/page · 0 fail fee'],
+        zh: ['OSS $0 (Apache-2.0)', 'Starter 年付 $8.33 (月 $10)', '0.1–3 分/页 · 失败不扣'],
+      },
+      chooseIf: {
+        en: [
+          'You self-host and want permissive Apache-2.0 licensing plus a single Docker container instead of Firecrawl’s 7-service stack.',
+          'You crawl ~5k–100k browser pages/mo on Cloud: Starter ($8.33/mo annual, $1.00/1k PAYG) and Builder ($82.50/mo annual, $0.79/1k PAYG) beat Firecrawl on symmetric annual billing.',
+          'You mainly parse plain HTML/docs (0.1 credit/page on Crawl4AI Cloud vs 1 credit/page on Firecrawl) and refuse paying for failed scrapes.',
+        ],
+        zh: [
+          '打算私有化自建，看重 Apache-2.0 无传染协议以及单容器低运维门槛（无需维护 RabbitMQ/可选 FoundationDB）。',
+          '月爬 5 千–10 万浏览器页：Crawl4AI Starter 年付（$8.33/月，超额 $1/千分）与 Builder 年付（$82.50/月，超额 $0.79/千分）按同口径均低于 Firecrawl。',
+          '以静态页/文档为主（Cloud 仅 0.1 积分/页）且明确要求失败调用不扣费。',
+        ],
+      },
+      watchOut: {
+        en: [
+          'Crawl4AI 0.9.0+ Docker binds loopback unless CRAWL4AI_API_TOKEN is set; Cloud hard anti-bot pages jump to 3 credits/page and Scale jumps to $415.83/mo annual ($499 monthly).',
+        ],
+        zh: [
+          '0.9.0+ 自建 Docker 必须配 CRAWL4AI_API_TOKEN 否则仅监听容器回环地址；云端难站反爬按 3 积分/页扣，Builder 超出 12.5 万积分需加购 $0.79/千分或升 Scale（年付 $415.83/月）。',
+        ],
+      },
+      ctaLabel: { en: 'View Crawl4AI Official Pricing', zh: '查看 Crawl4AI 官方定价' },
+      ctaUrl: 'https://crawl4ai.com/pricing/',
+      ctaSponsored: false,
+      secondaryLabel: { en: 'BuilderStack Crawl4AI Audit', zh: '看 Crawl4AI 五项核对' },
+      secondaryUrl: '/oss/crawl4ai/',
+      disclosure: {
+        en: 'Standard unsponsored reference link · Verified against unclecode/crawl4ai LICENSE & crawl4ai.com/pricing (2026-12-05).',
+        zh: '无返佣普通参考链接 · 核对自 unclecode/crawl4ai LICENSE 与官方定价页（2026-12-05）。',
+      },
+    },
+    trap: {
+      title: {
+        en: 'Self-Hosted Feature Gap + 5x JSON Credit Burn vs Weighted Page Credits',
+        zh: '自建独占功能落差 + 云端 5 倍 JSON 积分倍率陷阱',
+      },
+      body: {
+        en: 'Self-hosting Firecrawl omits Cloud-only Agent, Browser, Alexandria and enhanced proxies while defining 7 Docker services (optional FoundationDB)—making Apache-2.0 single-container Crawl4AI far lighter in-house. On Cloud, Firecrawl bills +4 credits/page for JSON/Question extraction (5x burn) and charges 1 credit on 403/404 errors, whereas Crawl4AI bills 0.1–3 credits by target difficulty with free failed calls and $0.67–$1.00/1k PAYG overage packs.',
+        zh: '自托管环境下 Firecrawl 不仅少了云端独占的 Browser、Agent、Alexandria 与增强反爬代理，还得维护 7 个 Compose 服务（含可选 FoundationDB），轻运维明显不如单容器 Apache-2.0 的 Crawl4AI；而在官方云端，Firecrawl 开启 JSON 抽取每页直接变 5 积分且 403/404 错页仍扣 1 分，Crawl4AI 则按页面难度收 0.1–3 积分、失败免费且支持按 $0.67–$1.00/千分平滑加购。',
+      },
+      citation: {
+        label: 'Firecrawl OSS vs Cloud Docs',
+        url: 'https://docs.firecrawl.dev/contributing/open-source-or-cloud',
+        date: '2026-12-05',
+        quote: 'Agent, Browser, Alexandria data providers, managed dashboards, enhanced proxy paths and enterprise controls are delivered through Firecrawl Cloud; JSON/Question formats add 4 credits/page.',
+      },
+    },
+    calcMeta: {
+      title: { en: 'Firecrawl vs Crawl4AI Monthly TCO Calculator', zh: 'Firecrawl 对比 Crawl4AI 月度成本算账器' },
+      subtitle: {
+        en: 'Models self-hosted Docker VPS baselines vs symmetric Cloud annual/monthly plans & PAYG overage packs (Firecrawl 1 cr standard / 5 cr JSON vs Crawl4AI 0.8 cr browser / 3 cr hard anti-bot).',
+        zh: '按真实积分权重与同口径年付/月付及加购包算账（Firecrawl 基础 1 分 / JSON 5 分 对比 Crawl4AI 浏览器 0.8 分 / 难站 3 分）。',
+      },
+      sliderLabel: { en: 'Monthly pages scraped (in thousands)', zh: '每月网页抓取量（千页）' },
+      min: 1,
+      max: 500,
+      step: 1,
+      defaultSlider: 100,
+      scaleTicks: {
+        en: ['1k Free', '125k', '250k', '375k', '500k'],
+        zh: ['1千 免费', '12.5万', '25万', '37.5万', '50万'],
+      },
+      presets: [
+        { id: 'hobby12', labelEn: '12k Cloud Markdown', labelZh: '1.2万页云端基础抓取', sliderValue: 12, toggles: { selfhost: false, jsonExtract: false, annual: true, enterpriseSso: false } },
+        { id: 'prod100', labelEn: '100k Cloud Markdown', labelZh: '10万页云端基础抓取', sliderValue: 100, toggles: { selfhost: false, jsonExtract: false, annual: true, enterpriseSso: false } },
+        { id: 'json100', labelEn: '100k JSON / Hard Sites', labelZh: '10万页 JSON/高反爬站', sliderValue: 100, toggles: { selfhost: false, jsonExtract: true, annual: true, enterpriseSso: false } },
+        { id: 'selfhost250', labelEn: '250k Self-Hosted OSS', labelZh: '25万页纯自建对比', sliderValue: 250, toggles: { selfhost: true, jsonExtract: false, annual: true, enterpriseSso: false } },
+      ],
+      toggles: [
+        {
+          key: 'selfhost',
+          labelEn: 'Self-host open-source Docker stack on your own VPS',
+          labelZh: '使用自有 VPS 自建开源 Docker 服务栈',
+          hintEn: 'Compares Firecrawl 7-service AGPL Compose (~$48–$96) vs Crawl4AI 1-container Apache-2.0 (~$24–$48)',
+          hintZh: '对比 Firecrawl 7容器栈（~$48–$96/月）与 Crawl4AI 单容器（~$24–$48/月）',
+          defaultValue: false,
+        },
+        {
+          key: 'jsonExtract',
+          labelEn: 'Structured JSON extraction / hard anti-bot targets',
+          labelZh: '启用结构化 JSON 抽取 / 高难度反爬目标站',
+          hintEn: 'Bills 5 credits/page on Firecrawl Cloud (1+4) and 3 credits/page on Crawl4AI Cloud',
+          hintZh: 'Firecrawl 云按 5 积分/页（1+4）扣费，Crawl4AI 云按难站 3 积分/页扣费',
+          defaultValue: false,
+        },
+        {
+          key: 'annual',
+          labelEn: 'Annual billing on both Cloud platforms (~17% discount)',
+          labelZh: '双方官方云端均按年付折算（约省 17%）',
+          hintEn: 'Switches Firecrawl ($16/$83/$333/$599 vs $19/$99/$399/$749) and Crawl4AI ($8.33/$82.50/$415.83 vs $10/$99/$499)',
+          hintZh: '同步切换 Firecrawl（$16/$83/$333/$599 对月付）与 Crawl4AI（$8.33/$82.50/$415.83 对月付）',
+          defaultValue: true,
+        },
+        {
+          key: 'enterpriseSso',
+          labelEn: 'Enterprise SSO & zero-data retention guarantees',
+          labelZh: '需要企业级 SSO 与零数据留存（Zero Retention）',
+          hintEn: 'Triggers Enterprise custom sales quotes on managed Cloud tiers',
+          hintZh: '托管云均须各自升级至定制 Enterprise 销售合同',
+          defaultValue: false,
+        },
+      ],
+    },
+    matrix: [
+      {
+        group: 'license',
+        dimension: { en: 'Repository License & Copyleft Scope', zh: '仓库开源协议与传染边界' },
+        citations: [
+          {
+            label: 'Firecrawl & Crawl4AI Licenses',
+            url: 'https://github.com/firecrawl/firecrawl/blob/main/LICENSE',
+            date: '2026-12-05',
+            quote: 'firecrawl/firecrawl ships under GNU AGPL-3.0; unclecode/crawl4ai ships under permissive Apache-2.0.',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: 'GNU AGPL-3.0 (plus closed Cloud layers)', zh: 'GNU AGPL-3.0（部分云能力闭源）' },
+        leftDetail: {
+          en: 'Modifying Firecrawl and exposing it over a network requires sharing modified source; Browser/Agent remain Cloud-only.',
+          zh: '修改源码对外提供网络服务触发 AGPL 源码披露，且 Browser/Agent/增强代理均闭源留云。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: 'Apache-2.0 (permissive OSS)', zh: 'Apache-2.0 宽松开源协议' },
+        rightDetail: {
+          en: 'Modify, embed or commercialize inside proprietary products with zero copyleft disclosure.',
+          zh: '可自由商用、闭源二开或嵌入商业产品，无任何开源传染义务。',
+        },
+      },
+      {
+        group: 'license',
+        dimension: { en: 'Self-Hosted Docker Architecture', zh: '自托管 Docker 部署复杂度' },
+        citations: [
+          {
+            label: 'Firecrawl Compose & Crawl4AI Docker',
+            url: 'https://github.com/firecrawl/firecrawl/blob/main/docker-compose.yaml',
+            date: '2026-12-05',
+            quote: 'Firecrawl docker-compose.yaml runs 7 services incl. playwright-service, api, redis, rabbitmq, nuq-postgres & foundationdb. Crawl4AI runs a single container requiring CRAWL4AI_API_TOKEN in 0.9.0+.',
+          },
+        ],
+        leftVerdict: 'bad',
+        leftHeadline: { en: '7-service Compose (optional FoundationDB & RabbitMQ)', zh: '7 服务编排（含 RabbitMQ 与可选 FoundationDB）' },
+        leftDetail: {
+          en: 'Defines Playwright, API, Redis, RabbitMQ, nuq-postgres & optional foundationdb (NUQ_BACKEND=fdb); heavier ops.',
+          zh: '默认 nuq-postgres 队列，高并发切 NUQ_BACKEND=fdb 启用 FoundationDB；维护体量远大于单容器。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: 'Single Docker container (token-secured)', zh: '单容器极简启动（0.9.0+ 强制 Token 鉴权）' },
+        rightDetail: {
+          en: 'One container serves Python + Playwright; remember to set CRAWL4AI_API_TOKEN or it binds loopback only.',
+          zh: '一条容器即跑起采集服务；注意设置 CRAWL4AI_API_TOKEN 否则默认仅本地回环可连。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'Cloud Entry & Mid-Tier Pricing', zh: '官方云入门与主流月费阶梯' },
+        citations: [
+          {
+            label: 'Firecrawl & Crawl4AI Pricing',
+            url: 'https://www.firecrawl.dev/pricing',
+            date: '2026-12-05',
+            quote: 'Firecrawl: Free (1k), Hobby $16/mo ann (5k, $5/1k), Standard $83/mo ann (100k, $5/2k). Crawl4AI: Free (1k), Starter $8.33/mo ann ($10 mo, 10k, $1/1k), Builder $82.50/mo ann ($99 mo, 125k, $0.79/1k).',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: '$16 Hobby (5k, $5/1k) · $83 Std (100k ann)', zh: '$16 Hobby (5k, $5/1k) · $83 Std (10万年付)' },
+        leftDetail: {
+          en: 'Hobby + $5/1k packs cost $51/mo at 12k pages; Standard ($83 annual / $99 monthly) includes 100k credits.',
+          zh: 'Hobby 加购到 1.2 万页需 $51/月；Standard 年付 $83/月（月付 $99）含 10 万积分。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: '$8.33 Starter (10k) · $82.50 Builder (125k ann)', zh: '年付 $8.33 Starter (1万) · $82.50 Builder (12.5万)' },
+        rightDetail: {
+          en: 'Starter ($8.33 ann / $10 mo) covers 12,500 browser pages; PAYG packs ($1.00 / $0.79 / $0.67 per 1k) smooth jumps.',
+          zh: 'Starter 年付 $8.33/月可跑 1.25 万浏览器页，超出支持 $1.00/$0.79/$0.67/千分按量加购平滑过渡。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'Credit Burn Multipliers & Failed Calls', zh: '积分乘数规则与失败请求计费' },
+        citations: [
+          {
+            label: 'Official Credit Metering Rules',
+            url: 'https://crawl4ai.com/pricing/',
+            date: '2026-12-05',
+            quote: 'Firecrawl adds +4 credits/page for JSON/Question/Highlight (5 total) and bills 403/404 responses 1 credit. Crawl4AI bills 0.1 plain / 0.8 browser / 3 hard site, with failed calls free.',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: '1 base · +4 JSON add-on · 403/404 = 1 cr', zh: '基础 1 分 · JSON 加收 +4 分 · 403/404 扣 1 分' },
+        leftDetail: {
+          en: 'JSON extraction multiplies burn 5x; only completely empty failures avoid billing.',
+          zh: '勾选 JSON/问答提取每页烧 5 积分，且目标站返回 403/404 拦截页面同样扣 1 积分。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: '0.1 plain / 0.8 browser / 3 hard · failed calls $0', zh: '静态 0.1 / 浏览器 0.8 / 难站 3 分 · 失败免费' },
+        rightDetail: {
+          en: 'Dynamic credit weighting slashes plain-page costs by 10x and never charges failed scrapes.',
+          zh: '轻量页面省 10 倍额度，且请求抓取失败明确不计费。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'Anti-Bot Proxies, Search & Browser Tools', zh: '增强反爬代理与生态工具链' },
+        citations: [
+          {
+            label: 'Firecrawl OSS vs Cloud & Crawl4AI Home',
+            url: 'https://docs.firecrawl.dev/contributing/open-source-or-cloud',
+            date: '2026-12-05',
+            quote: 'Firecrawl Cloud delivers Agent, Browser, Search (2 cr/10), Monitor (7 cr/check) & enhanced proxy paths. Crawl4AI Cloud bundles 109 tools across 47 sites under 1 key.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: 'Cloud Browser, Agent, Monitor & enhanced proxies', zh: '云端集成 Browser、Agent、Monitor 与强反爬' },
+        leftDetail: {
+          en: 'Strong managed stack when scraping protected JS sites via Firecrawl Cloud.',
+          zh: '重度依赖强反爬与网页交互 Agent（Interact 每分 2 积分）时开箱省心。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: '109 agent tools (47 site adapters) + 3 regions', zh: '单一 Key 含 109 工具（47 站适配）+ 三大区节点' },
+        rightDetail: {
+          en: 'US, EU (Germany) and Singapore regions with GDPR/PDPA DPA available on Crawl4AI Cloud.',
+          zh: '支持美/欧/新加坡节点且自带 GDPR/PDPA 数据合规协议。',
+        },
+      },
+      {
+        group: 'license',
+        dimension: { en: 'Enterprise SSO & Zero Data Retention', zh: '企业 SSO 与零数据留存合规' },
+        citations: [
+          {
+            label: 'Enterprise Tier Gates',
+            url: 'https://www.firecrawl.dev/pricing',
+            date: '2026-12-05',
+            quote: 'Firecrawl lists Zero-data retention and SSO & advanced security strictly under Enterprise (Contact sales).',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: 'Locked to Custom Enterprise quote', zh: '锁定在定制 Enterprise 销售合同' },
+        leftDetail: {
+          en: 'Scale ($599/mo annual) checks out self-serve, but SSO & zero-data retention require sales contracts.',
+          zh: '$599/月 Scale 仍不含 SSO 与零留存，须单独洽谈企业合同。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: 'Cloud Custom Ent · or free Apache-2.0 VPC install', zh: '云端定制 · 或 Apache-2.0 免费内网私有部署' },
+        rightDetail: {
+          en: 'Self-hosting Crawl4AI behind your internal SSO gateway keeps 100% of scraped payloads in-house at $0.',
+          zh: '直接把单容器 Crawl4AI 放进内网网关后即可零数据出境，无任何许可费用。',
+        },
+      },
+    ],
+    faqs: [
+      {
+        q: { en: 'Does self-hosted Firecrawl include the exact same scraping success as Firecrawl Cloud?', zh: '免费自建 Firecrawl 的抓取成功率跟官方 Firecrawl Cloud 一样吗？' },
+        a: {
+          en: 'No. Firecrawl’s official Open Source vs Cloud docs explicitly note that Agent, Browser, Alexandria data providers, managed dashboards and enhanced anti-bot proxy paths ship only on Firecrawl Cloud. Self-hosting also runs a 7-service Compose architecture (with optional FoundationDB).',
+          zh: '不一样。Firecrawl 官方明确说明 Agent、Browser、Alexandria 数据源与增强反爬代理仅在 Cloud 提供，自建不仅没有这些云端抗拦截能力，还需自行维护包含 RabbitMQ 与可选 FoundationDB 在内的 7 服务架构。',
+        },
+      },
+      {
+        q: { en: 'Why can Crawl4AI Cloud cost up to 84% less than Firecrawl on small and mid-volume browser crawls?', zh: '为什么中小体量与 10 万页加购算账时 Crawl4AI 云端往往更省？' },
+        a: {
+          en: 'On symmetric annual billing, Crawl4AI Starter ($8.33/mo, 10k credits) covers 12,500 real-browser pages (0.8 cr/page), whereas Firecrawl Hobby ($16/mo, 5k) plus $5/1k PAYG packs totals $51/mo at 12k pages (84% savings). At 100k JSON/hard pages, Crawl4AI Builder ($82.50/mo) + $0.79/1k PAYG ($220.75) still beats Firecrawl Growth ($333/mo)—unless you scrape hard anti-bot sites as 1-credit Markdown on Firecrawl Standard ($83/mo).',
+          zh: '按同口径年付：1.2 万真实浏览器页在 Crawl4AI Starter（$8.33/月含 1 万分）即可跑完，而 Firecrawl Hobby（$16/月含 5 千分）加购 7 组 $5/千分需 $51/月（省约 84%）；即便跑到 10 万页高难抓取，Crawl4AI Builder + $0.79/千分加购（$220.75/月）也低于 Firecrawl Growth（$333/月），除非目标站只需 Firecrawl Standard（$83/月）1 分/页即可通过增强代理抓取。',
+        },
+      },
+      {
+        q: { en: 'Why did my Firecrawl Cloud credits drain 5x faster when pulling structured JSON?', zh: '为什么开启 Firecrawl JSON 结构化抽取后积分消耗暴涨 5 倍？' },
+        a: {
+          en: 'Per Firecrawl’s Pricing at a Glance, basic Scrape/Crawl costs 1 credit/page, while enabling JSON, Question or Highlight extraction adds +4 credits/page (5 credits total)—and HTTP 403/404 pages still consume 1 credit.',
+          zh: '按 Firecrawl 官方积分表，普通抓 Markdown 收 1 积分/页，但启用 JSON、Question 或 Highlight 抽取每页额外加扣 +4 积分（即 5 积分/页），并且对方返回 403/404 错页照样扣 1 积分。',
+        },
+      },
+    ],
+  },
+
+  // =========================================================================
+  // 11. Pipecat vs LiveKit
+  // =========================================================================
+  {
+    slug: 'pipecat-vs-livekit',
+    categoryId: 'ai-agents',
+    categoryLabel: { en: 'AI agents & voice', zh: '自主 AI 助理与语音 Agent' },
+    checkedAt: '2026-12-05',
+    metaTitle: {
+      en: 'Pipecat vs LiveKit: Voice AI Pricing & Concurrency (2026)',
+      zh: 'Pipecat 对比 LiveKit：语音算账',
+    },
+    metaDescription: {
+      en: 'Primary-source Pipecat vs LiveKit audit (Dec 2026): $0-base $0.01/min unlimited-concurrency Pipecat Cloud vs $0/$50/$500 LiveKit tiers, telephony & HIPAA.',
+      zh: '2026年12月一手核对 Pipecat 对比 LiveKit：零月租不限并发 $0.01/分 Pipecat Cloud 对比 $0/$50/$500 LiveKit 打包分钟与 HIPAA 门槛。',
+    },
+    title: { en: 'Pipecat vs LiveKit', zh: 'Pipecat 对比 LiveKit' },
+    subtitle: {
+      en: 'Both ship permissive $0 OSS licenses (BSD-2 vs Apache-2.0), but their Cloud billing diverges: Pipecat Cloud charges $0 monthly base with unlimited concurrency ($0.01/min + BYO AI), while LiveKit Cloud bundles 1k/5k/50k minutes into $0/$50/$500 tiers with 5/20/600 concurrency caps.',
+      zh: '两者开源核心均为宽松无传染许可（BSD-2 对 Apache-2.0），但云托管模型截然不同：Pipecat Cloud 零月租保底且不限并发（$0.01/分起 + 自带语音/大模型），LiveKit Cloud 则按 $0/$50/$500 打包 1k/5k/50k 分钟并卡 5/20/600 路并发上限。',
+    },
+    winnerTag: { en: 'Spiky concurrency & 1:1 voice: Pipecat · Bundled WebRTC/HIPAA: LiveKit', zh: '突发并发与纯编排选 Pipecat · 打包 WebRTC/HIPAA 选 LiveKit' },
+    pricingHighlight: { en: 'Pipecat $0 base ($0.01/min) vs LiveKit $0 / $50 / $500 tiers', zh: 'Pipecat $0 月租 ($0.01/分) 对 LiveKit $0 / $50 / $500 套餐' },
+    starsBadge: 'pipecat-ai/pipecat BSD-2-Clause · livekit/livekit Apache-2.0',
+    stickyWinnerBadge: { en: 'Zero base fee Pipecat vs bundled LiveKit Cloud tiers', zh: 'Pipecat 零月租弹性 vs LiveKit Cloud 打包档位' },
+    stickyCtaLabel: { en: 'Calculate Voice Agent TCO', zh: '测算语音 Agent 月费' },
+    stickyCtaUrl: '/oss/vs/pipecat-vs-livekit/#tco-section',
+    stickyCtaSponsored: false,
+    linkedProjectIds: ['pipecat', 'livekit'],
+    left: {
+      id: 'pipecat',
+      name: 'Pipecat',
+      monogram: 'PC',
+      projectId: 'pipecat',
+      highlighted: true,
+      winnerBadge: { en: 'Winner: $0 base fee, unlimited concurrency & free 1:1 voice', zh: '零月租保底、不限并发与 1:1 语音免传输胜出' },
+      tagline: { en: 'BSD-2-Clause Python framework · Pipecat Cloud ($0.01/active min)', zh: 'BSD-2 Python 编排框架 · Pipecat Cloud ($0.01/活跃分)' },
+      pricePills: {
+        en: ['BSD-2-Clause ($0 OSS)', '$0 base · $0.01/min (1x)', 'Free 1:1 WebRTC voice'],
+        zh: ['BSD-2-Clause ($0 开源)', '$0 月租 · $0.01/分 (1x)', '1:1 语音 WebRTC 免费'],
+      },
+      chooseIf: {
+        en: [
+          'Traffic spikes above 5–20 concurrent calls and you refuse paying $500/mo Scale just to unlock concurrency headroom.',
+          'You want transport-agnostic Python orchestration that works over Daily, LiveKit, SmallWebRTC or Twilio.',
+          'You run 1k–5k voice min/mo (or spiky >5/20 concurrent calls) with scale-to-zero and pay-per-minute billing from $0 base.',
+        ],
+        zh: [
+          '通话有突发并发（超 5–20 路），不想为了并发额度硬买 $500/月高阶套餐。',
+          '希望 Python Agent 流水线不绑定单一传输商，可在 Daily、LiveKit、Twilio 之间自由切换。',
+          '月用量在 1 千–5 千分钟且接受无请求缩容到零（Scale-to-zero），按实际活跃分钟从 $0 起付（5 千–1 万分纯语音基础费与 Ship 打平，Ship 加购 BVC 降噪后 Pipecat 仍略省）。',
+        ],
+      },
+      watchOut: {
+        en: [
+          'Always-on warm min-agents accrue $0.0005–$0.0015/min 24/7 (~$21.60/mo per idle 1x slot), Krisp adds $0.0015/min past 10k min, Daily PSTN runs ~$0.018/min, and BYO STT/LLM/TTS are billed separately.',
+        ],
+        zh: [
+          '开启常驻预热容器会按月 4.32 万分计待机费（1 台 1x 约 $21.60/月）；Krisp 降噪超 1 万分收 $0.0015/分；Daily PSTN 约 $0.018/分；STT/LLM/TTS 须自带 Key。',
+        ],
+      },
+      ctaLabel: { en: 'View Pipecat Cloud Pricing', zh: '查看 Pipecat Cloud 定价' },
+      ctaUrl: 'https://www.daily.co/pricing/pipecat-cloud/',
+      ctaSponsored: false,
+      secondaryLabel: { en: 'BuilderStack Pipecat Audit', zh: '看 Pipecat 五项核对' },
+      secondaryUrl: '/oss/pipecat/',
+      disclosure: {
+        en: 'Standard unsponsored reference link · Verified against pipecat/LICENSE & daily.co/pricing/pipecat-cloud (2026-12-05).',
+        zh: '无返佣普通参考链接 · 核对自 pipecat LICENSE 与 Daily 官方定价页（2026-12-05）。',
+      },
+    },
+    right: {
+      id: 'livekit',
+      name: 'LiveKit',
+      monogram: 'LK',
+      projectId: 'livekit',
+      highlighted: false,
+      winnerBadge: { en: 'Winner: $0 Build (1k min), bundled $50/$500 & self-serve HIPAA', zh: '$0 起步 1k 分、打包套餐与自助 HIPAA/RBAC 胜出' },
+      tagline: { en: 'Apache-2.0 WebRTC SFU + Agents · LiveKit Cloud ($0 / $50 / $500)', zh: 'Apache-2.0 WebRTC SFU + Agents · 云 $0 / $50 / $500' },
+      pricePills: {
+        en: ['Apache-2.0 ($0 OSS)', 'Build $0 · Ship $50/mo', 'Scale $500 (50k + HIPAA)'],
+        zh: ['Apache-2.0 ($0 开源)', 'Build $0 · Ship $50/月', 'Scale $500 (含5万+HIPAA)'],
+      },
+      chooseIf: {
+        en: [
+          'You stay <=1,000 agent min/mo & <=5 concurrent sessions on Build ($0/mo incl. 1 free phone number).',
+          'You run high steady voice volumes (50k+ min/mo) or heavy PSTN calling where $0.01/min telephony beats Daily’s $0.018/min.',
+          'You want self-serve HIPAA, RBAC & region pinning directly at $500/mo Scale alongside native multi-user WebRTC & Egress.',
+        ],
+        zh: [
+          '早期原型月通话 ≤1,000 分钟且 ≤5 路并发，直接白嫖 Build $0 档（还送 1 个免费号码）。',
+          '月通话达 5 万+ 分钟或强依赖 PSTN 电话呼入/呼出（LiveKit 电话 $0.01/分 显著低于 Daily $0.018/分）。',
+          '需要自助 $500/月 Scale 档一步开出 HIPAA、RBAC、区域锁定，或本身要做多人音视频房间+Egress 录制。',
+        ],
+      },
+      watchOut: {
+        en: [
+          'Build caps at 5 concurrent sessions with no cold-start prevention, Ship caps at 20 concurrent, Dashboard SSO moves to Custom Enterprise, and self-hosting requires UDP 50000–60000 + Redis + Egress.',
+        ],
+        zh: [
+          'Build 限 5 并发且无防冷启动，Ship 限 20 并发；控制台 SSO 仍须定制 Enterprise；自建则须开整段 UDP 50000–60000 端口并配 Redis。',
+        ],
+      },
+      ctaLabel: { en: 'View LiveKit Official Pricing', zh: '查看 LiveKit 官方定价' },
+      ctaUrl: 'https://livekit.com/pricing',
+      ctaSponsored: false,
+      secondaryLabel: { en: 'BuilderStack LiveKit Audit', zh: '看 LiveKit 五项核对' },
+      secondaryUrl: '/oss/livekit/',
+      disclosure: {
+        en: 'Standard unsponsored reference link · Verified against livekit/LICENSE & livekit.com/pricing (2026-12-05).',
+        zh: '无返佣普通参考链接 · 核对自 livekit LICENSE 与官方定价页（2026-12-05）。',
+      },
+    },
+    trap: {
+      title: {
+        en: 'Hidden Warm Standby Fees ($21.60/slot) vs Concurrency & Telephony Divergence',
+        zh: '常驻预热隐形待机费 vs 云端并发上限与电话单价分化',
+      },
+      body: {
+        en: 'Pipecat Cloud advertises $0 monthly minimum and $0.01/active minute, yet keeping 1x warm instances to prevent cold starts adds $0.0005/min 24/7 (~$21.60/mo per slot) and PSTN telephony runs ~$0.018/min. Conversely, LiveKit Cloud bundles 1k/5k/50k agent minutes at $0/$50/$500 with cheaper $0.01/min telephony, but hard-caps concurrent calls at 5 (Build) and 20 (Ship) and hides self-serve HIPAA/RBAC until $500/mo Scale.',
+        zh: 'Pipecat Cloud 主打零月租与 $0.01/活跃分钟，但如果开启防冷启动预热（min-agents），每台闲置 1x 实例会 24 小时叠加 $0.0005/分钟（约 $21.60/月），且 Daily PSTN 电话约 $0.018/分钟；反观 LiveKit Cloud 虽然打包了 1k/5k/50k 分钟且电话仅 $0.01/分钟，但严格限制 5 路（Build）和 20 路（Ship）并发，并把 HIPAA 与 RBAC 锁在 $500/月 Scale 档。',
+      },
+      citation: {
+        label: 'LiveKit & Pipecat Cloud Pricing',
+        url: 'https://livekit.com/pricing',
+        date: '2026-12-05',
+        quote: 'LiveKit Cloud: Build $0 (1k min, 5 conc), Ship $50 (5k min, 20 conc, then $0.01/min), Scale $500 (50k min, HIPAA/RBAC). Pipecat Cloud: $0 base, $0.01/min active (1x), $0.0005/min reserved.',
+      },
+    },
+    calcMeta: {
+      title: { en: 'Pipecat vs LiveKit Voice AI Hosting & Transport Calculator', zh: 'Pipecat 对比 LiveKit 语音 AI 托管与传输算账器' },
+      subtitle: {
+        en: 'Calculates platform compute, WebRTC transport, Krisp noise suppression and optional PSTN telephony (BYO STT/LLM/TTS inference billed separately on both).',
+        zh: '对比平台算力、WebRTC 传输、降噪与可选电话费（双方自带语音识别/大模型/语音合成 API 账单需另外叠加）。',
+      },
+      sliderLabel: { en: 'Active voice/agent minutes per month (in thousands)', zh: '每月活跃语音/对话分钟数（千分钟）' },
+      min: 1,
+      max: 100,
+      step: 1,
+      defaultSlider: 10,
+      scaleTicks: {
+        en: ['1k Build', '25k', '50k Scale', '75k', '100k'],
+        zh: ['1千 起步', '2.5万', '5万 规模', '7.5万', '10万'],
+      },
+      presets: [
+        { id: 'proto1', labelEn: '1k Voice Prototype', labelZh: '1千分钟原型试跑', sliderValue: 1, toggles: { selfhost: false, video: false, telephony: false, hipaaRbac: false } },
+        { id: 'voice10', labelEn: '10k 1:1 WebRTC Voice', labelZh: '1万分钟 1:1 语音', sliderValue: 10, toggles: { selfhost: false, video: false, telephony: false, hipaaRbac: false } },
+        { id: 'phone50', labelEn: '50k PSTN Phone Agents', labelZh: '5万分钟电话客服', sliderValue: 50, toggles: { selfhost: false, video: false, telephony: true, hipaaRbac: false } },
+        { id: 'hipaa50', labelEn: '50k + HIPAA & RBAC', labelZh: '5万分钟 + HIPAA合规', sliderValue: 50, toggles: { selfhost: false, video: false, telephony: false, hipaaRbac: true } },
+      ],
+      toggles: [
+        {
+          key: 'selfhost',
+          labelEn: 'Self-host open-source stack on your own VMs',
+          labelZh: '使用自有云主机全自托管开源栈',
+          hintEn: 'Compares $0 BSD-2 Pipecat pipeline (~$30–$65 VM) vs $0 Apache-2.0 LiveKit SFU+Redis (~$40–$85 VM)',
+          hintZh: '对比 $0 BSD-2 Pipecat 管道（~$30–$65 主机）与 $0 Apache-2.0 LiveKit SFU+Redis（~$40–$85 主机）',
+          defaultValue: false,
+        },
+        {
+          key: 'video',
+          labelEn: 'Multimodal voice + video agent (2x compute)',
+          labelZh: '多模态语音 + 视频对话 Agent（升级 2x 规格）',
+          hintEn: 'Moves Pipecat Cloud to agent-2x ($0.02/min) + Daily video ($0.004/min); disables LiveKit Build $0 cap assumption',
+          hintZh: 'Pipecat Cloud 切至 agent-2x（$0.02/分）+ 视频传输（$0.004/分）；LiveKit 切出 $0 试玩档',
+          defaultValue: false,
+        },
+        {
+          key: 'telephony',
+          labelEn: 'Include inbound/outbound PSTN phone calls',
+          labelZh: '接入 PSTN 普通电话呼入/呼出链路',
+          hintEn: 'Adds Daily PSTN (~$0.018/min) on Pipecat Cloud vs LiveKit Telephony ($0.01/min)',
+          hintZh: 'Pipecat 按 Daily PSTN 约 $0.018/分 叠加，LiveKit 按 $0.01/分 叠加',
+          defaultValue: false,
+        },
+        {
+          key: 'hipaaRbac',
+          labelEn: 'Require HIPAA, RBAC & region pinning',
+          labelZh: '硬性要求 HIPAA 合规、RBAC 与区域锁定',
+          hintEn: 'Requires LiveKit Scale ($500/mo min) or Pipecat Enterprise self-hosted Kubernetes region (custom quote)',
+          hintZh: 'LiveKit 须上 $500/月 Scale 档；Pipecat 须签 Enterprise 自托管 K8s 区域合同',
+          defaultValue: false,
+        },
+      ],
+    },
+    matrix: [
+      {
+        group: 'license',
+        dimension: { en: 'Open-Source License & Portability', zh: '开源协议与框架可移植性' },
+        citations: [
+          {
+            label: 'Pipecat & LiveKit Licenses',
+            url: 'https://github.com/pipecat-ai/pipecat/blob/main/LICENSE',
+            date: '2026-12-05',
+            quote: 'pipecat-ai/pipecat is BSD-2-Clause; livekit/livekit, egress and agents are Apache-2.0.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: 'BSD-2-Clause · transport-agnostic Python SDK', zh: 'BSD-2-Clause · 不绑定传输层的 Python 框架' },
+        leftDetail: {
+          en: 'Permissive license; swap freely between Daily, LiveKit, SmallWebRTC and Twilio transports.',
+          zh: '纯宽松开源，同一套对话流水线可无缝跑在 Daily、LiveKit 或 Twilio 传输上。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: 'Apache-2.0 · full WebRTC SFU + Agents stack', zh: 'Apache-2.0 · 底层 WebRTC SFU + Agents 全家桶' },
+        rightDetail: {
+          en: 'Permissive license across Server, Egress recording and Agents; ideal when owning the media layer.',
+          zh: '覆盖媒体路由 Server、Chrome 录制 Egress 与 Agents 框架，适合自握底层传输团队。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'Managed Cloud Base Fee & Agent Minute Rate', zh: '托管云月租保底与单分钟费率' },
+        citations: [
+          {
+            label: 'Pipecat Cloud & LiveKit Pricing',
+            url: 'https://www.daily.co/pricing/pipecat-cloud/',
+            date: '2026-12-05',
+            quote: 'Pipecat Cloud: $0 base, agent-1x $0.01/min active. LiveKit Cloud: Build $0 (1k min), Ship $50/mo (5k min), Scale $500/mo (50k min), $0.01/min overage.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: '$0/mo base · $0.01 / $0.02 / $0.03 per active min', zh: '$0 月租 · 按规格 $0.01 / $0.02 / $0.03 每活跃分' },
+        leftDetail: {
+          en: 'Pay strictly per active second (billed by minute); cheaper at 1k–5k min (5k–10k ties Ship base rate) unless warm instances stay idle.',
+          zh: '无固定月租，1 千–5 千分（如 3 千分仅 $30）低于 LiveKit Ship $50（5 千–1 万分基础分钟费持平），但预热实例会另计待机费。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: '$0 (1k min) · $50 (5k min) · $500 (50k min)', zh: '$0 (含1k) · $50 (含5k) · $500 (含5万分)' },
+        rightDetail: {
+          en: 'Free Build tier handles 1k min/mo; at 50k+ min, lower Krisp BVC overage ($0.0012 vs $0.0015/min) nudges LiveKit slightly ahead.',
+          zh: 'Build $0 含千分钟试跑；达 5 万+ 分时因 Krisp BVC 超额费率更低（$0.0012 对 $0.0015/分）而略省。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'Concurrency Limits & Cold-Start Prevention', zh: '并发会话上限与冷启动机制' },
+        citations: [
+          {
+            label: 'Scaling & Concurrency Limits',
+            url: 'https://docs.pipecat.ai/pipecat-cloud/fundamentals/scaling',
+            date: '2026-12-05',
+            quote: 'Pipecat Cloud supports unlimited concurrency (one bot per instance, warm min-agents $0.0005/min). LiveKit Cloud caps Build at 5, Ship at 20, Scale up to 600 concurrent sessions.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: 'Unlimited concurrency · warm slots $0.0005/min', zh: '不限总并发 · 常驻预热槽位 $0.0005/分起' },
+        leftDetail: {
+          en: 'Zero hard concurrency ceilings on $0 base plan; keeping 1 idle 1x warm instance costs ~$21.60/mo.',
+          zh: '无固定 5/20 路并发枷锁；但防冷启动开 1 台常驻 1x 预热机每月约合 $21.60。',
+        },
+        rightVerdict: 'caution',
+        rightHeadline: { en: 'Build 5 · Ship 20 · Scale up to 600 concurrent', zh: 'Build 限 5 路 · Ship 限 20 路 · Scale 上限 600 路' },
+        rightDetail: {
+          en: 'Cold-start prevention unlocks at $50/mo Ship, but >20 concurrent calls forces $500/mo Scale.',
+          zh: '防冷启动自 $50/月 Ship 开放，但并发一旦超过 20 路就必须跳上 $500/月 Scale。',
+        },
+      },
+      {
+        group: 'pricing',
+        dimension: { en: 'WebRTC Transport, Krisp Noise & PSTN Telephony', zh: 'WebRTC 传输、降噪与电话线路费' },
+        citations: [
+          {
+            label: 'Transport & Telephony Tables',
+            url: 'https://www.daily.co/pricing/pipecat-cloud/',
+            date: '2026-12-05',
+            quote: 'Pipecat Cloud: 1:1 Daily WebRTC free, Krisp VIVA free 0–10k min then $0.0015/min, Daily PSTN ~$0.018/min. LiveKit: Enhanced NC free, Krisp BVC caps at 100/1k/10k min then $0.0012/min, Telephony $0.01/min.',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: '1:1 WebRTC $0 · Krisp $0.0015 (>10k) · PSTN ~$0.018', zh: '1:1 语音 $0 · 降噪超万分 $0.0015 · 电话 ~$0.018/分' },
+        leftDetail: {
+          en: 'Zero transport bill on 1:1 web/mobile voice, but Daily PSTN telephony runs 80% higher per minute than LiveKit.',
+          zh: '纯网页/App 1:1 语音免传输费极香，但做电话客服线路（~$0.018/分）比 LiveKit 贵 80%。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: 'Telephony $0.01/min · Enhanced NC $0 · BVC 100/1k/10k', zh: '电话 $0.01/分 · 普通降噪免费 · BVC 限 100/1k/10k' },
+        rightDetail: {
+          en: 'Phone-first voice bots save $400/mo on PSTN at 50k min vs Daily ($412/mo total savings incl. Krisp BVC overage).',
+          zh: '5 万分钟电话呼入/呼出光线路费就能省 $400/月（含 BVC 降噪超额差价总计省约 $412/月）。',
+        },
+      },
+      {
+        group: 'license',
+        dimension: { en: 'HIPAA, RBAC, Region Pinning & SSO', zh: 'HIPAA 合规、RBAC、区域锁定与 SSO' },
+        citations: [
+          {
+            label: 'Pipecat Enterprise & LiveKit Scale',
+            url: 'https://docs.pipecat.ai/pipecat-cloud/enterprise/overview',
+            date: '2026-12-05',
+            quote: 'Pipecat Enterprise enables self-hosted Kubernetes regions per org (custom). LiveKit Scale ($500/mo) includes RBAC, region pinning & HIPAA; UI SSO is Enterprise.',
+          },
+        ],
+        leftVerdict: 'caution',
+        leftHeadline: { en: 'Pipecat Enterprise custom BYOC Kubernetes region', zh: '企业版 Pipecat Enterprise 定制自托管 K8s 区域' },
+        leftDetail: {
+          en: 'Runs agent containers inside your own Kubernetes cluster under Pipecat Cloud’s managed control plane.',
+          zh: '通过定制企业合同把语音 Agent 跑在自有 K8s 集群内，媒体数据不离本地网络。',
+        },
+        rightVerdict: 'good',
+        rightHeadline: { en: 'Self-serve HIPAA/RBAC/Region at $500/mo Scale (SSO Ent)', zh: '$500/月 Scale 自助开通 HIPAA/RBAC（SSO 归 Enterprise）' },
+        rightDetail: {
+          en: 'Transparent $500/mo self-serve entry for healthcare HIPAA and regional pinning without a custom sales cycle.',
+          zh: '不需要漫长企业议价就能在 $500/月 Scale 档直接开启 HIPAA 与区域锁定。',
+        },
+      },
+      {
+        group: 'license',
+        dimension: { en: 'Self-Hosting Complexity (OSS Stack)', zh: '纯开源全自建基建门槛' },
+        citations: [
+          {
+            label: 'LiveKit Self-Hosting & Pipecat README',
+            url: 'https://docs.livekit.io/transport/self-hosting/deployment/',
+            date: '2026-12-05',
+            quote: 'Self-hosting LiveKit needs a domain, TLS, Redis, ports 80/443/7881 TCP, 3478 UDP + UDP 50000–60000 (plus 4 CPU/4 GB Egress for recording). Pipecat is a Python pipeline SDK.',
+          },
+        ],
+        leftVerdict: 'good',
+        leftHeadline: { en: 'Python pipeline container + choice of transport', zh: '标准 Python 服务容器 + 自由配 WebRTC/SIP' },
+        leftDetail: {
+          en: 'Lightweight Python app deployment when paired with an external WebRTC provider or Twilio Media Streams.',
+          zh: '若外部已有 WebSocket/Twilio 通道，只需部署常规 Python 容器即可跑起来。',
+        },
+        rightVerdict: 'caution',
+        rightHeadline: { en: 'LiveKit Server + Redis + UDP 50000–60000 + Egress', zh: 'LiveKit Server + Redis + 全段 UDP 端口 + Egress' },
+        rightDetail: {
+          en: 'Owning the SFU gives maximum WebRTC control and $0 software fee, at the cost of network/TURN ops.',
+          zh: '自己掌握全链路低延迟媒体路由，但须配置域名、TURN、全段 UDP 防火墙与录制节点。',
+        },
+      },
+    ],
+    faqs: [
+      {
+        q: { en: 'Can Pipecat run on top of LiveKit instead of Daily?', zh: 'Pipecat 可以直接跑在 LiveKit 上，而不是非用 Daily 吗？' },
+        a: {
+          en: 'Yes. Pipecat is a transport-agnostic BSD-2-Clause Python framework with an official LiveKit transport integration—many teams write their STT/LLM/TTS logic in Pipecat and pair it with either self-hosted LiveKit Server or LiveKit Cloud.',
+          zh: '完全可以。Pipecat 本身是不绑定传输层的 BSD-2 Python 编排框架，官方内置了 LiveKit Transport 集成——很多团队正是用 Pipecat 写业务逻辑，底层接自建 LiveKit Server 或 LiveKit Cloud。',
+        },
+      },
+      {
+        q: { en: 'Why can Pipecat Cloud cost more at 50k phone minutes even though its base fee is $0?', zh: '为什么 Pipecat Cloud 明明 $0 月租，5 万分钟电话场景却比 LiveKit Scale（$500/月）还贵？' },
+        a: {
+          en: 'At 50,000 PSTN voice minutes, Pipecat Cloud adds $0.01/min compute ($500) + 40k Krisp VIVA minutes ($60) + ~$0.018/min Daily PSTN ($900) = ~$1,460/mo, whereas LiveKit Scale ($500/mo incl. 50k agent min & 10k Krisp BVC) + 40k BVC overage ($48) + $0.01/min Telephony ($500) totals $1,048/mo ($1,000/mo using free Enhanced NC).',
+          zh: '以 5 万分钟电话通话为例：Pipecat Cloud 算力 $500 + 超额 Krisp VIVA $60 + Daily PSTN（$0.018/分 = $900）合计约 $1,460/月；而 LiveKit Scale 套餐 $500（含 5 万分钟与 1 万分 BVC）+ 超额 BVC $48 + 电话 $0.01/分（$500）合计 $1,048/月（若仅用免费普通降噪则 $1,000/月），反省约 $412–$460。',
+        },
+      },
+      {
+        q: { en: 'Do published Pipecat Cloud or LiveKit Cloud minute rates include Deepgram, ElevenLabs or OpenAI?', zh: 'Pipecat Cloud 和 LiveKit Cloud 的每分钟报价包含语音识别（STT）、大模型和语音合成（TTS）费用吗？' },
+        a: {
+          en: 'No. Pipecat Cloud’s $0.01–$0.03/min and LiveKit’s $0.01/min agent session rate cover agent container hosting only—external STT (e.g., Deepgram), LLM tokens and TTS (e.g., ElevenLabs) are billed separately on top of hosting.',
+          zh: '都不包含。Pipecat 的 $0.01–$0.03/分与 LiveKit 的 $0.01/分均仅指 Agent 容器算力费，实际呼叫中 Deepgram 语音识别、大模型推理与 ElevenLabs 语音合成都要按各自用量为准另外叠加计费。',
+        },
+      },
+    ],
+  },
 ];
 
 // =========================================================================
@@ -3426,6 +4140,7 @@ export function ossVsComparison(slug: string, lang: Language): VsComparisonView 
       id: raw.left.id,
       name: raw.left.name,
       monogram: raw.left.monogram,
+      logo: raw.left.projectId ? ossProject(raw.left.projectId)?.logo : undefined,
       projectId: raw.left.projectId,
       highlighted: raw.left.highlighted,
       winnerBadge: t(raw.left.winnerBadge),
@@ -3444,6 +4159,7 @@ export function ossVsComparison(slug: string, lang: Language): VsComparisonView 
       id: raw.right.id,
       name: raw.right.name,
       monogram: raw.right.monogram,
+      logo: raw.right.projectId ? ossProject(raw.right.projectId)?.logo : undefined,
       projectId: raw.right.projectId,
       highlighted: raw.right.highlighted,
       winnerBadge: t(raw.right.winnerBadge),

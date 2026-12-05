@@ -10,7 +10,7 @@ const SITE = 'https://dceniac.com';
 
 // /about/ is the only hand-written page without an underlying dataset date.
 // Bump this when AboutPage.tsx (methodology, channels, disclosure) changes.
-const ABOUT_UPDATED_AT = '2026-11-19';
+const ABOUT_UPDATED_AT = '2026-12-05';
 
 function latest(dates: (string | undefined)[]): string | undefined {
   return dates.filter((d): d is string => Boolean(d)).sort().pop();

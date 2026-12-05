@@ -28,7 +28,7 @@ export function buildRssXml(): string {
   }));
 
   const vsItems = ossVsSummaries('en').map((v) => ({
-    title: `${v.title} — Open-Source vs SaaS TCO Audit`,
+    title: `${v.title} — Open-Source & Cloud TCO Audit`,
     link: `${SITE_URL}${v.href}`,
     description: `${v.subtitle} (${v.pricingHighlight})`,
     date: v.checkedAt,

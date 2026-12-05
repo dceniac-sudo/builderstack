@@ -45,8 +45,8 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
     : [];
 
   const aboutUrls = [
-    ...guide.relatedProjectIds.map((id) => `${SITE_URL}/oss/${id}/`),
-    ...guide.relatedVsSlugs.map((slug) => `${SITE_URL}/oss/vs/${slug}/`),
+    ...guide.relatedProjectIds.map((id) => `${SITE_URL}${localePath(lang, `/oss/${id}/`)}`),
+    ...guide.relatedVsSlugs.map((slug) => `${SITE_URL}${localePath(lang, `/oss/vs/${slug}/`)}`),
   ];
 
   const jsonLd = pageGraph([

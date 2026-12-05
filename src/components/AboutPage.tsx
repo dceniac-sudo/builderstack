@@ -15,7 +15,7 @@ import { OFFICIAL_CHANNELS, ORG_ID, pageGraph, SITE_URL, webPageNode } from '@/l
 import type { OssVerdict } from '@/types/oss';
 import { cn } from '@/lib/utils';
 
-const SPEC_UPDATED = '2026-11-19';
+const SPEC_UPDATED = '2026-12-05';
 
 export interface AboutCounts {
   projects: number;
@@ -235,7 +235,7 @@ const EN_COPY: AboutCopy = {
     },
   ],
   sec4Intro:
-    'BuilderStack keeps all technical evaluations and cost calculators free without intrusive tracking ads. As of November 19, 2026 no paid or affiliate link is live on the site; any future revenue may only come from the two transparent channels below, walled off from editorial ratings.',
+    'BuilderStack keeps all technical evaluations and cost calculators free without intrusive tracking ads. As of December 5, 2026 no paid or affiliate link is live on the site; any future revenue may only come from the two transparent channels below, walled off from editorial ratings.',
   sec4FirewallTitle: 'Revenue Channels & Editorial Firewall',
   sec4FirewallPoints: [
     {
@@ -294,7 +294,7 @@ const ZH_COPY: AboutCopy = {
   kicker: '技术编辑规范 · 一手核验口径与商业披露',
   h1: 'BuilderStack 如何核验开源软件与披露商业关系',
   abstract:
-    'BuilderStack（dceniac.com）是由独立工程编辑实体维护的开源商业软件核验目录。全站 {projects} 个已核验项目、{guides} 篇旗舰指南与 {vs} 组 SaaS 成本裁决台均直接对照仓库许可证原文、提交记录与官方部署文档撰写——拒绝搬运厂商宣传页，任何商业链接都与内容裁决物理隔离。',
+    'BuilderStack（dceniac.com）是由独立工程编辑实体维护的开源商业软件核验目录。全站 {projects} 个已核验项目、{guides} 篇旗舰指南与 {vs} 组开源与商业云算账台均直接对照仓库许可证原文、提交记录与官方部署文档撰写——拒绝搬运厂商宣传页，任何商业链接都与内容裁决物理隔离。',
   railMeta: { doc: 'EDITORIAL-SPEC', updated: SPEC_UPDATED, status: '现行规范' },
   railNavTitle: '规范目录',
   quickCardTitle: '发布主体联络',
@@ -438,7 +438,7 @@ const ZH_COPY: AboutCopy = {
     },
   ],
   sec4Intro:
-    '为保证所有项目核验与成本试算器免费开放且不植入广告追踪脚本，截至 2026 年 11 月 19 日站内没有任何付费或返佣链接在线；未来如有营收，只会来自以下两类透明渠道，并与内容判断彻底隔离。',
+    '为保证所有项目核验与成本试算器免费开放且不植入广告追踪脚本，截至 2026 年 12 月 5 日站内没有任何付费或返佣链接在线；未来如有营收，只会来自以下两类透明渠道，并与内容判断彻底隔离。',
   sec4FirewallTitle: '营收渠道与编辑独立防火墙',
   sec4FirewallPoints: [
     {
@@ -624,13 +624,16 @@ export const AboutPage: React.FC<AboutPageProps> = ({ pageTitle, pageDescription
           {/* Right Specification Column */}
           <article className="min-w-0 space-y-11">
             <header className="border-b border-[var(--line)] pb-7">
-              <p className="mb-3 text-sm text-[var(--sub)]">
+              <nav
+                aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'}
+                className="mb-3 text-sm text-[var(--sub)]"
+              >
                 <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
                   {o.crumb}
                 </Link>
                 {' / '}
-                {copy.crumb}
-              </p>
+                <span aria-current="page">{copy.crumb}</span>
+              </nav>
               <p className="font-mono text-[11.5px] uppercase tracking-wider text-[#6F6F6A]">{copy.kicker}</p>
               <h1 className="mt-2 text-[clamp(26px,3.8vw,38px)] font-semibold leading-[1.16] tracking-[-0.02em] text-[var(--ink)]">
                 {copy.h1}

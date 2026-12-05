@@ -489,6 +489,90 @@ const ALL_EXTRAS: Record<string, OssExtras> = {
       },
     ],
   },
+  firecrawl: {
+    fit: {
+      considerIf: '团队需要把复杂网页直接转为干净 Markdown/JSON 喂给 AI Agent，且愿意按量买 Firecrawl Cloud（$16–$599/月年付）直接用自带浏览器、Agent 与增强反爬代理，或已有运维能扛含 7 个服务的 Compose 栈。',
+      considerIfEn: 'Your AI team needs clean Markdown/JSON scraping and either prefers Firecrawl Cloud ($16–$599/mo annual) for managed Browser, Agent and enhanced anti-bot proxies, or has DevOps capacity for the 7-service Docker stack.',
+      lookElsewhereIf: '只是抓取普通文档/静态站喂 RAG 却不想在服务器上维护 7 容器全栈（纯 Apache-2.0 的 Crawl4AI 单容器轻得多），或者重度依赖 LLM JSON 抽取但未把每页 5 倍积分（1+4）与 403/404 扣费算进预算。',
+      lookElsewhereIfEn: 'You mainly crawl standard pages for RAG without operating a 7-service stack (Apache-2.0 Crawl4AI runs in a single container), or expect heavy JSON extraction without budgeting for 5x credits/page (1+4) and 403/404 billing.',
+      confirmed: true,
+    },
+    comparisons: [
+      {
+        otherId: 'crawl4ai',
+        heading: 'Firecrawl 对比 Crawl4AI：7 容器 AGPL 抓取栈还是单容器 Apache-2.0？',
+        headingEn: 'Firecrawl vs Crawl4AI: 7-service AGPL stack vs single-container Apache-2.0',
+        pickThis: '需要 Firecrawl Cloud 独占托管 Browser、Agent 与增强反爬代理，或用官方 Search / Monitor / 开箱 JSON 抽取时选 Firecrawl。',
+        pickThisEn: 'Pick Firecrawl when you want managed Cloud Browser, Agent, enhanced anti-bot proxies, Search or Monitor checks without building your own proxy pool.',
+        pickOther: '打算私有化自建、要求宽松 Apache-2.0 无传染协议与单容器低运维，或云端抓静态/轻反爬站且拒绝失败扣费时选 Crawl4AI。',
+        pickOtherEn: 'Pick Crawl4AI when self-hosting under permissive Apache-2.0 with 1 container, or when Cloud plain/browser credit rates ($8.33–$82.50/mo annual) and 0-fee failed calls beat Firecrawl.',
+        confirmed: true,
+      },
+    ],
+  },
+  crawl4ai: {
+    fit: {
+      considerIf: '想要纯 Apache-2.0 无传染协议且只需单个 Docker 容器（自带 FastAPI 与调试面板）的 AI 爬虫，或云端按静态 0.1 / 浏览器 0.8 积分精细扣费且失败调用不花钱。',
+      considerIfEn: 'You want a permissive Apache-2.0 AI crawler shipping in a single Docker container with built-in REST APIs, or Cloud billing at 0.1–0.8 credits/page with zero charges on failed scrapes.',
+      lookElsewhereIf: '需要云端独占的托管 Agent、Browser 与全自动抗强反爬代理池（且自建团队不愿自行对接住宅代理），或经常连续抓取重度反爬站导致按 3 积分/页消耗过快。',
+      lookElsewhereIfEn: 'You need turnkey managed Browser, Agent and anti-bot proxies out of the box without managing residential proxy pools, or mostly scrape hard anti-bot targets billed at 3 credits/page on Cloud.',
+      confirmed: true,
+    },
+    comparisons: [
+      {
+        otherId: 'firecrawl',
+        heading: 'Crawl4AI 对比 Firecrawl：宽松单容器开源还是云端反爬与生态更强？',
+        headingEn: 'Crawl4AI vs Firecrawl: permissive single-container OSS vs managed Cloud stack',
+        pickThis: '看重 Apache-2.0 可自由嵌入商业产品、单容器低运维成本，或需要 $8.33/月入门云与失败不扣费规则时选 Crawl4AI。',
+        pickThisEn: 'Pick Crawl4AI for permissive Apache-2.0 embedding, 1-container self-hosting, $8.33/mo annual Starter Cloud, and zero charges on blocked/failed scrapes.',
+        pickOther: '更看重 Firecrawl Cloud 开箱 Browser/Agent 与增强反爬代理，或不想在 0.9.0+ 自建环境里自行搭配外部反爬代理池时选 Firecrawl。',
+        pickOtherEn: 'Pick Firecrawl when Cloud-only Browser, Agent, enhanced anti-bot proxies, Search and Monitor endpoints outweigh Apache-2.0 self-hosting simplicity.',
+        confirmed: true,
+      },
+    ],
+  },
+  openclaw: {
+    fit: {
+      considerIf: '需要 MIT 纯开源、零席位税的自主 AI 助理与多聊天渠道网关，复用团队现有的 Claude Code / Codex CLI 或自带模型接口，并能规范地跑在独立 VPS 或隔离容器内避免越权访问主力开发机。',
+      considerIfEn: 'You want an MIT-licensed autonomous AI assistant and chat gateway with zero seat fees, reusing Claude Code / Codex CLI logins or BYO model keys inside an isolated VPS or container boundary.',
+      lookElsewhereIf: '期望“一个实例共享给互不信任的外部客户或跨部门多租户使用”（官方安全文档明示单网关仅对应单一信任边界）、要求开箱即默认开启沙箱，或完全不接受在沙箱外额外盯紧大模型持续自主调用产生的月度 Token 账单。',
+      lookElsewhereIfEn: 'You expect hostile multi-tenant isolation across untrusted users on one gateway (docs warn one trust boundary per gateway), want sandboxing enabled out of the box, or cannot meter frontier-model API token spend.',
+      confirmed: true,
+    },
+    comparisons: [
+      {
+        otherId: 'n8n',
+        heading: 'OpenClaw 对比 n8n：自主对话式 AI 助理还是固定节点工作流？',
+        headingEn: 'OpenClaw vs n8n: autonomous chat agent vs deterministic workflow DAG',
+        pickThis: '需要 AI 在聊天窗口里自主调用终端工具、读写文件、跨会话决策，且必须采用无商业转售限制与无 SSO 付费墙的纯 MIT 协议时选 OpenClaw（自建只需买隔离 VPS + 自带模型 Token）。',
+        pickThisEn: 'Pick OpenClaw (MIT) when you want an autonomous conversational agent executing tools and multi-step tasks across chat channels with zero seat or sharing license walls.',
+        pickOther: '业务是固定触发器驱动、必须可预测可回放的 API 自动化（如 Webhook 进 CRM 写库发邮件），且需 400+ 现成连接器与可视化审计节点时选 n8n（注意 SUL 协议与 €667/月团队共享门槛）。',
+        pickOtherEn: 'Pick n8n when you need deterministic, replayable webhook/API pipelines across 400+ SaaS integrations—keeping its SUL commercial boundary and €667/mo team-sharing cliff in mind.',
+        confirmed: true,
+      },
+    ],
+  },
+  pipecat: {
+    fit: {
+      considerIf: '工程团队需要宽松 BSD-2-Clause 开源的 Python 语音/多模态 Agent 编排框架（支持随意对接 Deepgram/ElevenLabs/OpenAI），或在 Pipecat Cloud 上以 $0 月租保底 + $0.01/分钟起跑无限并发的 1:1 语音会话。',
+      considerIfEn: 'Your engineers want a permissive BSD-2-Clause Python framework for real-time voice/multimodal pipelines across any STT/LLM/TTS provider, or $0-base unlimited-concurrency hosting on Pipecat Cloud ($0.01/active min + free 1:1 WebRTC voice).',
+      lookElsewhereIf: '希望开箱即用带可视化管理界面的语音客服后台、不想自写 Python 流水线，或者只用低并发 WebRTC 房间且已算过 LiveKit Cloud 的 1k–50k 打包分钟套餐与内置推理计费更省心。',
+      lookElsewhereIfEn: 'You want a no-code voice agent console without writing Python pipelines, or prefer LiveKit Cloud’s bundled 1k/5k/50k-minute Build/Ship/Scale tiers with integrated inference billing.',
+      confirmed: true,
+    },
+    comparisons: [
+      {
+        otherId: 'livekit',
+        heading: 'Pipecat 对比 LiveKit：实时语音 AI 选编排框架还是 WebRTC 传输底座？',
+        headingEn: 'Pipecat vs LiveKit: Python voice orchestration vs WebRTC media transport',
+        pickThis: '核心痛点是把多段流式 STT、LLM、TTS、打断检测与 Daily/Twilio/LiveKit 传输层自由拼成可移植 Python Agent（BSD-2-Clause），且想在云端享受 $0 月租保底与不限并发实例扩展时选 Pipecat。',
+        pickThisEn: 'Pick Pipecat (BSD-2-Clause) for transport-agnostic Python voice agent pipelines with $0 monthly Cloud base fees, unlimited concurrency, and free 1:1 Daily WebRTC voice.',
+        pickOther: '本身就要自建高并发音视频房间/SFU 传输与浏览器录制（Egress），或想用统一 LiveKit Agents SDK + LiveKit Cloud 打包分钟套餐（$0/$50/$500 档，Scale 档起支持 HIPAA/RBAC）时选 LiveKit。',
+        pickOtherEn: 'Pick LiveKit (Apache-2.0) when you need the underlying WebRTC SFU, Egress recording, or LiveKit Cloud’s bundled $0/$50/$500 tiers with built-in HIPAA/RBAC starting at $500/mo Scale.',
+        confirmed: true,
+      },
+    ],
+  },
 };
 
 // 英文详情页在搜索结果里显示的摘要：先说结论（免不免费、什么许可证、要花多少、最要紧的一条注意事项），160 个字符以内。
@@ -509,7 +593,7 @@ const SEARCH_SUMMARY_EN: Record<string, string> = {
   opensourcepos: 'Free under MIT terms plus one rule: the footer credit stays on every page, so no reselling under your own brand. Runs on 512 MB of RAM. No card reader support.',
   tastyigniter: 'Free under MIT. Online ordering and reservations are in the free core; table ordering and dine-in extensions are $49 a year each. It is not a point of sale.',
   livetalking: 'Free under Apache-2.0, commercial use allowed. Videos you publish on video platforms must carry its watermark. Needs a GPU: RTX 3060 or better.',
-  livekit: 'Free under Apache-2.0. A toolkit, not a meeting app. Self-hosting needs a domain and UDP ports 50000-60000. LiveKit Cloud is free to start, then $50 a month.',
+  livekit: 'Apache-2.0 SFU + Agents framework is $0 self-hosted (domain & UDP 50000-60000). Cloud: 5k SFU min free; Agents Build $0 (1k), Ship $50 (5k), Scale $500.',
   openavatarchat: 'The project is Apache-2.0. Two of its models need a license check before commercial use: SenseVoice and one FlashHead component. Needs a GPU or paid APIs.',
   chatwoot: 'MIT core (-ce) is free on 2 cores/4 GB RAM. Roles & branding cost $19/agent/mo; SAML SSO & SLAs need $99 Enterprise. Cloud is free up to 2 agents.',
   zammad: 'Free under AGPL-3.0. Needs 2 cores and 6 GB of RAM, plus 4 GB for Elasticsearch, which search and reports depend on. Hosted plans from €7 per agent a month.',
@@ -528,6 +612,10 @@ const SEARCH_SUMMARY_EN: Record<string, string> = {
   nocodb: 'Free internal self-hosting under SUL 1.0 (unlimited rows & 6 views; 2 workflows/base). Self-hosted SSO/ACL is $24/seat & RLS/Audit $45/seat annual.',
   baserow: 'MIT core is $0 self-hosted with unlimited rows & API calls. Kanban/Excel export need $10/user Premium; RBAC, SSO & Audit Logs are $18/user annual.',
   supabase: 'Apache-2.0 BaaS is $0 self-hosted (zero telemetry), but runs 11 Docker services (4–8 GB RAM) for 1 project. Cloud Pro is $25/mo + $100 PITR/$599 SSO.',
+  firecrawl: 'AGPL-3.0 core is $0 self-hosted (7 Docker services, optional FDB) but omits Cloud Browser/proxies. Cloud starts $16/mo Hobby & $83/mo Standard.',
+  crawl4ai: 'Apache-2.0 single-container crawler is $0 self-hosted. Cloud offers Free $0, Starter $10/mo ($8.33/mo yr) & Builder $99/mo; failed scrapes cost 0 credits.',
+  openclaw: 'MIT autonomous AI agent is $0 to self-host on Node 24/26 or Docker (sandbox off by default). Real budget: est. $5-$29/mo VPS/hosting + BYO LLM tokens.',
+  pipecat: 'BSD-2-Clause voice & multimodal AI framework is $0 self-hosted. Pipecat Cloud has $0 base fee: $0.01/min active (1x), free 1:1 WebRTC voice, BYO STT/LLM/TTS.',
 };
 
 // 英文详情页的标题默认是“Is 项目名 free? Pricing, license and caveats”。名字里已经带 open source 的不适合这么问，在这里单独写。
@@ -542,6 +630,10 @@ const SEARCH_TITLE_EN: Record<string, string> = {
   twenty: 'Twenty CRM pricing & SSO: AGPL-3.0 self-hosted vs Cloud',
   windmill: 'Windmill CE license & pricing: AGPLv3, caps & caveats',
   supabase: 'Supabase self-hosted vs Cloud: pricing, RAM & caveats',
+  firecrawl: 'Firecrawl pricing & self-hosting: AGPL, Docker & Cloud',
+  crawl4ai: 'Crawl4AI pricing & self-hosting: Apache-2.0 & Cloud',
+  openclaw: 'OpenClaw pricing & alternatives: VPS, API costs & risks',
+  pipecat: 'Pipecat pricing & BSD-2 license: Cloud vs self-hosted',
 };
 
 // 英文详情页第一屏的一句价格结论，放在项目简介下面。给有搜索展示和价格查询的前排项目直接作答。
@@ -550,7 +642,7 @@ const PRICE_ANSWER_EN: Record<string, string> = {
   woocommerce: 'The plugin is free, with no platform fee or revenue share. You pay for hosting (Woo estimates $25 to $350 a month) and any paid extensions ($29 to $299 a year each).',
   moodle: 'Free to self-host; you pay for the server. Moodle’s own hosting, MoodleCloud, is about $170 a year for 50 users up to $2,110 for 750, charged in AUD. Selling courses via Stripe starts at the $500 plan.',
   odoo: 'Community is free. Enterprise is $31.10 per user a month on Odoo’s hosting, or $61.00 to run it on your own server, billed yearly ($24.90 and $49.00 for the first 12 months). Light Users are $8.90.',
-  livekit: 'Free to self-host under Apache-2.0; you pay for the servers and bandwidth (plus a 4-CPU, 4 GB instance per concurrent room recording if you run Egress). LiveKit Cloud has a free tier (5,000 participant minutes and 50 GB a month), then starts at $50 a month.',
+  livekit: 'Free to self-host under Apache-2.0; you pay for the servers, bandwidth and 4-CPU/4 GB per concurrent Egress room recorder. On LiveKit Cloud, WebRTC SFU gives 5,000 participant minutes and 50 GB/mo free then starts at $50/mo ($0.0005/min, $0.12/GB), while Voice AI Agents list Build $0/mo (1,000 agent min, 5 concurrent), Ship $50/mo (5,000 agent min, 20 concurrent, $0.01/min overage) and Scale $500/mo (50,000 agent min, up to 600 concurrent, HIPAA & RBAC), plus ~$0.01/min telephony (standard Krisp NC free; Krisp BVC caps at 100/1k/10k min then $0.0012/min). Checked Dec 5, 2026.',
   jupyterhub: 'Free under BSD-3-Clause; you pay only for the Linux server. It needs at least 1 GB of RAM to install, and memory scales as concurrent users × per-user memory limit + 128 MB (estimating 40% to 60% of class size online at once).',
   chatwoot: 'Chatwoot Community (-ce, MIT) is free to self-host on a 2-core / 4 GB RAM minimum (4 cores / 8 GB recommended for production). Chatwoot Enterprise is not free: self-hosted Premium Support is US$19/agent/month (custom branding, roles, agent capacity, Captain AI) and Enterprise is US$99/agent/month (SAML SSO and SLAs), both billed annually. Chatwoot Cloud is free for up to 2 agents, then US$19, US$39 or US$99/agent/month. Prices checked November 9, 2026.',
   medusa: 'The core is free under MIT (self-hosting needs a 2 GB+ RAM host, PostgreSQL and Redis). Managed Medusa Cloud plans start at $29, $99 and $299 a month with no fee on sales volume; staff roles (RBAC) and SSO require an Enterprise plan priced on request.',
@@ -569,6 +661,10 @@ const PRICE_ANSWER_EN: Record<string, string> = {
   nocodb: 'Self-Hosted Community is $0/mo for internal business use under SUL 1.0 (unlimited rows/seats, all 6 views, 2 workflows/base & 2 interfaces/workspace). Self-Hosted Business is $24/editor/mo yearly ($30 monthly; SAML/OIDC SSO & table/field ACLs, Postgres required) and Scale is $45/editor/mo yearly ($54 monthly, 3-seat min; RLS & Audit Logs). Cloud Plus/Business cap at 9 paid seats ($108/$216/mo yearly for unlimited users). Checked Dec 2, 2026.',
   baserow: 'Self-Hosted Open Source (MIT core) is $0/mo forever with unlimited rows, storage and API concurrency. Self-Hosted Premium costs $10/user/mo yearly ($12 monthly; Kanban/Calendar/Timeline views, row comments & Excel/JSON/XML export) and Advanced costs $18/user/mo yearly ($22 monthly; RBAC, field permissions, SAML/OIDC SSO, Audit Logs & free read/comment users). Cloud Free caps at 3,000 rows and 10 concurrent API calls. Checked Dec 2, 2026.',
   supabase: 'Self-hosting is $0 in license fees under Apache-2.0 (zero telemetry), requiring a 2-core / 4 GB RAM minimum (8 GB+ recommended, ~$24–$48/mo VPS) for its 11-container single-project stack. Cloud Free is $0 (pauses after 7d inactive); Pro starts at $25/mo (includes $10 Micro 1 GB compute credit) plus $10/mo Custom Domain, $100+/mo PITR and $60/drain Log Drains, while Dashboard SSO & SOC2 start at $599/mo on Team. Checked Dec 2, 2026.',
+  firecrawl: 'Self-hosting Firecrawl core is $0 under AGPL-3.0, requiring a 7-service Docker Compose stack (playwright-service, api, redis, rabbitmq, nuq-postgres and optional foundationdb/init; est. $24–$96/mo VPS) and omitting Cloud-only Agent, Browser, Alexandria and enhanced anti-bot proxies. Firecrawl Cloud offers Free $0/mo (1,000 credits), Hobby $16/mo annual ($19 monthly; 5k credits, $5/1k extra), Standard $83/mo annual ($99 monthly; 100k credits, $5/2k extra), Growth $333/mo annual ($399 monthly; 500k credits, $5/2.5k extra) and Scale $599/mo annual ($749 monthly; 1M credits, $5/5k extra); JSON/Question extraction adds +4 credits/page (5x burn) and SSO requires Enterprise. Checked Dec 5, 2026.',
+  crawl4ai: 'Self-hosting Crawl4AI is $0 under Apache-2.0 in a single Docker container (0.9.0+ requires CRAWL4AI_API_TOKEN; est. $12–$48/mo VPS plus proxies/LLM keys). Managed Crawl4AI Cloud offers Free $0/mo (1,000 credits, 2 concurrent), Starter $8.33/mo annual ($100/yr; $10 monthly; 10k credits, $1.00/1k extra), Builder $82.50/mo annual ($990/yr; $99 monthly; 125k credits, $0.79/1k extra) and Scale $415.83/mo annual ($4,990/yr; $499 monthly; 750k credits, $0.67/1k extra), billing 0.1 cr plain HTML, 0.8 cr real browser, 3 cr hard anti-bot and 0 cr on failed calls. Checked Dec 5, 2026.',
+  openclaw: 'OpenClaw itself is 100% free ($0 software license) under the MIT License with zero seat paywalls or Cloud subscriptions. Real monthly spend comes from runtime isolation and LLM inference (BuilderStack estimates, not official OpenClaw quotes): an isolated Linux VPS (est. $5–$24/mo) or third-party one-click hosting (est. $9–$29/mo)—because Docker sandboxing defaults OFF and single gateways share one trust boundary—plus BYO model API keys or Claude Code/Codex CLI logins ($0 with local Ollama, est. $50–$300+/mo for heavy continuous frontier-model loops). Checked Dec 5, 2026.',
+  pipecat: 'Self-hosting the BSD-2-Clause Pipecat Python framework costs $0 in license fees beyond your server, WebRTC/SIP transport and BYO STT/LLM/TTS API keys. Managed Pipecat Cloud (by Daily) charges $0/mo base fee with unlimited concurrency: $0.01/active min on agent-1x (0.5 vCPU/1 GB), $0.02/min on agent-2x, $0.03/min on agent-3x, plus $0.0005–$0.0015/min for always-on warm reserved instances, $0 free 1:1 Daily WebRTC voice, free Krisp VIVA up to 10k active min/mo ($0.0015/min after), ~$0.018/min Daily PSTN and BYO STT/LLM/TTS APIs. Checked Dec 5, 2026.',
 };
 
 export function ossSearchSummaryEn(id: string): string | undefined {

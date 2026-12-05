@@ -17,13 +17,13 @@ export function ossVsHubMetadata(lang: Language): Metadata {
     '/oss/vs/',
     lang === 'en'
       ? {
-          title: 'Open-Source vs SaaS Comparisons & TCO Calculators',
+          title: 'Open-Source & SaaS Comparisons & TCO Calculators',
           description:
-            'Primary-source comparisons of open-source software vs commercial SaaS: pricing tiers, license traps, RAM sizing, and seat calculators.',
+            'Primary-source comparisons of open-source and commercial cloud stacks: pricing tiers, license traps, RAM sizing, and TCO calculators.',
         }
       : {
-          title: '开源软件对比与成本试算',
-          description: '一线核对开源软件与商业 SaaS 的许可证差异、自建门槛、坐席定价拐点与成本计算器。',
+          title: '开源与商业云对比及成本试算',
+          description: '一线核对开源方案与商业云/SaaS 的许可证差异、自建门槛、用量拐点与成本计算器。',
         }
   );
 }

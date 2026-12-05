@@ -542,7 +542,7 @@ test('S2-04: schema integrity — pageGraph defines #organization/#website, arti
 test('S2-05: llms-full.txt carries the paywall matrix, n8n telemetry and calculator deep links while staying compact', () => {
   const full = buildLlmsFullTxt();
   const bytes = Buffer.byteLength(full, 'utf8');
-  assert.ok(bytes >= 20_000 && bytes <= 55_000, `llms-full.txt is ${bytes} bytes (expected 20k–55k)`);
+  assert.ok(bytes >= 20_000 && bytes <= 68_000, `llms-full.txt is ${bytes} bytes (expected 20k–68k)`);
 
   assert.match(full, /\| Tool \| License \| Locked in ee\/ \| Min Stack \| Self-Hosted Paid Floor \| Source \|/);
   for (const tool of ['| n8n |', '| Zammad |', '| Windmill |']) {
@@ -554,6 +554,11 @@ test('S2-05: llms-full.txt carries the paywall matrix, n8n telemetry and calcula
   assert.match(full, /395(\.1)? MB/, 'n8n idle working-set telemetry missing');
   assert.match(full, /491 MB/, 'n8n peak working-set telemetry missing');
   assert.match(full, /505 MB/, 'n8n private-commit telemetry missing');
+  assert.match(full, /### Firecrawl[\s\S]*?- \*\*Price\*\*:[^\n]*\$16\/mo/, 'llms-full.txt must retain Firecrawl Cloud pricing');
+  assert.match(full, /### Crawl4AI[\s\S]*?- \*\*Price\*\*:[^\n]*\$10\/mo/, 'llms-full.txt must retain Crawl4AI Cloud pricing');
+  assert.match(full, /### OpenClaw[\s\S]*?- \*\*Price\*\*:[^\n]*\$5-\$29\/mo/, 'llms-full.txt must retain OpenClaw VPS estimate');
+  assert.match(full, /### Pipecat[\s\S]*?- \*\*Price\*\*:[^\n]*\$0\.01\/min/, 'llms-full.txt must retain Pipecat Cloud rate');
+  assert.match(full, /### LiveKit[\s\S]*?- \*\*Price\*\*:[^\n]*Scale \$500/, 'llms-full.txt must retain LiveKit Agents tiers');
   assert.ok(full.includes('https://dceniac.com/oss/vs/n8n-vs-activepieces/#tco-section'));
   for (const slug of ossVsSlugs()) {
     assert.ok(full.includes(`https://dceniac.com/oss/vs/${slug}/#tco-section`), `missing TCO deep link for ${slug}`);
@@ -823,9 +828,9 @@ test('GEO-08: Batch-3 B-Pack projects (nocodb, baserow, supabase) enforce primar
   assert.match(supabase.facts.caveats.detailEn!, /single project/i);
 });
 
-test('S2-06: all 148 sitemap entries (74 EN + 74 ZH) emit lastModified derived from data', () => {
+test('S2-06: all 164 sitemap entries (82 EN + 82 ZH) emit lastModified derived from data', () => {
   const entries = sitemap();
-  assert.equal(entries.length, 148, `expected 148 sitemap URLs (74 EN + 74 ZH), got ${entries.length}`);
+  assert.equal(entries.length, 164, `expected 164 sitemap URLs (82 EN + 82 ZH), got ${entries.length}`);
   const urls = new Set(entries.map((e) => e.url));
   assert.equal(urls.size, entries.length, 'sitemap URLs must be unique');
   for (const e of entries) {
@@ -857,5 +862,253 @@ test('SEO-LOOP-01: Top-3 Batch 1 targets (chatwoot, windmill, twenty) satisfy SE
     assert.ok(summary.length >= 55 && summary.length <= 158, `${id} summary out of 55-158 range (${summary.length}): ${summary}`);
     assert.ok(priceAnswer.length >= 100, `${id} priceAnswer too short`);
     assertNoCjk({ title, summary, priceAnswer }, `${id} SEO-LOOP-01`);
+  }
+});
+
+test('BS-07: Batch-4 calculators (firecrawl-vs-crawl4ai, pipecat-vs-livekit) enforce exact 2026 crossovers, presets, boundaries, copyText & zero CJK in EN', () => {
+  const comboFlags = (keys: string[]) => {
+    const out: Record<string, boolean>[] = [];
+    for (let mask = 0; mask < (1 << keys.length); mask++) {
+      const obj: Record<string, boolean> = {};
+      keys.forEach((k, i) => {
+        obj[k] = Boolean((mask >> i) & 1);
+      });
+      out.push(obj);
+    }
+    return out;
+  };
+
+  for (const lang of ['en', 'zh'] as const) {
+    const suffix = lang === 'zh' ? '/月' : '/mo';
+    const expectedUrlPrefix = lang === 'zh' ? 'https://dceniac.com/zh/oss/vs/' : 'https://dceniac.com/oss/vs/';
+
+    // 1) Firecrawl vs Crawl4AI
+    const fcView = ossVsComparison('firecrawl-vs-crawl4ai', lang)!;
+    assert.ok(fcView, 'firecrawl-vs-crawl4ai must exist');
+    assert.equal(fcView.checkedAt, '2026-12-05');
+    assert.equal(fcView.stickyCtaSponsored, false);
+    assert.equal(fcView.left.ctaSponsored, false);
+    assert.equal(fcView.right.ctaSponsored, false);
+    assert.deepEqual(fcView.calc.toggles.map((t) => t.key), ['selfhost', 'jsonExtract', 'annual', 'enterpriseSso']);
+
+    // 12k standard Cloud annual: Firecrawl Hobby+PAYG $51 vs Crawl4AI Starter $8.33 => Crawl4AI saves $42.67/mo
+    const cloud12 = evaluateVsCalculator('firecrawl-vs-crawl4ai', 12, { selfhost: false, jsonExtract: false, annual: true, enterpriseSso: false }, lang);
+    assert.equal(cloud12.bars[0].costLabel, `$51${suffix}`);
+    assert.equal(cloud12.bars[1].costLabel, `$8.33${suffix}`);
+    assert.ok(cloud12.deltaText.includes('Crawl4AI') && cloud12.deltaText.includes('$42.67'), cloud12.deltaText);
+    assert.ok(cloud12.copyText.includes(`${expectedUrlPrefix}firecrawl-vs-crawl4ai/`) && cloud12.copyText.includes('$51') && cloud12.copyText.includes('$8.33'), cloud12.copyText);
+
+    // 100k standard Cloud annual: Firecrawl Standard $83 vs Crawl4AI Starter+PAYG $78.33 => Crawl4AI saves $4.67/mo
+    const cloud100Ann = evaluateVsCalculator('firecrawl-vs-crawl4ai', 100, { selfhost: false, jsonExtract: false, annual: true, enterpriseSso: false }, lang);
+    assert.equal(cloud100Ann.bars[0].costLabel, `$83${suffix}`);
+    assert.equal(cloud100Ann.bars[1].costLabel, `$78.33${suffix}`);
+    assert.ok(cloud100Ann.deltaText.includes('Crawl4AI') && cloud100Ann.deltaText.includes('$4.67'), cloud100Ann.deltaText);
+
+    // 120k standard Cloud annual: Firecrawl Standard+PAYG $133 vs Crawl4AI Builder $82.50 => Crawl4AI saves $50.50/mo
+    const cloud120Ann = evaluateVsCalculator('firecrawl-vs-crawl4ai', 120, { selfhost: false, jsonExtract: false, annual: true, enterpriseSso: false }, lang);
+    assert.equal(cloud120Ann.bars[0].costLabel, `$133${suffix}`);
+    assert.equal(cloud120Ann.bars[1].costLabel, `$82.50${suffix}`);
+    assert.ok(cloud120Ann.deltaText.includes('Crawl4AI') && cloud120Ann.deltaText.includes('$50.50'), cloud120Ann.deltaText);
+
+    // 100k standard Cloud monthly: Firecrawl $99 vs Crawl4AI Starter+PAYG $80 => Crawl4AI saves $19/mo
+    const cloud100Mo = evaluateVsCalculator('firecrawl-vs-crawl4ai', 100, { selfhost: false, jsonExtract: false, annual: false, enterpriseSso: false }, lang);
+    assert.equal(cloud100Mo.bars[0].costLabel, `$99${suffix}`);
+    assert.equal(cloud100Mo.bars[1].costLabel, `$80${suffix}`);
+    assert.ok(cloud100Mo.deltaText.includes('Crawl4AI') && cloud100Mo.deltaText.includes('$19'), cloud100Mo.deltaText);
+
+    // 100k JSON / hard sites annual: Firecrawl Growth $333 vs Crawl4AI Builder+PAYG $220.75 => Crawl4AI saves $112.25/mo
+    const cloud100Json = evaluateVsCalculator('firecrawl-vs-crawl4ai', 100, { selfhost: false, jsonExtract: true, annual: true, enterpriseSso: false }, lang);
+    assert.equal(cloud100Json.bars[0].costLabel, `$333${suffix}`);
+    assert.equal(cloud100Json.bars[1].costLabel, `$220.75${suffix}`);
+    assert.ok(cloud100Json.deltaText.includes('Crawl4AI') && cloud100Json.deltaText.includes('$112.25'), cloud100Json.deltaText);
+
+    // 500k max JSON annual overage: Firecrawl 2.5M cr ($599 + 300*$5 = $2,099) vs Crawl4AI 1.5M cr ($415.83 + 750*$0.67 = $918.33)
+    const cloud500Json = evaluateVsCalculator('firecrawl-vs-crawl4ai', 500, { selfhost: false, jsonExtract: true, annual: true, enterpriseSso: false }, lang);
+    assert.equal(cloud500Json.bars[0].costLabel, `$2,099${suffix}`);
+    assert.equal(cloud500Json.bars[1].costLabel, `$918.33${suffix}`);
+
+    // Cloud Enterprise SSO => custom quote (percent = 0)
+    const fcSso = evaluateVsCalculator('firecrawl-vs-crawl4ai', 100, { selfhost: false, jsonExtract: false, annual: true, enterpriseSso: true }, lang);
+    assert.equal(fcSso.bars[0].percent, 0);
+    assert.equal(fcSso.bars[1].percent, 0);
+    assert.match(fcSso.bars[0].costLabel, /Enterprise/);
+
+    // Self-hosted: Firecrawl $48 vs Crawl4AI $24 at 100k; $96 vs $48 at 250k
+    const fcSelf = evaluateVsCalculator('firecrawl-vs-crawl4ai', 100, { selfhost: true, jsonExtract: false, annual: true, enterpriseSso: false }, lang);
+    assert.equal(fcSelf.bars[0].costLabel, lang === 'zh' ? '~$48/月 (VPS)' : '~$48/mo (VPS)');
+    assert.equal(fcSelf.bars[1].costLabel, lang === 'zh' ? '~$24/月 (VPS)' : '~$24/mo (VPS)');
+    assert.ok(fcSelf.deltaText.includes('$24'), fcSelf.deltaText);
+
+    const fcSelf250 = evaluateVsCalculator('firecrawl-vs-crawl4ai', 250, { selfhost: true, jsonExtract: false, annual: true, enterpriseSso: false }, lang);
+    assert.equal(fcSelf250.bars[0].costLabel, lang === 'zh' ? '~$96/月 (VPS)' : '~$96/mo (VPS)');
+    assert.equal(fcSelf250.bars[1].costLabel, lang === 'zh' ? '~$48/月 (VPS)' : '~$48/mo (VPS)');
+
+    // 2) Pipecat vs LiveKit
+    const pcView = ossVsComparison('pipecat-vs-livekit', lang)!;
+    assert.ok(pcView, 'pipecat-vs-livekit must exist');
+    assert.equal(pcView.checkedAt, '2026-12-05');
+    assert.equal(pcView.stickyCtaSponsored, false);
+    assert.equal(pcView.left.ctaSponsored, false);
+    assert.equal(pcView.right.ctaSponsored, false);
+    assert.deepEqual(pcView.calc.toggles.map((t) => t.key), ['selfhost', 'video', 'telephony', 'hipaaRbac']);
+
+    // 1k voice only: Pipecat $10 vs LiveKit Build $0 => LiveKit saves $10
+    const pc1k = evaluateVsCalculator('pipecat-vs-livekit', 1, { selfhost: false, video: false, telephony: false, hipaaRbac: false }, lang);
+    assert.equal(pc1k.bars[0].costLabel, `$10${suffix}`);
+    assert.equal(pc1k.bars[1].costLabel, `$0${suffix}`);
+    assert.ok(pc1k.deltaText.includes('LiveKit') && pc1k.deltaText.includes('$10'), pc1k.deltaText);
+
+    // 3k voice only: Pipecat $30 vs LiveKit Ship $52.40 ($50 + 2k*0.0012 BVC) => Pipecat saves $22.40
+    const pc3k = evaluateVsCalculator('pipecat-vs-livekit', 3, { selfhost: false, video: false, telephony: false, hipaaRbac: false }, lang);
+    assert.equal(pc3k.bars[0].costLabel, `$30${suffix}`);
+    assert.equal(pc3k.bars[1].costLabel, `$52.40${suffix}`);
+    assert.ok(pc3k.deltaText.includes('Pipecat') && pc3k.deltaText.includes('$22.40'), pc3k.deltaText);
+
+    // 10k voice only: Pipecat $100 vs LiveKit Ship $110.80 ($50 + 5k*0.01 + 9k*0.0012 BVC) => Pipecat saves $10.80
+    const pc10k = evaluateVsCalculator('pipecat-vs-livekit', 10, { selfhost: false, video: false, telephony: false, hipaaRbac: false }, lang);
+    assert.equal(pc10k.bars[0].costLabel, `$100${suffix}`);
+    assert.equal(pc10k.bars[1].costLabel, `$110.80${suffix}`);
+    assert.ok(pc10k.deltaText.includes('Pipecat') && pc10k.deltaText.includes('$10.80'), pc10k.deltaText);
+
+    // 10k video: Pipecat $240 vs LiveKit Ship $110.80
+    const pc10kVideo = evaluateVsCalculator('pipecat-vs-livekit', 10, { selfhost: false, video: true, telephony: false, hipaaRbac: false }, lang);
+    assert.equal(pc10kVideo.bars[0].costLabel, `$240${suffix}`);
+    assert.equal(pc10kVideo.bars[1].costLabel, `$110.80${suffix}`);
+
+    // 50k PSTN phone agents: Pipecat $1,460 vs LiveKit Scale $1,048 ($500 + $500 tel + $48 BVC) => LiveKit saves $412
+    const pc50kTel = evaluateVsCalculator('pipecat-vs-livekit', 50, { selfhost: false, video: false, telephony: true, hipaaRbac: false }, lang);
+    assert.equal(pc50kTel.bars[0].costLabel, `$1,460${suffix}`);
+    assert.equal(pc50kTel.bars[1].costLabel, `$1,048${suffix}`);
+    assert.ok(pc50kTel.deltaText.includes('LiveKit') && pc50kTel.deltaText.includes('$412'), pc50kTel.deltaText);
+    assert.ok(pc50kTel.copyText.includes(`${expectedUrlPrefix}pipecat-vs-livekit/`) && pc50kTel.copyText.includes('$1,460') && pc50kTel.copyText.includes('$1,048'), pc50kTel.copyText);
+
+    // 50k HIPAA & RBAC: Pipecat Enterprise quote vs LiveKit Scale $548 ($500 + $48 BVC)
+    const pcHipaa = evaluateVsCalculator('pipecat-vs-livekit', 50, { selfhost: false, video: false, telephony: false, hipaaRbac: true }, lang);
+    assert.equal(pcHipaa.bars[0].percent, 0);
+    assert.match(pcHipaa.bars[0].costLabel, /Enterprise/);
+    assert.equal(pcHipaa.bars[1].costLabel, `$548${suffix}`);
+
+    // Self-hosted + cloud toggles: never prints unpriced toggles as included in copyText
+    const pcSelfCombo = evaluateVsCalculator('pipecat-vs-livekit', 10, { selfhost: true, video: true, telephony: true, hipaaRbac: true }, lang);
+    assert.equal(pcSelfCombo.bars[0].costLabel, lang === 'zh' ? '~$30/月 (算力)' : '~$30/mo (compute)');
+    assert.equal(pcSelfCombo.bars[1].costLabel, lang === 'zh' ? '~$40/月 (主机)' : '~$40/mo (infra)');
+    assert.match(pcSelfCombo.copyText, lang === 'zh' ? /纯基础算力/ : /compute only/);
+
+    // Sweep every preset and every toggle combination at min & max
+    for (const [view, expectedSlug] of [
+      [fcView, 'firecrawl-vs-crawl4ai'],
+      [pcView, 'pipecat-vs-livekit'],
+    ] as const) {
+      const keys = view.calc.toggles.map((t) => t.key);
+      for (const preset of view.calc.presets) {
+        const res = evaluateVsCalculator(expectedSlug, preset.sliderValue, preset.toggles, lang);
+        assert.ok(res.copyText.includes(`${expectedUrlPrefix}${expectedSlug}/`), res.copyText);
+        if (lang === 'en') assertNoCjk(res, `${expectedSlug} preset ${preset.id}`);
+      }
+      for (const val of [view.calc.min, view.calc.max]) {
+        for (const toggles of comboFlags(keys)) {
+          const res = evaluateVsCalculator(expectedSlug, val, toggles, lang);
+          for (const bar of res.bars) {
+            assert.ok(Number.isFinite(bar.percent) && (bar.percent === 0 || (bar.percent >= 6 && bar.percent <= 100)));
+            assert.ok(!/NaN|Infinity|undefined/.test(`${bar.costLabel} ${bar.note}`));
+          }
+          assert.ok(!/NaN|Infinity|undefined/.test(`${res.deltaText} ${res.copyText}`));
+          if (lang === 'zh') {
+            assert.ok(!/\d+k\b/i.test(`${res.sliderFormatted} ${res.copyText}`), `ZH leaked English k unit: ${res.copyText}`);
+          } else {
+            assertNoCjk(res, `${expectedSlug} sweep val=${val}`);
+          }
+        }
+      }
+    }
+
+    if (lang === 'en') {
+      assertNoCjk(fcView, 'firecrawl-vs-crawl4ai EN view');
+      assertNoCjk(pcView, 'pipecat-vs-livekit EN view');
+    }
+  }
+
+  assert.equal(ossVsPairForProject('firecrawl', 'en')?.slug, 'firecrawl-vs-crawl4ai');
+  assert.equal(ossVsPairForProject('crawl4ai', 'en')?.slug, 'firecrawl-vs-crawl4ai');
+  assert.equal(ossVsPairForProject('pipecat', 'en')?.slug, 'pipecat-vs-livekit');
+  assert.equal(ossVsPairForProject('livekit', 'en')?.slug, 'pipecat-vs-livekit');
+});
+
+test('GEO-09: Batch-4 projects (firecrawl, crawl4ai, openclaw, pipecat) + synced livekit enforce guardrails & clean metadata', () => {
+  const PUBLIC_DIR = path.resolve(SRC_DIR, '../public');
+  assert.ok(OSS_USES.some((u) => u.id === 'ai-crawling'));
+  assert.ok(OSS_USES.some((u) => u.id === 'ai-agents'));
+
+  for (const id of ['firecrawl', 'crawl4ai', 'openclaw', 'pipecat', 'livekit'] as const) {
+    const project = ossProject(id)!;
+    assert.ok(project, `${id} must exist in OSS_PROJECTS`);
+    assert.equal(project.confirmed, true);
+    assert.equal(project.checkedAt, '2026-12-05');
+    assert.ok(project.logo && existsSync(path.join(PUBLIC_DIR, project.logo.replace(/^\//, ''))), `missing logo on disk for ${id}`);
+
+    const title = ossSearchTitleEn(id, project.name);
+    const fullTitle = `${title} — BuilderStack`;
+    const summary = ossSearchSummaryEn(id)!;
+    const priceAnswer = ossPriceAnswerEn(id)!;
+    assert.ok(fullTitle.length >= 20 && fullTitle.length <= 74, `${id} fullTitle out of 20-74 range (${fullTitle.length}): ${fullTitle}`);
+    assert.ok(summary && summary.length <= 158, `${id} SEARCH_SUMMARY_EN missing or >158 chars (${summary?.length})`);
+    assert.ok(priceAnswer && priceAnswer.length >= 100, `${id} PRICE_ANSWER_EN missing or <100 chars`);
+    assertNoCjk({ title, summary, priceAnswer }, `${id} EN search metadata`);
+    assertNoCjk(
+      {
+        whatEn: project.whatEn,
+        commercialEn: project.facts.commercial.detailEn,
+        deployEn: project.facts.deploy.detailEn,
+        costEn: project.facts.cost.detailEn,
+        caveatsEn: project.facts.caveats.detailEn,
+      },
+      `${id} EN facts`,
+    );
+  }
+
+  const firecrawl = ossProject('firecrawl')!;
+  assert.equal(firecrawl.use, 'ai-crawling');
+  assert.match(firecrawl.facts.commercial.detailEn!, /AGPL-3\.0/);
+  assert.match(firecrawl.facts.deploy.detailEn!, /NUQ_BACKEND=fdb/);
+  assert.match(firecrawl.facts.cost.detailEn!, /\$83\/mo/);
+
+  const crawl4ai = ossProject('crawl4ai')!;
+  assert.equal(crawl4ai.use, 'ai-crawling');
+  assert.match(crawl4ai.facts.commercial.detailEn!, /Apache-2\.0/);
+  assert.match(crawl4ai.facts.deploy.detailEn!, /CRAWL4AI_API_TOKEN/);
+  assert.match(crawl4ai.facts.cost.detailEn!, /\$8\.33\/mo/);
+  assert.equal(ossExtras('crawl4ai').comparisons?.[0]?.otherId, 'firecrawl');
+
+  const openclaw = ossProject('openclaw')!;
+  assert.equal(openclaw.use, 'ai-agents');
+  assert.match(openclaw.facts.commercial.detailEn!, /MIT License/);
+  assert.match(openclaw.facts.deploy.detailEn!, /OFF by default/i);
+
+  const pipecat = ossProject('pipecat')!;
+  assert.equal(pipecat.use, 'ai-agents');
+  assert.match(pipecat.facts.commercial.detailEn!, /BSD-2-Clause/);
+  assert.match(pipecat.facts.cost.detailEn!, /\$0\.01\/active min/);
+  assert.equal(ossExtras('pipecat').comparisons?.[0]?.otherId, 'livekit');
+});
+
+test('GEO-10: Navbar dynamic counts & VS Hub VS_HUB_VISUALS stay 100% synced with ossVsSlugs()', async () => {
+  const { readFileSync } = await import('node:fs');
+
+  const rootShellSource = readFileSync(path.join(SRC_DIR, 'components/RootShell.tsx'), 'utf8');
+  assert.match(rootShellSource, /ossVsSlugs\(\)\.length/, 'RootShell.tsx must derive comparisons count from ossVsSlugs()');
+  assert.match(rootShellSource, /guideSummaries\('en'\)\.length/, 'RootShell.tsx must derive guides count from guideSummaries()');
+
+  const navbarSource = readFileSync(path.join(SRC_DIR, 'components/Navbar.tsx'), 'utf8');
+  assert.match(navbarSource, /navCounts\.comparisons/, 'Navbar.tsx must consume dynamic navCounts.comparisons');
+  assert.match(navbarSource, /navCounts\.guides/, 'Navbar.tsx must consume dynamic navCounts.guides');
+
+  const hubSource = readFileSync(path.join(SRC_DIR, 'components/OssVsHubPage.tsx'), 'utf8');
+  const visualBlock = hubSource.split('const VS_HUB_VISUALS')[1]?.split('interface SpotlightItem')[0] ?? '';
+  for (const slug of ossVsSlugs()) {
+    assert.ok(visualBlock.includes(`'${slug}':`), `VS_HUB_VISUALS in OssVsHubPage.tsx is missing entry for ${slug}`);
+  }
+  for (const m of visualBlock.matchAll(/(primaryPct|baselinePct):\s*(\d+)/g)) {
+    const val = Number(m[2]);
+    assert.ok(val >= 1 && val <= 100, `VS_HUB_VISUALS ${m[1]} out of 1..100 range: ${val}`);
   }
 });

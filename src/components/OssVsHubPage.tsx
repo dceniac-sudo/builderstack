@@ -35,12 +35,12 @@ interface VsHubVisual {
   verdictPill: BilingualText;
   nuance: BilingualText;
   deltaBadge: BilingualText;
-  ossLabel: BilingualText;
-  ossPrice: BilingualText;
-  ossPct: number;
-  saasLabel: BilingualText;
-  saasPrice: BilingualText;
-  saasPct: number;
+  primaryLabel: BilingualText;
+  primaryPrice: BilingualText;
+  primaryPct: number;
+  baselineLabel: BilingualText;
+  baselinePrice: BilingualText;
+  baselinePct: number;
   trapNote: BilingualText;
 }
 
@@ -55,12 +55,12 @@ const VS_HUB_VISUALS: Record<string, VsHubVisual> = {
       zh: '勿用开源 cal.diy 跑团队生产环境',
     },
     deltaBadge: { en: '-25% Teams', zh: 'Teams 省 25%' },
-    ossLabel: { en: 'Cal.com Cloud', zh: 'Cal.com 托管云' },
-    ossPrice: { en: '$12/seat · $0 solo', zh: '$12/席 · 个人 $0' },
-    ossPct: 75,
-    saasLabel: { en: 'Calendly Teams / Ent', zh: 'Calendly Teams / 企业版' },
-    saasPrice: { en: '$16/seat · $15k SSO', zh: '$16/席 · SSO 保底 $15k' },
-    saasPct: 100,
+    primaryLabel: { en: 'Cal.com Cloud', zh: 'Cal.com 托管云' },
+    primaryPrice: { en: '$12/seat · $0 solo', zh: '$12/席 · 个人 $0' },
+    primaryPct: 75,
+    baselineLabel: { en: 'Calendly Teams / Ent', zh: 'Calendly Teams / 企业版' },
+    baselinePrice: { en: '$16/seat · $15k SSO', zh: '$16/席 · SSO 保底 $15k' },
+    baselinePct: 100,
     trapNote: {
       en: '$15k/yr Calendly Enterprise SSO floor',
       zh: 'Calendly 企业版 SAML SSO 约 $15k/年保底',
@@ -76,12 +76,12 @@ const VS_HUB_VISUALS: Record<string, VsHubVisual> = {
       zh: '重度自建代码流水线仍建议选 n8n',
     },
     deltaBadge: { en: '-72% Team SSO', zh: '团队 SSO 省 72%' },
-    ossLabel: { en: 'Activepieces Team', zh: 'Activepieces 团队版' },
-    ossPrice: { en: '$200/mo · 25 seats', zh: '$200/月 · 含 25 席' },
-    ossPct: 28,
-    saasLabel: { en: 'n8n Business (SUL)', zh: 'n8n Business (SUL)' },
-    saasPrice: { en: '€667/mo SSO wall', zh: '€667/月 门槛' },
-    saasPct: 100,
+    primaryLabel: { en: 'Activepieces Team', zh: 'Activepieces 团队版' },
+    primaryPrice: { en: '$200/mo · 25 seats', zh: '$200/月 · 含 25 席' },
+    primaryPct: 28,
+    baselineLabel: { en: 'n8n Business (SUL)', zh: 'n8n Business (SUL)' },
+    baselinePrice: { en: '€667/mo SSO wall', zh: '€667/月 门槛' },
+    baselinePct: 100,
     trapNote: {
       en: 'MIT core + $200/mo 25-seat Team SSO (ee/) vs n8n SUL Business',
       zh: 'MIT 开源核心 + $200/月 25 席团队 SSO 对比 n8n Business',
@@ -97,12 +97,12 @@ const VS_HUB_VISUALS: Record<string, VsHubVisual> = {
       zh: '自建仍依赖 S3 与 Tinybird 外部服务',
     },
     deltaBadge: { en: '~50% lower', zh: '约省一半' },
-    ossLabel: { en: 'Papermark Cloud', zh: 'Papermark 托管云' },
-    ossPrice: { en: '€24–99/mo', zh: '€24–99/月' },
-    ossPct: 48,
-    saasLabel: { en: 'DocSend Std–Adv', zh: 'DocSend 标准–高级版' },
-    saasPrice: { en: '$45–180+/mo', zh: '$45–180+/月' },
-    saasPct: 100,
+    primaryLabel: { en: 'Papermark Cloud', zh: 'Papermark 托管云' },
+    primaryPrice: { en: '€24–99/mo', zh: '€24–99/月' },
+    primaryPct: 48,
+    baselineLabel: { en: 'DocSend Std–Adv', zh: 'DocSend 标准–高级版' },
+    baselinePrice: { en: '$45–180+/mo', zh: '$45–180+/月' },
+    baselinePct: 100,
     trapNote: {
       en: 'Undercuts DocSend sharply on custom domains & data rooms',
       zh: '自定义域名与数据室档位大幅低于 DocSend',
@@ -118,12 +118,12 @@ const VS_HUB_VISUALS: Record<string, VsHubVisual> = {
       zh: '需 8 GB 内存 · SAML SSO 门槛 $2,500/月',
     },
     deltaBadge: { en: '$0 seat tax', zh: '零终端席位税' },
-    ossLabel: { en: 'Appsmith CE (8 GB)', zh: 'Appsmith CE (8 GB)' },
-    ossPrice: { en: '$0/user self-host', zh: '$0/人 开源自建' },
-    ossPct: 10,
-    saasLabel: { en: 'Retool Team / Biz', zh: 'Retool 按终端人数' },
-    saasPrice: { en: '$5–15/end-user', zh: '$5–15/终端用户' },
-    saasPct: 100,
+    primaryLabel: { en: 'Appsmith CE (8 GB)', zh: 'Appsmith CE (8 GB)' },
+    primaryPrice: { en: '$0/user self-host', zh: '$0/人 开源自建' },
+    primaryPct: 10,
+    baselineLabel: { en: 'Retool Team / Biz', zh: 'Retool 按终端人数' },
+    baselinePrice: { en: '$5–15/end-user', zh: '$5–15/终端用户' },
+    baselinePct: 100,
     trapNote: {
       en: 'No per-end-user SaaS tax on standard self-hosted CE',
       zh: '标准内网工具自建免按终端使用者人数缴费',
@@ -139,12 +139,12 @@ const VS_HUB_VISUALS: Record<string, VsHubVisual> = {
       zh: 'Saleor 自建无企业级 RBAC/SSO 收费墙',
     },
     deltaBadge: { en: '-81% Cloud', zh: '托管云省 81%' },
-    ossLabel: { en: 'Medusa Cloud', zh: 'Medusa Cloud' },
-    ossPrice: { en: '$29–299/mo', zh: '$29–299/月' },
-    ossPct: 19,
-    saasLabel: { en: 'Saleor Cloud', zh: 'Saleor Cloud' },
-    saasPrice: { en: '$1,599/mo + 0.8%', zh: '$1,599/月 + 0.8%' },
-    saasPct: 100,
+    primaryLabel: { en: 'Medusa Cloud', zh: 'Medusa Cloud' },
+    primaryPrice: { en: '$29–299/mo', zh: '$29–299/月' },
+    primaryPct: 19,
+    baselineLabel: { en: 'Saleor Cloud', zh: 'Saleor Cloud' },
+    baselinePrice: { en: '$1,599/mo + 0.8%', zh: '$1,599/月 + 0.8%' },
+    baselinePct: 100,
     trapNote: {
       en: '+0.8% GMV surcharge on Saleor Cloud tier',
       zh: 'Saleor Cloud 另含 +0.8% 交易额抽佣',
@@ -160,12 +160,12 @@ const VS_HUB_VISUALS: Record<string, VsHubVisual> = {
       zh: '$6–15 小鸡即可无限探针与白标状态页',
     },
     deltaBadge: { en: '-94% WL', zh: '白标省 94%' },
-    ossLabel: { en: 'Uptime Kuma (MIT)', zh: 'Uptime Kuma (MIT)' },
-    ossPrice: { en: '$6–15/mo VPS', zh: '$6–15/月 VPS' },
-    ossPct: 7,
-    saasLabel: { en: 'Better Stack (WL/SSO)', zh: 'Better Stack (去标/SSO)' },
-    saasPrice: { en: '$29/u + $208/mo', zh: '$29/人 + $208/月' },
-    saasPct: 100,
+    primaryLabel: { en: 'Uptime Kuma (MIT)', zh: 'Uptime Kuma (MIT)' },
+    primaryPrice: { en: '$6–15/mo VPS', zh: '$6–15/月 VPS' },
+    primaryPct: 7,
+    baselineLabel: { en: 'Better Stack (WL/SSO)', zh: 'Better Stack (去标/SSO)' },
+    baselinePrice: { en: '$29/u + $208/mo', zh: '$29/人 + $208/月' },
+    baselinePct: 100,
     trapNote: {
       en: '$208/mo each to remove branding or gate status-page SSO',
       zh: '去品牌白标或状态页 SSO 各需额外 $208/月',
@@ -181,12 +181,12 @@ const VS_HUB_VISUALS: Record<string, VsHubVisual> = {
       zh: '单 Postgres 架构，免费含 ≤10 人 OAuth SSO',
     },
     deltaBadge: { en: 'Free ≤10 SSO', zh: '≤10 席免费 SSO' },
-    ossLabel: { en: 'Windmill CE (≤10 SSO)', zh: 'Windmill CE (≤10 SSO)' },
-    ossPrice: { en: '$0 CE / $120+ EE', zh: '$0 社区 / $120+ 企业' },
-    ossPct: 18,
-    saasLabel: { en: 'n8n Business (SSO)', zh: 'n8n Business (SSO)' },
-    saasPrice: { en: '€667/mo Biz', zh: '€667/月 商业版' },
-    saasPct: 100,
+    primaryLabel: { en: 'Windmill CE (≤10 SSO)', zh: 'Windmill CE (≤10 SSO)' },
+    primaryPrice: { en: '$0 CE / $120+ EE', zh: '$0 社区 / $120+ 企业' },
+    primaryPct: 18,
+    baselineLabel: { en: 'n8n Business (SSO)', zh: 'n8n Business (SSO)' },
+    baselinePrice: { en: '€667/mo Biz', zh: '€667/月 商业版' },
+    baselinePct: 100,
     trapNote: {
       en: 'n8n locks workflow sharing & SSO behind €667/mo Business',
       zh: 'n8n 将团队共享与 SSO 锁在 €667/月 Business 档',
@@ -202,12 +202,12 @@ const VS_HUB_VISUALS: Record<string, VsHubVisual> = {
       zh: 'NocoDB 免费 6 视图；Baserow MIT + $18/人 SSO',
     },
     deltaBadge: { en: 'Use-case split', zh: '按场景分流' },
-    ossLabel: { en: 'Baserow (MIT + EE)', zh: 'Baserow (MIT + EE)' },
-    ossPrice: { en: '$0 MIT · $10–18/u', zh: '$0 MIT · $10–18/人' },
-    ossPct: 44,
-    saasLabel: { en: 'NocoDB (SUL + EE)', zh: 'NocoDB (SUL + EE)' },
-    saasPrice: { en: '$0 CE · $24–45/u', zh: '$0 社区 · $24–45/人' },
-    saasPct: 82,
+    primaryLabel: { en: 'Baserow (MIT + EE)', zh: 'Baserow (MIT + EE)' },
+    primaryPrice: { en: '$0 MIT · $10–18/u', zh: '$0 MIT · $10–18/人' },
+    primaryPct: 44,
+    baselineLabel: { en: 'NocoDB (SUL + EE)', zh: 'NocoDB (SUL + EE)' },
+    baselinePrice: { en: '$0 CE · $24–45/u', zh: '$0 社区 · $24–45/人' },
+    baselinePct: 82,
     trapNote: {
       en: '9-seat Cloud cap on NocoDB; Baserow bundles RBAC/SSO/Audit at $18/u',
       zh: 'NocoDB 云端限 9 席；Baserow $18/人含 RBAC、SSO 与审计',
@@ -223,15 +223,57 @@ const VS_HUB_VISUALS: Record<string, VsHubVisual> = {
       zh: '整条流水线计 1 次执行 vs 按每步 Action 扣费',
     },
     deltaBadge: { en: '-92% at 50k', zh: '5万步省 92%' },
-    ossLabel: { en: 'n8n (1-run exec)', zh: 'n8n (按整条执行计费)' },
-    ossPrice: { en: '$24 VPS / €50 Cloud', zh: '$24 VPS / €50 云' },
-    ossPct: 8,
-    saasLabel: { en: 'Zapier (50k tasks)', zh: 'Zapier (5万步/月)' },
-    saasPrice: { en: '$289–399/mo', zh: '$289–399/月' },
-    saasPct: 100,
+    primaryLabel: { en: 'n8n (1-run exec)', zh: 'n8n (按整条执行计费)' },
+    primaryPrice: { en: '$24 VPS / €50 Cloud', zh: '$24 VPS / €50 云' },
+    primaryPct: 8,
+    baselineLabel: { en: 'Zapier (50k tasks)', zh: 'Zapier (5万步/月)' },
+    baselinePrice: { en: '$289–399/mo', zh: '$289–399/月' },
+    baselinePct: 100,
     trapNote: {
       en: 'Zapier Team ($69–169) undercuts n8n Business (€667) for low-vol SAML',
       zh: '低频跑量但刚需 SAML SSO 时 Zapier Team ($69–169) 更省',
+    },
+  },
+  'firecrawl-vs-crawl4ai': {
+    leftIcon: { type: 'img', src: '/oss/logos/firecrawl.png' },
+    rightIcon: { type: 'img', src: '/oss/logos/crawl4ai.png' },
+    verdictTone: 'warn',
+    verdictPill: { en: 'Split: Crawl4AI TCO / FC Proxies', zh: '分流：算账 Crawl4AI / 强反爬 FC' },
+    nuance: {
+      en: '7-svc Compose vs 1-container Apache-2.0',
+      zh: '7服务 Compose 对比 Apache 单容器',
+    },
+    deltaBadge: { en: '-84% at 12k ann', zh: '1.2万页省 84%' },
+    primaryLabel: { en: 'Crawl4AI (12k ann)', zh: 'Crawl4AI (1.2万页年付)' },
+    primaryPrice: { en: '$8.33/mo · $0 OSS', zh: '$8.33/月 · $0 自建' },
+    primaryPct: 16,
+    baselineLabel: { en: 'Firecrawl (12k PAYG)', zh: 'Firecrawl (1.2万页加购)' },
+    baselinePrice: { en: '$51/mo · 7-svc OSS', zh: '$51/月 · 7服务自建' },
+    baselinePct: 100,
+    trapNote: {
+      en: '12k browser pages annual ($8.33 vs $51); JSON bills 5 cr/page on FC',
+      zh: '1.2万页浏览器年付 $8.33 对 $51；Firecrawl JSON 扣 5 分/页',
+    },
+  },
+  'pipecat-vs-livekit': {
+    leftIcon: { type: 'img', src: '/oss/logos/pipecat.png' },
+    rightIcon: { type: 'img', src: '/oss/logos/livekit.png' },
+    verdictTone: 'warn',
+    verdictPill: { en: 'Split: Spiky Pipecat / PSTN LK', zh: '分流：高并发 Pipecat / 电话 LK' },
+    nuance: {
+      en: '$0 base unlimited conc vs 5/20 conc caps',
+      zh: '零月租不限并发 对比 5/20 路并发上限',
+    },
+    deltaBadge: { en: '-43% at 3k voice', zh: '3千分省 43%' },
+    primaryLabel: { en: 'Pipecat Cloud (3k)', zh: 'Pipecat Cloud (3千分)' },
+    primaryPrice: { en: '$30/mo · 0 conc cap', zh: '$30/月 · 不限并发' },
+    primaryPct: 57,
+    baselineLabel: { en: 'LiveKit Ship (3k+BVC)', zh: 'LiveKit Ship (3千分+BVC)' },
+    baselinePrice: { en: '$52.40/mo · 20 conc', zh: '$52.40/月 · 限20并发' },
+    baselinePct: 100,
+    trapNote: {
+      en: '3k voice benchmark ($30 vs $52.40); LiveKit PSTN saves $412/mo at 50k',
+      zh: '3千分语音 $30 对 $52.40；5万分电话 LiveKit 省 $412/月',
     },
   },
 };
@@ -435,13 +477,16 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
         <section className="studio-hero-bg studio-dot-fade relative overflow-hidden border-b border-[var(--line)] py-10 sm:py-14">
           <div className="relative mx-auto grid w-full max-w-[1160px] grid-cols-1 items-center gap-8 px-5 sm:px-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-11">
             <div>
-              <p className="mb-3.5 text-[12.5px] text-[var(--muted)]">
+              <nav
+                aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'}
+                className="mb-3.5 text-[12.5px] text-[var(--muted)]"
+              >
                 <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
                   {o.crumb}
                 </Link>
                 {' / '}
-                <span>{t.nav.comparisons}</span>
-              </p>
+                <span aria-current="page">{t.nav.comparisons}</span>
+              </nav>
 
               <div className="inline-flex items-center gap-2 rounded-md border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-[#92400E]">
                 <span aria-hidden="true" className="dot-status h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
@@ -635,7 +680,7 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
             </div>
 
             <span className="font-mono text-[11.5px] text-[var(--muted)]">
-              {isZh ? '比例条对比开源入场成本与 SaaS 付费墙' : 'Proportional bars compare entry vs paywall floor'}
+              {isZh ? '比例条对比典型场景月度成本' : 'Proportional bars compare benchmark monthly costs'}
             </span>
           </div>
 
@@ -677,12 +722,12 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
                   const v = VS_HUB_VISUALS[p.slug];
                   const isSplit = v?.verdictTone === 'warn';
                   const pillVariant = isSplit ? 'warn' : 'good';
-                  const ossName = v ? v.ossLabel[lang] : p.leftName;
-                  const ossPrice = v ? v.ossPrice[lang] : p.pricingHighlight;
-                  const ossPct = v ? v.ossPct : 35;
-                  const saasName = v ? v.saasLabel[lang] : p.rightName;
-                  const saasPrice = v ? v.saasPrice[lang] : '';
-                  const saasPct = v ? v.saasPct : 100;
+                  const primaryName = v ? v.primaryLabel[lang] : p.leftName;
+                  const primaryPrice = v ? v.primaryPrice[lang] : p.pricingHighlight;
+                  const primaryPct = v ? v.primaryPct : 35;
+                  const baselineName = v ? v.baselineLabel[lang] : p.rightName;
+                  const baselinePrice = v ? v.baselinePrice[lang] : '';
+                  const baselinePct = v ? v.baselinePct : 100;
 
                   return (
                     <tr
@@ -699,7 +744,7 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
                           className="flex min-w-0 items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
                         >
                           {v ? (
-                            <PairLogos left={v.leftIcon} right={v.rightIcon} />
+                            <PairLogos left={v.leftIcon} right={v.rightIcon} eager />
                           ) : (
                             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[7px] border border-[var(--line)] bg-[var(--wash)] font-mono text-[11px] font-semibold text-[var(--sub)]">
                               VS
@@ -738,9 +783,9 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
                           <div className="grid gap-2">
                             <div>
                               <div className="mb-1 flex items-baseline justify-between gap-2">
-                                <span className="text-[12px] font-semibold text-[var(--ink)]">{ossName}</span>
+                                <span className="text-[12px] font-semibold text-[var(--ink)]">{primaryName}</span>
                                 <span className="font-mono text-[12.5px] font-semibold tabular-nums text-[var(--ink)]">
-                                  {ossPrice}
+                                  {primaryPrice}
                                 </span>
                               </div>
                               <div className="bar-track h-[5px] overflow-hidden rounded-full bg-[#E6E9EF]">
@@ -749,22 +794,22 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
                                     'bar-fill h-full rounded-full',
                                     isSplit ? 'bg-[#D97706]' : 'bg-[#059669]'
                                   )}
-                                  style={{ width: `${ossPct}%` }}
+                                  style={{ width: `${primaryPct}%` }}
                                 />
                               </div>
                             </div>
 
                             <div>
                               <div className="mb-1 flex items-baseline justify-between gap-2">
-                                <span className="text-[12px] text-[var(--muted)]">{saasName}</span>
+                                <span className="text-[12px] text-[var(--muted)]">{baselineName}</span>
                                 <span className="font-mono text-[12px] font-medium tabular-nums text-[var(--muted)]">
-                                  {saasPrice}
+                                  {baselinePrice}
                                 </span>
                               </div>
                               <div className="bar-track h-[5px] overflow-hidden rounded-full bg-[#E6E9EF]">
                                 <div
                                   className="bar-fill h-full rounded-full bg-[#94A3B8]"
-                                  style={{ width: `${saasPct}%` }}
+                                  style={{ width: `${baselinePct}%` }}
                                 />
                               </div>
                             </div>
@@ -831,7 +876,7 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
           <div className="flex flex-wrap items-center justify-between gap-5 rounded-[14px] border border-[#27272A] bg-[#121215] px-7 py-7 text-white">
             <div className="min-w-0 flex-[1_1_320px]">
               <h2 className="text-[20px] font-semibold tracking-[-0.02em]">
-                {isZh ? '需要核对下一组开源 vs SaaS 选型？' : 'Need another OSS vs SaaS cost audit?'}
+                {isZh ? '需要核对下一组开源或商业云选型？' : 'Need another open-source or cloud TCO audit?'}
               </h2>
               <p className="mt-1 text-[14px] text-[#A1A1AA]">{o.ctaBody}</p>
             </div>

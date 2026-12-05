@@ -82,7 +82,7 @@ export function buildLlmsTxt(): string {
   const lines: string[] = [
     '# BuilderStack (dceniac.com)',
     '',
-    `> BuilderStack is an independent commercial evaluation publication covering ${OSS_PROJECTS.length} primary-source verified open-source business software projects, ${vsPairs.length} head-to-head self-hosted vs SaaS TCO comparison workbenches, and ${guides.length} long-form benchmark reports (latest audit: ${latestChecked}). Every review verifies five operational facts from repository LICENSE files, commit history, and official deployment/pricing docs: commercial license boundaries, maintenance status, server/RAM requirements, total cost of ownership vs SaaS pricing, and production pitfalls.`,
+    `> BuilderStack is an independent commercial evaluation publication covering ${OSS_PROJECTS.length} primary-source verified open-source business software projects, ${vsPairs.length} head-to-head open-source & cloud TCO comparison workbenches, and ${guides.length} long-form benchmark reports (latest audit: ${latestChecked}). Every review verifies five operational facts from repository LICENSE files, commit history, and official deployment/pricing docs: commercial license boundaries, maintenance status, server/RAM requirements, total cost of ownership vs commercial cloud/SaaS pricing, and production pitfalls.`,
     '',
     '## Core Hubs & Methodology',
     '',
@@ -90,7 +90,7 @@ export function buildLlmsTxt(): string {
     `- [Engineering Benchmark Guides](${SITE_URL}/guides/): Long-form primary-source open-core paywall matrices and hands-on self-hosting RAM benchmarks.`,
     `- [Verification Methodology, AI Boundary & Commercial Disclosure](${SITE_URL}/about/): Primary-source 5-check audit rules, human confirmation & AI boundary policy, affiliate firewall, and official entity channels.`,
     `- [All Open-Source Categories](${SITE_URL}/oss/): Browse ${OSS_PROJECTS.length} verified open-source projects by use case and industry.`,
-    `- [Head-to-Head Comparisons & TCO Calculators](${SITE_URL}/oss/vs/): Interactive TCO calculators, primary-source audit matrices, and license comparisons across ${vsPairs.length} open-source vs SaaS pairs.`,
+    `- [Head-to-Head Comparisons & TCO Calculators](${SITE_URL}/oss/vs/): Interactive TCO calculators, primary-source audit matrices, and license comparisons across ${vsPairs.length} open-source & commercial cloud pairs.`,
     `- [RSS Feed](${SITE_URL}/rss.xml): Subscribe to new benchmark reports, license audits, and TCO updates.`,
     `- [Full Primary-Source Reference](${SITE_URL}/llms-full.txt): Compact citation-ready dataset: flagship paywall matrix and n8n telemetry tables, ${vsPairs.length} TCO snapshots, and ${OSS_PROJECTS.length} project audit dossiers with primary source URLs.`,
     '',
@@ -100,7 +100,7 @@ export function buildLlmsTxt(): string {
       (g) => `- [${g.title}](${SITE_URL}${g.href}) (${g.docId} · ${g.sampleLabel} · Updated ${g.updatedAt}): ${g.subtitle}`
     ),
     '',
-    '## Head-to-Head Open-Source vs SaaS Comparisons',
+    '## Head-to-Head Open-Source & Cloud Comparisons',
     '',
     ...vsPairs.map(
       (v) => `- [${v.title}](${SITE_URL}${v.href}): ${v.subtitle} (${v.pricingHighlight}; checked ${v.checkedAt}).`
@@ -250,7 +250,7 @@ export function buildLlmsFullTxt(): string {
     lines.push(...guideBlock(full));
   }
 
-  lines.push('---', '', `## Part 1: Head-to-Head Open-Source vs SaaS TCO Snapshots (${vsPairs.length})`, '');
+  lines.push('---', '', `## Part 1: Head-to-Head Open-Source & Cloud TCO Snapshots (${vsPairs.length})`, '');
 
   for (const summary of vsPairs) {
     const full = ossVsComparison(summary.slug, 'en');
@@ -288,7 +288,11 @@ export function buildLlmsFullTxt(): string {
 
     lines.push(`### ${name} — ${SITE_URL}/oss/${p.id}/`);
     lines.push(`- ${useLabel} · Checked ${p.checkedAt}${p.handsOn ? ' · Hands-on' : ''} · Repo: ${p.repoUrl}`);
-    lines.push(priceAnswer ? `- **Price**: ${tighten(priceAnswer, 138)}` : `- **What**: ${tighten(p.whatEn, 135)}`);
+    lines.push(
+      priceAnswer
+        ? `- **Price**: ${ossSearchSummaryEn(p.id) ?? tighten(priceAnswer, 240)}`
+        : `- **What**: ${tighten(p.whatEn, 135)}`
+    );
     if (!priceAnswer && f.cost.detailEn) lines.push(`- **Cost & sizing**: ${tighten(f.cost.detailEn, 140)}`);
     lines.push(`- **Commercial (${f.commercial.labelEn})**: ${tighten(f.commercial.detailEn ?? f.commercial.labelEn, 132)}`);
     lines.push(

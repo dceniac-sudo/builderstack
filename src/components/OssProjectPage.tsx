@@ -156,15 +156,22 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
       <Navbar active="industries" />
 
       <main id="main-content" className="mx-auto w-full max-w-[860px] flex-1 px-5 pt-10 sm:px-10 sm:pt-16">
-        <p className="mb-5 text-sm text-[var(--sub)]">
+        <nav
+          aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'}
+          className="mb-5 flex flex-wrap items-center gap-1.5 text-sm text-[var(--sub)]"
+        >
           <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
             {o.crumb}
           </Link>
-          {' / '}
+          <span>/</span>
           <Link href={p.useHref} className="hover:text-[var(--ink)]">
             {p.useLabel}
           </Link>
-        </p>
+          <span>/</span>
+          <span aria-current="page" className="text-[var(--ink)]">
+            {p.name}
+          </span>
+        </nav>
 
         <div className="flex items-center gap-4">
           <OssLogo project={p} size={52} lazy={false} />

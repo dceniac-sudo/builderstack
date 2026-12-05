@@ -75,10 +75,13 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
   };
 
   const handleCopy = () => {
-    navigator.clipboard?.writeText(calcResult.copyText).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1400);
-    });
+    navigator.clipboard
+      ?.writeText(calcResult.copyText)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1400);
+      })
+      .catch(() => {});
   };
 
   const filteredRows = data.matrix.filter((r) => matrixTab === 'all' || r.group === matrixTab);
@@ -156,6 +159,17 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
     icon: 'external' | 'branch' = 'external',
     fullWidth = false
   ) => {
+    if (url.startsWith('#')) {
+      return (
+        <Button asChild variant={variant} className={cn(fullWidth ? 'w-full' : 'flex-1')}>
+          <a href={url}>
+            <span>{label}</span>
+            <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+          </a>
+        </Button>
+      );
+    }
+
     const isInternal = url.startsWith('/');
     const iconNode =
       icon === 'branch' ? (
@@ -225,16 +239,26 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
 
         <CardHeader className="pb-4">
           <div className="flex items-center gap-3">
-            <span
-              className={cn(
-                'grid h-10 w-10 shrink-0 place-items-center rounded-lg border font-mono text-sm font-semibold',
-                side.highlighted
-                  ? 'border-[#141414] bg-[#141414] text-white'
-                  : 'border-[var(--card-border)] bg-white text-[var(--ink)]'
-              )}
-            >
-              {side.monogram}
-            </span>
+            {side.logo ? (
+              <img
+                src={side.logo}
+                alt=""
+                width={40}
+                height={40}
+                className="h-10 w-10 shrink-0 rounded-lg border border-[var(--card-border)] bg-white object-cover"
+              />
+            ) : (
+              <span
+                className={cn(
+                  'grid h-10 w-10 shrink-0 place-items-center rounded-lg border font-mono text-sm font-semibold',
+                  side.highlighted
+                    ? 'border-[#141414] bg-[#141414] text-white'
+                    : 'border-[var(--card-border)] bg-white text-[var(--ink)]'
+                )}
+              >
+                {side.monogram}
+              </span>
+            )}
             <div className="min-w-0">
               <CardTitle as="h2" className="text-[19px] font-bold">
                 {side.name}
@@ -372,7 +396,10 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
         {/* Hero */}
         <section className="dot-fade relative border-b border-[var(--card-border)] bg-white">
           <div className="relative mx-auto w-full max-w-[1040px] px-5 pb-7 pt-7 sm:px-10 sm:pb-8 sm:pt-9">
-            <p className="relative flex flex-wrap items-center gap-2 text-[13px] text-[var(--sub)]">
+            <nav
+              aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'}
+              className="relative flex flex-wrap items-center gap-2 text-[13px] text-[var(--sub)]"
+            >
               <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
                 {o.crumb}
               </Link>
@@ -384,7 +411,11 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
               <Link href={localePath(lang, '/oss/vs/')} className="hover:text-[var(--ink)]">
                 {t.nav.comparisons}
               </Link>
-            </p>
+              <span>/</span>
+              <span aria-current="page" className="text-[var(--ink)]">
+                {data.title}
+              </span>
+            </nav>
 
             <div className="relative mt-3.5">
               <div className="flex flex-wrap items-center gap-2">

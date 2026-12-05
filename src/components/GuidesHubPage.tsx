@@ -49,13 +49,16 @@ export const GuidesHubPage: React.FC<GuidesHubPageProps> = ({ guides }) => {
 
       <main id="main-content" className="mx-auto w-full max-w-[1140px] flex-1 px-6 pb-16 pt-12 sm:px-10 sm:pt-14">
         <div>
-          <p className="mb-4 text-[13px] text-[var(--sub)]">
+          <nav
+            aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'}
+            className="mb-4 text-[13px] text-[var(--sub)]"
+          >
             <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
               {o.crumb}
             </Link>
             {' / '}
-            {t.nav.guides}
-          </p>
+            <span aria-current="page">{t.nav.guides}</span>
+          </nav>
           <Badge variant="outline" className="font-mono text-[11.5px] text-[var(--sub)]">
             <span aria-hidden="true" className="dot-status h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
             {g.hubBadge(guides.length, latestDate)}
