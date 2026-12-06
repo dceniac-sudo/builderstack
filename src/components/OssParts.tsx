@@ -37,6 +37,7 @@ export interface OssProjectView {
   confirmed: boolean;
   compareHref?: string;
   compareLabel?: string;
+  comparePairs?: { href: string; label: string; tag: string }[];
 }
 
 // 用途和行业共用的形状

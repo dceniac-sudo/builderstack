@@ -4111,9 +4111,12 @@ export function ossVsSlugs(): string[] {
   return ALL_VS_RAW.map((x) => x.slug);
 }
 
+export function ossVsPairsForProject(projectId: string, lang: Language): VsComparisonSummary[] {
+  return ALL_VS_RAW.filter((x) => x.linkedProjectIds.includes(projectId)).map((x) => toSummary(x, lang));
+}
+
 export function ossVsPairForProject(projectId: string, lang: Language): VsComparisonSummary | undefined {
-  const raw = ALL_VS_RAW.find((x) => x.linkedProjectIds.includes(projectId));
-  return raw ? toSummary(raw, lang) : undefined;
+  return ossVsPairsForProject(projectId, lang)[0];
 }
 
 export function ossVsSummaries(lang: Language): VsComparisonSummary[] {

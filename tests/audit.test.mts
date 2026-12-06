@@ -21,7 +21,7 @@ registerHooks({
   },
 });
 
-const { evaluateVsCalculator, ossVsComparison, ossVsPairForProject, ossVsSlugs } = await import('@/data/oss-vs');
+const { evaluateVsCalculator, ossVsComparison, ossVsPairForProject, ossVsPairsForProject, ossVsSlugs } = await import('@/data/oss-vs');
 const { OSS_PROJECTS, OSS_USES, ossProject } = await import('@/data/oss');
 const { ossExtras, ossPriceAnswerEn, ossSearchSummaryEn, ossSearchTitleEn } = await import('@/data/oss-extras');
 const { guideArticle, guideSummaries } = await import('@/data/guides');
@@ -1110,5 +1110,51 @@ test('GEO-10: Navbar dynamic counts & VS Hub VS_HUB_VISUALS stay 100% synced wit
   for (const m of visualBlock.matchAll(/(primaryPct|baselinePct):\s*(\d+)/g)) {
     const val = Number(m[2]);
     assert.ok(val >= 1 && val <= 100, `VS_HUB_VISUALS ${m[1]} out of 1..100 range: ${val}`);
+  }
+});
+
+test('SEO-LOOP-02: Plural VS resolution links all n8n pairs, rising titles pass bounds, and starved pages receive contextual peer comparisons', () => {
+  const n8nVsSlugs = ossVsPairsForProject('n8n', 'en').map((v) => v.slug);
+  assert.deepEqual(n8nVsSlugs, ['n8n-vs-activepieces', 'windmill-vs-n8n', 'n8n-vs-zapier']);
+  assert.deepEqual(
+    ossVsPairsForProject('n8n', 'zh').map((v) => v.slug),
+    ['n8n-vs-activepieces', 'windmill-vs-n8n', 'n8n-vs-zapier'],
+  );
+  assert.equal(ossVsPairForProject('n8n', 'en')?.slug, 'n8n-vs-activepieces');
+
+  for (const id of ['directus', 'livekit', 'zammad', 'flagsmith'] as const) {
+    const project = ossProject(id)!;
+    const title = ossSearchTitleEn(id, project.name);
+    const fullTitle = `${title} — BuilderStack`;
+    const summary = ossSearchSummaryEn(id)!;
+    assert.notEqual(title, `Is ${project.name} free? Pricing, license and caveats`, `${id} must have custom search title`);
+    assert.ok(fullTitle.length >= 20 && fullTitle.length <= 74, `${id} full title out of 20-74 range (${fullTitle.length}): ${fullTitle}`);
+    assert.ok(summary.length >= 55 && summary.length <= 158, `${id} summary out of 55-158 range (${summary.length}): ${summary}`);
+    assertNoCjk({ title, summary }, `${id} SEO-LOOP-02`);
+  }
+
+  const n8nGuide = guideArticle('self-hosting-n8n-vps-ram-benchmark', 'en')!;
+  for (const slug of ['n8n-vs-activepieces', 'windmill-vs-n8n', 'n8n-vs-zapier']) {
+    assert.ok(n8nGuide.relatedVsSlugs.includes(slug), `n8n guide missing relatedVsSlugs ${slug}`);
+  }
+  assert.ok(n8nGuide.tcoSection?.quickLinks.some((q) => q.href === '/oss/vs/n8n-vs-zapier/'));
+  assert.ok(n8nGuide.tcoSection?.quickLinks.some((q) => q.href === '/oss/vs/windmill-vs-n8n/'));
+
+  const targetCounts = new Map<string, number>();
+  for (const p of OSS_PROJECTS) {
+    for (const c of ossExtras(p.id).comparisons ?? []) {
+      targetCounts.set(c.otherId, (targetCounts.get(c.otherId) ?? 0) + 1);
+      assertNoCjk(
+        {
+          headingEn: c.headingEn,
+          pickThisEn: c.pickThisEn,
+          pickOtherEn: c.pickOtherEn,
+        },
+        `${p.id}->${c.otherId} comparison EN`,
+      );
+    }
+  }
+  for (const id of ['flagsmith', 'supabase', 'twenty', 'jupyterhub', 'uptime-kuma', 'zammad', 'chatwoot'] as const) {
+    assert.ok((targetCounts.get(id) ?? 0) >= 3, `${id} expected >=3 contextual peer comparison inlinks, got ${targetCounts.get(id) ?? 0}`);
   }
 });

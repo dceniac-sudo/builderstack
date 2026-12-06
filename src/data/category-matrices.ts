@@ -21,6 +21,7 @@ export interface CategoryMatrixView {
   columns: [string, string, string, string, string, string];
   compareHref?: string;
   compareLabel?: string;
+  extraCompares?: { href: string; label: string }[];
   guideHref?: string;
   guideLabel?: string;
   rows: CategoryMatrixRowView[];
@@ -49,6 +50,7 @@ interface CategoryMatrixRaw {
   heading: BilingualText;
   compareHref?: string;
   compareLabel?: BilingualText;
+  extraCompares?: { href: string; label: BilingualText }[];
   guideHref?: string;
   guideLabel?: BilingualText;
   rows: CategoryMatrixRowRaw[];
@@ -65,6 +67,22 @@ const MATRICES: Record<string, CategoryMatrixRaw> = {
       en: 'Open interactive n8n vs Activepieces TCO calculator',
       zh: '打开 n8n vs Activepieces 交互算账台',
     },
+    extraCompares: [
+      {
+        href: '/oss/vs/windmill-vs-n8n/',
+        label: {
+          en: 'Windmill vs n8n TCO & license comparison',
+          zh: 'Windmill vs n8n 许可与算账对比',
+        },
+      },
+      {
+        href: '/oss/vs/n8n-vs-zapier/',
+        label: {
+          en: 'n8n vs Zapier per-task TCO calculator',
+          zh: 'n8n vs Zapier 按步算账器',
+        },
+      },
+    ],
     guideHref: '/guides/self-hosting-n8n-vps-ram-benchmark/',
     guideLabel: {
       en: 'Self-Hosting n8n in Production (2026): Real RAM Limits & Cloud Crossover',
@@ -377,6 +395,7 @@ export function categoryMatrixForUse(useId: string, lang: Language): CategoryMat
     columns,
     compareHref: raw.compareHref,
     compareLabel: raw.compareLabel ? pick(raw.compareLabel) : undefined,
+    extraCompares: raw.extraCompares?.map((c) => ({ href: c.href, label: pick(c.label) })),
     guideHref: raw.guideHref,
     guideLabel: raw.guideLabel ? pick(raw.guideLabel) : undefined,
     rows: raw.rows.map((r) => ({

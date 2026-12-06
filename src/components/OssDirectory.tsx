@@ -345,14 +345,31 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                   {categoryMatrix.heading}
                 </h2>
               </div>
-              {categoryMatrix.compareHref && (
-                <Link
-                  href={localePath(lang, categoryMatrix.compareHref)}
-                  className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--ink)] underline decoration-[#CFCFC9] underline-offset-[3px] hover:decoration-[var(--ink)]"
-                >
-                  <span>{categoryMatrix.compareLabel ?? t.categoryMatrix.compareLink}</span>
-                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-                </Link>
+              {(categoryMatrix.compareHref || (categoryMatrix.extraCompares && categoryMatrix.extraCompares.length > 0)) && (
+                <ul className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-1.5 p-0">
+                  {categoryMatrix.compareHref && (
+                    <li>
+                      <Link
+                        href={localePath(lang, categoryMatrix.compareHref)}
+                        className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--ink)] underline decoration-[#CFCFC9] underline-offset-[3px] hover:decoration-[var(--ink)]"
+                      >
+                        <span>{categoryMatrix.compareLabel ?? t.categoryMatrix.compareLink}</span>
+                        <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                      </Link>
+                    </li>
+                  )}
+                  {categoryMatrix.extraCompares?.map((extra) => (
+                    <li key={extra.href}>
+                      <Link
+                        href={localePath(lang, extra.href)}
+                        className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--ink)] underline decoration-[#CFCFC9] underline-offset-[3px] hover:decoration-[var(--ink)]"
+                      >
+                        <span>{extra.label}</span>
+                        <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
 
@@ -595,17 +612,26 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                                 {o.handsOn}
                               </Badge>
                             )}
-                            {p.compareHref && (
-                              <Link
-                                href={p.compareHref}
-                                onClick={(e) => e.stopPropagation()}
-                                className="inline-flex min-h-[24px] items-center gap-0.5 rounded-md border border-[var(--control-border)] bg-[var(--wash)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--sub)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
-                              >
-                                <span>{o.compareTag}</span>
-                                <span className="sr-only"> — {p.name}</span>
-                                <ArrowRight aria-hidden="true" className="h-2.5 w-2.5" />
-                              </Link>
-                            )}
+                            {(() => {
+                              const pairs =
+                                p.comparePairs && p.comparePairs.length > 0
+                                  ? p.comparePairs
+                                  : p.compareHref && p.compareLabel
+                                    ? [{ href: p.compareHref, label: p.compareLabel, tag: o.compareTag }]
+                                    : [];
+                              return pairs.map((pair) => (
+                                <Link
+                                  key={pair.href}
+                                  href={pair.href}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="inline-flex min-h-[24px] items-center gap-0.5 rounded-md border border-[var(--control-border)] bg-[var(--wash)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--sub)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                                >
+                                  <span>{pairs.length > 1 ? pair.tag : o.compareTag}</span>
+                                  <span className="sr-only"> — {pairs.length > 1 ? pair.label : p.name}</span>
+                                  <ArrowRight aria-hidden="true" className="h-2.5 w-2.5" />
+                                </Link>
+                              ));
+                            })()}
                             {!p.confirmed && <span className="text-xs font-normal text-[var(--sub)]">{o.draft}</span>}
                           </span>
                           <span className={cn('block text-[13px] text-[var(--sub)]', !isOpen && 'truncate')}>{scenario ?? p.what}</span>
@@ -667,11 +693,16 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                             {o.seeSources}
                             <span className="sr-only"> — {p.name}</span>
                           </Link>
-                          {p.compareHref && p.compareLabel && (
-                            <Link href={p.compareHref} className={TEXT_LINK}>
-                              {p.compareLabel}
+                          {(p.comparePairs && p.comparePairs.length > 0
+                            ? p.comparePairs
+                            : p.compareHref && p.compareLabel
+                              ? [{ href: p.compareHref, label: p.compareLabel, tag: o.compareTag }]
+                              : []
+                          ).map((pair) => (
+                            <Link key={pair.href} href={pair.href} className={TEXT_LINK}>
+                              {pair.label}
                             </Link>
-                          )}
+                          ))}
                           {p.homepage && (
                             <a
                               href={p.homepage}

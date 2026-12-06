@@ -197,15 +197,20 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
         )}
 
         <div className="mt-5 flex flex-wrap gap-2.5">
-          {p.compareHref && p.compareLabel && (
-            <Button asChild variant="default">
-              <Link href={p.compareHref}>
+          {(p.comparePairs && p.comparePairs.length > 0
+            ? p.comparePairs
+            : p.compareHref && p.compareLabel
+              ? [{ href: p.compareHref, label: p.compareLabel, tag: o.compareTag }]
+              : []
+          ).map((pair, idx) => (
+            <Button key={pair.href} asChild variant={idx === 0 ? 'default' : 'outline'}>
+              <Link href={pair.href}>
                 <SlidersHorizontal aria-hidden="true" className="h-3.5 w-3.5" />
-                <span>{p.compareLabel}</span>
+                <span>{idx === 0 ? pair.label : `${p.name} ${pair.tag}`}</span>
                 <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
               </Link>
             </Button>
-          )}
+          ))}
           {!p.compareHref && hasInlineCalc && (
             <Button asChild variant="default">
               <a href="#calculator">
@@ -383,24 +388,55 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
           </Link>
         </p>
 
-        {p.compareHref && p.compareLabel && (
-          <Card className="mt-8 bg-[var(--wash)] p-5">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="min-w-0">
-                <div className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--sub)]">
-                  {o.compareHeadToHead}
+        {(() => {
+          const pairs =
+            p.comparePairs && p.comparePairs.length > 0
+              ? p.comparePairs
+              : p.compareHref && p.compareLabel
+                ? [{ href: p.compareHref, label: p.compareLabel, tag: o.compareTag }]
+                : [];
+          if (pairs.length === 0) return null;
+          if (pairs.length === 1) {
+            return (
+              <Card className="mt-8 bg-[var(--wash)] p-5">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--sub)]">
+                      {o.compareHeadToHead}
+                    </div>
+                    <div className="mt-1 text-[17px] font-semibold text-[var(--ink)]">{pairs[0].label}</div>
+                  </div>
+                  <Button asChild>
+                    <Link href={pairs[0].href}>
+                      <span>{o.compareOpenPage}</span>
+                      <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                    </Link>
+                  </Button>
                 </div>
-                <div className="mt-1 text-[17px] font-semibold text-[var(--ink)]">{p.compareLabel}</div>
+              </Card>
+            );
+          }
+          return (
+            <Card className="mt-8 bg-[var(--wash)] p-5">
+              <div className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--sub)]">
+                {o.compareHeadToHead}
               </div>
-              <Button asChild>
-                <Link href={p.compareHref}>
-                  <span>{o.compareOpenPage}</span>
-                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-          </Card>
-        )}
+              <ul className="m-0 mt-3 list-none divide-y divide-[var(--line)] p-0">
+                {pairs.map((pair) => (
+                  <li key={pair.href} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                    <span className="min-w-0 text-[15.5px] font-semibold text-[var(--ink)]">{pair.label}</span>
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={pair.href}>
+                        <span>{o.compareOpenPage}</span>
+                        <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                      </Link>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          );
+        })()}
 
         {lang === 'en' && p.id === 'livekit' && <LiveKitCalculator />}
         {lang === 'en' && p.id === 'chatwoot' && <ChatwootCalculator />}

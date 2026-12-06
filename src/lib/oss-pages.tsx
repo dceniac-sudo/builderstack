@@ -18,7 +18,7 @@ import {
   ossUse,
 } from '@/data/oss';
 import { ossExtras, ossPriceAnswerEn, ossSearchSummaryEn, ossSearchTitleEn } from '@/data/oss-extras';
-import { ossVsPairForProject } from '@/data/oss-vs';
+import { ossVsPairsForProject, type VsComparisonSummary } from '@/data/oss-vs';
 import { categoryMatrixForUse } from '@/data/category-matrices';
 import { guidesForProject, guideSummaries } from '@/data/guides';
 import { localePath, type Language } from '@/lib/i18n-path';
@@ -43,7 +43,12 @@ function factView(fact: OssFact, lang: Language): OssFactView {
 function projectView(p: OssProject, lang: Language): OssProjectView {
   const en = lang === 'en';
   const use = ossUse(p.use);
-  const vsPair = ossVsPairForProject(p.id, lang);
+  const vsPairs = ossVsPairsForProject(p.id, lang);
+  const projectName = en ? p.nameEn ?? p.name : p.name;
+  const compareTagFor = (pair: VsComparisonSummary) => {
+    const other = pair.leftName.toLowerCase() === projectName.toLowerCase() ? pair.rightName : pair.leftName;
+    return en ? `vs ${other}` : `对比 ${other}`;
+  };
   const facts = {} as Record<OssFactKey, OssFactView>;
   (Object.keys(p.facts) as OssFactKey[]).forEach((key) => {
     facts[key] = factView(p.facts[key], lang);
@@ -70,8 +75,12 @@ function projectView(p: OssProject, lang: Language): OssProjectView {
     handsOn: !!p.handsOn,
     checkedAt: p.checkedAt,
     confirmed: p.confirmed,
-    compareHref: vsPair?.href,
-    compareLabel: vsPair?.title,
+    compareHref: vsPairs[0]?.href,
+    compareLabel: vsPairs[0]?.title,
+    comparePairs:
+      vsPairs.length > 0
+        ? vsPairs.map((pair) => ({ href: pair.href, label: pair.title, tag: compareTagFor(pair) }))
+        : undefined,
   };
 }
 

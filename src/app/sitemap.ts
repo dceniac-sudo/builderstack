@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { guideSummaries, guidesForProject } from '@/data/guides';
 import { OSS_INDUSTRIES, OSS_PROJECTS, OSS_USES, ossProjectsOfIndustry, ossProjectsOfUse } from '@/data/oss';
-import { ossVsPairForProject, ossVsSummaries } from '@/data/oss-vs';
+import { ossVsPairsForProject, ossVsSummaries } from '@/data/oss-vs';
 import type { OssProject } from '@/types/oss';
 
 export const dynamic = 'force-static';
@@ -29,7 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const projectUpdatedAt = (p: OssProject): string =>
     latest([
       p.checkedAt,
-      ossVsPairForProject(p.id, 'en')?.checkedAt,
+      ...ossVsPairsForProject(p.id, 'en').map((v) => v.checkedAt),
       ...guidesForProject(p.id, 'en').map((g) => g.updatedAt),
     ]) ?? p.checkedAt;
 
