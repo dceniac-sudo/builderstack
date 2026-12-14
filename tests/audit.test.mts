@@ -22,8 +22,8 @@ registerHooks({
 });
 
 const { evaluateVsCalculator, ossVsComparison, ossVsPairForProject, ossVsPairsForProject, ossVsSlugs } = await import('@/data/oss-vs');
-const { OSS_PROJECTS, OSS_USES, ossProject } = await import('@/data/oss');
-const { ossExtras, ossPriceAnswerEn, ossSearchSummaryEn, ossSearchTitleEn } = await import('@/data/oss-extras');
+const { OSS_PROJECTS, OSS_USES, OSS_INDUSTRIES, ossProject } = await import('@/data/oss');
+const { ossExtras, ossPriceAnswerEn, ossSearchSummaryEn, ossSearchSummaryZh, ossSearchTitleEn, ossSearchTitleZh } = await import('@/data/oss-extras');
 const { guideArticle, guideSummaries } = await import('@/data/guides');
 const { buildLlmsFullTxt, buildLlmsTxt } = await import('@/lib/llms');
 const { buildRssXml } = await import('@/lib/rss');
@@ -1043,7 +1043,12 @@ test('GEO-09: Batch-4 projects (firecrawl, crawl4ai, openclaw, pipecat) + synced
     const project = ossProject(id)!;
     assert.ok(project, `${id} must exist in OSS_PROJECTS`);
     assert.equal(project.confirmed, true);
-    assert.equal(project.checkedAt, '2026-12-05');
+    assert.equal(project.checkedAt, id === 'livekit' ? '2026-12-14' : '2026-12-05');
+    if (id === 'livekit') {
+      assert.match(project.facts.cost.detailEn!, /at least 4 CPUs and 4 GB per Egress instance/);
+      assert.match(project.facts.cost.detailEn!, /Single-track exports need no transcoding/);
+      assert.match(project.facts.cost.detailEn!, /150,000 minutes and 250 GB/);
+    }
     assert.ok(project.logo && existsSync(path.join(PUBLIC_DIR, project.logo.replace(/^\//, ''))), `missing logo on disk for ${id}`);
 
     const title = ossSearchTitleEn(id, project.name);
@@ -1156,5 +1161,41 @@ test('SEO-LOOP-02: Plural VS resolution links all n8n pairs, rising titles pass 
   }
   for (const id of ['flagsmith', 'supabase', 'twenty', 'jupyterhub', 'uptime-kuma', 'zammad', 'chatwoot'] as const) {
     assert.ok((targetCounts.get(id) ?? 0) >= 3, `${id} expected >=3 contextual peer comparison inlinks, got ${targetCounts.get(id) ?? 0}`);
+  }
+});
+
+test('Cal.com and Calendly use graduated annual Teams rates and the annual SSO add-on', () => {
+  for (const lang of ['en', 'zh'] as const) {
+    const price = (seats: number, annual = true, sso = false) =>
+      evaluateVsCalculator('cal-vs-calendly', seats, { annual, sso }, lang);
+    const costs = (result: ReturnType<typeof price>) => result.bars.slice(0, 2).map(b => b.costLabel);
+    assert.deepEqual(costs(price(20)), ['$240/mo', '$320/mo']);
+    assert.deepEqual(costs(price(20, false)), ['$320/mo', '$400/mo']);
+    assert.deepEqual(costs(price(20, true, true)), ['$560/mo', '$380/mo']);
+    assert.match(price(20, true, true).deltaText, /Calendly.*180/);
+    assert.match(price(20, true, true).copyText, /Calendly.*380/);
+    const mixed = price(20, false, true);
+    assert.deepEqual(costs(mixed), ['$740/mo', '$380/mo']);
+    assert.match(mixed.deltaText, /annual|年付/);
+    assert.doesNotMatch(mixed.deltaText, /saves|省/);
+    for (const [count, expected] of [[30, 480], [31, 494.5], [50, 770], [51, 784], [60, 910]]) {
+      const amount = (sso: boolean) => Number(price(count, true, sso).bars[1].costLabel.slice(1, -3).replaceAll(',', ''));
+      assert.equal(amount(false), expected);
+      assert.equal(amount(true), expected + count * 3);
+    }
+  }
+});
+
+test('Chinese project and category metadata stays within the site audit ranges', () => {
+  for (const { id, name, what } of OSS_PROJECTS) {
+    const title = String(pageMetadata('zh', '/oss/' + id + '/', {
+      title: ossSearchTitleZh(id, name), description: what,
+    }).title);
+    assert.ok(title.length >= 10 && title.length <= 42, title);
+    const description = ossSearchSummaryZh(id) ?? what;
+    assert.ok(description.length >= 22 && description.length <= 115, id);
+  }
+  for (const { id, description } of [...OSS_USES, ...OSS_INDUSTRIES]) {
+    assert.ok(description.length >= 22 && description.length <= 115, id);
   }
 });

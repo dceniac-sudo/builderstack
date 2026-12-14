@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 
 // LiveKit 详情页英文版的带宽和账单估算器，放在五件事下面，地址带 #calculator（发 Show HN、Reddit 时直接链到这里）。
 // 2026-11-04 用户看过三个静态版式后定了这一版：紧凑表格 + 三个预设场景 + 一句“哪个更划算”。只在英文页显示。
-// 价格来自 https://livekit.com/pricing（2026-11-04 核对），Egress 的规格来自官方自托管文档，和 oss.ts 里 LiveKit 的成本一项一致；
+// 价格来自 https://livekit.com/pricing（2026-12-14 核对），Egress 的规格来自官方自托管文档，和 oss.ts 里 LiveKit 的成本一项一致；
 // 那边的价格改了，这里要一起改。码率是按最坏情况估的（不开 simulcast、每人收所有人），不是官方数字，页面上写明了。
 // 自建一侧不放流量单价：各家云厂商不一样，给不出有出处的数，所以用 Cloud 的价格当门槛来比。
 
@@ -257,7 +257,7 @@ export const LiveKitCalculator: React.FC = () => {
               <p className="mt-1.5 leading-[1.75] text-[#2E2E2B]">
                 About <b className="tabular-nums">{fmtGb(r.gb)} GB</b> of outbound transfer a month.{' '}
                 {s.rec > 0
-                  ? `Each recorded room needs its own Egress instance (at least 4 CPUs and 4 GB; a full-room recording uses 2 to 6 CPUs), so recording ${plural(s.rec, 'room')} at once takes ${plural(s.rec, 'instance')}.`
+                  ? `This estimate budgets one Egress instance per full-room composite recording. LiveKit recommends at least 4 CPUs and 4 GB per instance. A single worker can handle multiple lighter track exports. In this example, recording ${plural(s.rec, 'room')} at once takes ${plural(s.rec, 'instance')}.`
                   : 'No recording, so no Egress needed.'}
               </p>
             </div>
@@ -323,7 +323,7 @@ export const LiveKitCalculator: React.FC = () => {
         How it’s calculated: server outbound = people × (people − 1) × bitrate for an everyone-on-camera room, (people − 1) × bitrate with one host. Bitrates
         assumed: 1080p 3 Mbps, 720p 1.5 Mbps, audio 0.06 Mbps. Cloud usage is billed as participant minutes, downstream transfer (GB) and transcode minutes, the
         same units as your LiveKit dashboard. Sources:{' '}
-        <a href="https://livekit.com/pricing" target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>LiveKit Cloud pricing</a> (checked 2026-11-04) ·{' '}
+        <a href="https://livekit.com/pricing" target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>LiveKit Cloud pricing</a> (checked 2026-12-14) ·{' '}
         <a href="https://docs.livekit.io/transport/self-hosting/egress/" target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>Self-hosting Egress</a> ·{' '}
         <a href="https://docs.livekit.io/transport/self-hosting/benchmark/" target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>Benchmarks</a>.
       </p>

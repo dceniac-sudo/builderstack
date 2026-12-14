@@ -1,6 +1,21 @@
 import type { OssVerdict } from '@/types/oss';
 import type { Language } from '@/lib/i18n-path';
 
+// Only incremental seats receive the annual Teams volume discount.
+// https://calendly.com/help/choose-the-right-calendly-plan-for-your-team
+function calendlyTeamsMonthly(seats: number, annual: boolean): number {
+  if (!annual) return seats * 20;
+  const tiers = [[30, 16], [50, 14.5], [100, 14], [200, 13.5], [300, 13], [Infinity, 12]];
+  let cost = 0;
+  let previous = 0;
+  for (const [limit, rate] of tiers) {
+    cost += (Math.min(seats, limit) - previous) * rate;
+    if (seats <= limit) break;
+    previous = limit;
+  }
+  return cost;
+}
+
 export interface VsCalcBarView {
   id: string;
   name: string;
@@ -75,49 +90,47 @@ export function evaluateVsCalculator(
       calPlan = zh ? 'Individuals 个人免费' : 'Individuals Free';
       calNote = zh ? '1 人不限预约类型、多日历同步与 Stripe。' : 'Unlimited event types, multiple calendars & Stripe at $0.';
     } else {
-      const rate = annual ? 12 : 15;
+      const rate = annual ? 12 : 16;
       calCost = seats * rate;
       calPlan = zh ? `Teams ($${rate}/人)` : `Teams ($${rate}/u)`;
       calNote = zh ? '含多人轮询排班、联合预约与路由表单。' : 'Round-robin assignments, collective events & routing forms.';
     }
 
-    let clyCost = 0;
-    let clyPlan = '';
-    let clyNote = '';
-    if (sso) {
-      clyCost = seats > 50 ? Math.round((seats / 50) * 1250) : 1250;
-      clyPlan = zh ? 'Enterprise ($15k/年起)' : 'Enterprise ($15k/yr floor)';
-      clyNote = zh
-        ? 'SAML SSO 须签企业年度合同，折合每月约 $1,250 保底（50 席起步）。'
-        : 'SAML SSO & audit logs require ~$15,000/yr Enterprise contract (~50-seat floor).';
-    } else if (seats === 1) {
-      clyCost = annual ? 10 : 12;
-      clyPlan = zh ? `Standard ($${clyCost}/人)` : `Standard ($${clyCost}/u)`;
-      clyNote = zh ? 'Calendly 免费版限 1 种预约类型，对等多类型需升 Standard。' : 'Calendly Free caps at 1 event type; Standard unlocks multiple.';
-    } else {
-      const rate = annual ? 16 : 20;
-      clyCost = seats * rate;
-      clyPlan = zh ? `Teams ($${rate}/席)` : `Teams ($${rate}/seat)`;
-      clyNote = zh ? '团队轮询与 CRM 路由须购买 Teams 档。' : 'Teams tier required for round-robin routing & forms.';
-    }
+    // Calendly documents the SSO add-on for annual Teams only.
+    const mixedBilling = sso && !annual;
+    const solo = seats === 1 && !sso;
+    const clyCost = solo
+      ? (annual ? 10 : 12)
+      : calendlyTeamsMonthly(seats, annual || sso) + (sso ? seats * 3 : 0);
+    const clyPlan = sso
+      ? (zh ? 'Teams 年付 + SSO' : 'Annual Teams + SSO')
+      : solo ? 'Standard' : 'Teams';
+    const clyNote = sso
+      ? (zh ? '年付 Teams 加购 SAML SSO，每席每月加 3 美元。此处未计企业版。'
+          : 'Annual Teams plus $3/seat/month for SAML SSO. Enterprise pricing excluded.')
+      : solo
+        ? (zh ? '免费版仅含一种预约类型。多种类型按 Standard 估算。'
+            : 'Free allows one event type. Standard is modeled for multiple event types.')
+        : annual
+          ? (zh ? '年付前 30 席每席每月 16 美元，第 31–50 席 14.50 美元，第 51–100 席 14 美元。'
+              : 'Annual rates per month: $16 for seats 1–30, $14.50 for 31–50 and $14 for 51–100.')
+          : (zh ? 'Teams 月付每席 20 美元，包含轮询排班。'
+              : 'Monthly Teams costs $20 per seat and includes round-robin scheduling.');
 
     const diyViable = seats === 1 && !sso;
     const diyCost = vps ? 12 : 0;
     const maxVal = Math.max(calCost, clyCost, 120);
     const diff = clyCost - calCost;
 
-    const deltaText =
-      diff > 0
-        ? zh
-          ? `选 Cal.com Cloud 每月省 $${diff.toLocaleString()}（每年省 $${(diff * 12).toLocaleString()}）`
-          : `Save $${diff.toLocaleString()}/mo ($${(diff * 12).toLocaleString()}/yr) on Cal.com Cloud`
-        : diff < 0
-          ? zh
-            ? `此规模 Calendly 企业保底折算低 $${Math.abs(diff).toLocaleString()}/月（需谈约）`
-            : `Calendly Enterprise floor runs ~$${Math.abs(diff).toLocaleString()}/mo lower above ${annual ? 44 : 33} SSO seats`
-          : zh
-            ? '两套方案当前档位月费接近'
-            : 'Monthly baseline is tied';
+    const cheaper = diff > 0 ? 'Cal.com' : 'Calendly';
+    const deltaText = mixedBilling
+      ? (zh ? 'Cal.com 按月付，Calendly 的 SSO 报价需年付。切换到年付可比较差额。'
+          : 'Cal.com is monthly. Calendly SSO requires annual Teams. Select annual billing to compare savings.')
+      : diff === 0
+        ? (zh ? '两套方案月费相同' : 'Monthly costs are equal')
+        : zh
+          ? `${cheaper} 每月省 ${formatUsd(Math.abs(diff))}，12 个月省 ${formatUsd(Math.abs(diff) * 12)}`
+          : `${cheaper} saves ${formatUsd(Math.abs(diff))}/mo (${formatUsd(Math.abs(diff) * 12)} over 12 months)`;
 
     return {
       sliderFormatted: zh ? `${seats} 席位` : `${seats} ${seats === 1 ? 'seat' : 'seats'}`,
@@ -129,17 +142,17 @@ export function evaluateVsCalculator(
           costLabel: `$${calCost.toLocaleString()}/mo`,
           note: calNote,
           percent: Math.max(6, (calCost / maxVal) * 100),
-          dot: 'good',
+          dot: mixedBilling || diff < 0 ? 'caution' : 'good',
           tone: 'ink',
         },
         {
           id: 'cly',
           name: 'Calendly SaaS',
           planBadge: clyPlan,
-          costLabel: sso && seats > 50 ? `~$${clyCost.toLocaleString()}/mo+` : `$${clyCost.toLocaleString()}/mo`,
+          costLabel: `${formatUsd(clyCost)}/mo`,
           note: clyNote,
           percent: Math.max(6, (clyCost / maxVal) * 100),
-          dot: diff > 0 ? 'caution' : 'good',
+          dot: mixedBilling || diff > 0 ? 'caution' : 'good',
           tone: 'muted',
         },
         {
@@ -166,8 +179,8 @@ export function evaluateVsCalculator(
       ],
       deltaText,
       copyText: zh
-        ? `Cal.com 对比 Calendly（${seats} 席，${annual ? '年付' : '月付'}${sso ? '，SAML SSO' : ''}）：Cal.com Cloud $${calCost}/月 对 Calendly $${clyCost}/月 — ${deltaText}。https://dceniac.com/zh/oss/vs/cal-vs-calendly/`
-        : `Cal.com vs Calendly (${seats} seats, ${annual ? 'annual' : 'monthly'}${sso ? ', SAML SSO' : ''}): Cal.com Cloud $${calCost}/mo vs Calendly $${clyCost}/mo — ${deltaText}. https://dceniac.com/oss/vs/cal-vs-calendly/`,
+        ? `${seats} 席，Cal.com ${calPlan}（${annual ? '年付' : '月付'}）${formatUsd(calCost)}/月，Calendly ${clyPlan}${sso ? '' : annual ? '（年付）' : '（月付）'}${formatUsd(clyCost)}/月。${deltaText} https://dceniac.com/zh/oss/vs/cal-vs-calendly/`
+        : `${seats} ${seats === 1 ? 'seat' : 'seats'}. Cal.com ${calPlan} (${annual ? 'annual' : 'monthly'}) ${formatUsd(calCost)}/mo. Calendly ${clyPlan}${sso ? '' : annual ? ' (annual)' : ' (monthly)'} ${formatUsd(clyCost)}/mo. ${deltaText} https://dceniac.com/oss/vs/cal-vs-calendly/`,
     };
   }
 

@@ -194,24 +194,24 @@ const ALL_VS_RAW: VsPairRaw[] = [
     slug: 'cal-vs-calendly',
     categoryId: 'scheduling',
     categoryLabel: { en: 'Scheduling', zh: '预约排期' },
-    checkedAt: '2026-11-15',
+    checkedAt: '2026-12-14',
     metaTitle: {
       en: 'Cal.com vs Calendly: Pricing, cal.diy Trap & SSO Math',
       zh: 'Cal.com 对比 Calendly：定价与自建',
     },
     metaDescription: {
-      en: 'Side-by-side audit of Cal.com vs Calendly in Nov 2026: $0 solo vs 1 event type, $12 vs $16/seat Teams, why MIT cal.diy excludes Teams/SSO, and SSO break-even.',
-      zh: '2026年11月实测 Cal.com 与 Calendly 定价、MIT 仓库 cal.diy 自建限制，以及 Teams 到企业 SSO 坐席成本分界线。',
+      en: 'Cal.com vs Calendly pricing for solo users and teams. Compare annual seat discounts, the SAML SSO add-on and the limits of self-hosting cal.diy.',
+      zh: '用团队人数试算 Cal.com 与 Calendly 的预约成本。对比年付阶梯价、SAML 单点登录加购费和 cal.diy 自建限制。',
     },
     title: { en: 'Cal.com vs Calendly', zh: 'Cal.com 对比 Calendly' },
     subtitle: {
-      en: 'Cal.com Cloud costs less across solo ($0 unlimited) and standard Teams ($12 vs $16/seat), and beats Calendly’s ~$15k/yr Enterprise SSO floor up to 44 seats — just do not count on MIT cal.diy for team self-hosting.',
-      zh: 'Cal.com 托管云在个人版（$0 不限类型）、常规 Teams（年付 $12 对 $16/席）及 44 席以内的企业 SSO 场景均更省；但别指望靠开源 cal.diy 免费跑团队生产环境。',
+      en: 'At 20 seats billed annually, Cal.com Teams costs $240 a month and Calendly Teams costs $320. With SAML SSO, the order reverses. Calendly Teams with the add-on costs $380 versus $560 on Cal.com Organizations.',
+      zh: '20 人团队按年付费，Cal.com Teams 每月 240 美元，Calendly Teams 每月 320 美元。需要 SAML 单点登录时，Calendly Teams 加购后每月 380 美元，低于 Cal.com Organizations 的 560 美元。',
     },
-    winnerTag: { en: 'Solo, Teams & <45 SSO: Cal.com', zh: '个人/Teams及44席内SSO选 Cal.com' },
-    pricingHighlight: { en: '$0 solo · $12 vs $16 Teams · $15k Calendly SSO floor', zh: '个人 $0 · Teams $12 对 $16 · SSO 门槛' },
+    winnerTag: { en: 'Cal.com for Teams, Calendly for annual SSO', zh: '常规团队选 Cal.com，年付 SSO 选 Calendly' },
+    pricingHighlight: { en: 'Annual Teams at 20 seats · $12 vs $16 per seat', zh: '年付 20 席每月 $12 对 $16/席' },
     starsBadge: 'calcom/cal.diy · 50,053 ★ MIT',
-    stickyWinnerBadge: { en: 'Cheaper on Teams & 1–44 SSO seats', zh: '常规 Teams 与 44 席内 SSO 更省' },
+    stickyWinnerBadge: { en: 'Cal.com for standard Teams', zh: '常规团队选 Cal.com' },
     stickyCtaLabel: { en: 'Check Cal.com Cloud', zh: '查看 Cal.com 方案' },
     stickyCtaUrl: 'https://cal.com/pricing',
     stickyCtaSponsored: false,
@@ -222,7 +222,7 @@ const ALL_VS_RAW: VsPairRaw[] = [
       monogram: 'Cal',
       projectId: 'cal-com',
       highlighted: true,
-      winnerBadge: { en: 'Winner: Teams & <45 SSO seats', zh: '常规 Teams 与 44 席内 SSO 胜出' },
+      winnerBadge: { en: 'Lower base Teams price', zh: '常规团队版费用较低' },
       tagline: { en: 'Open-core Cloud + MIT personal repo (cal.diy)', zh: '开放核心托管云 + MIT 个人仓库 (cal.diy)' },
       pricePills: {
         en: ['Solo $0 unlimited', 'Teams $12/u', 'Org SSO $28/u'],
@@ -230,14 +230,14 @@ const ALL_VS_RAW: VsPairRaw[] = [
       },
       chooseIf: {
         en: [
-          'You want unlimited solo event types, multiple calendars & workflows for $0/month.',
-          'Your multi-seat team needs round-robin & routing forms ($12/u vs Calendly $16 at any headcount).',
-          'You need SAML SSO for up to 44 seats without a $15,000/yr contract floor.',
+          'You want multiple booking links and calendars on a free individual plan.',
+          'Your team needs round-robin scheduling and routing forms at $12 per user per month billed annually.',
+          'You need SAML SSO with monthly billing and can budget $37 per user.',
         ],
         zh: [
-          '需要免费个人版就支持不限预约类型、多日历与自动化 Workflows。',
-          '多人团队需要轮询排班和路由表单（年付 $12/人，任意席位数均低于 Calendly $16）。',
-          '44 席以内想按人头自助开通 SAML SSO，不愿签每年 1.5 万美元保底合同。',
+          '个人需要免费使用多种预约链接和多个日历。',
+          '团队需要轮询排班和路由表单，按年付费每人每月 12 美元。',
+          '需要按月购买 SAML 单点登录，预算为每人每月 37 美元。',
         ],
       },
       watchOut: {
@@ -254,8 +254,8 @@ const ALL_VS_RAW: VsPairRaw[] = [
       secondaryLabel: { en: 'cal.diy repo', zh: 'cal.diy 仓库' },
       secondaryUrl: 'https://github.com/calcom/cal.diy',
       disclosure: {
-        en: 'Standard reference link (no affiliate tracking) · Checked against cal.com/pricing (2026-11-15).',
-        zh: '普通参考链接（无返佣追踪）· 价格核对自 cal.com/pricing（2026-11-15）。',
+        en: 'Standard reference link (no affiliate tracking) · Checked against cal.com/pricing (2026-12-14).',
+        zh: '普通参考链接（无返佣追踪）· 价格核对自 cal.com/pricing（2026-12-14）。',
       },
     },
     right: {
@@ -263,20 +263,20 @@ const ALL_VS_RAW: VsPairRaw[] = [
       name: 'Calendly',
       monogram: 'CL',
       highlighted: false,
-      winnerBadge: { en: 'Winner: 55+ SSO orgs', zh: '55+ 席位企业可比价' },
+      winnerBadge: { en: 'Lower annual SSO price', zh: '年付 SSO 费用较低' },
       tagline: { en: 'Closed-source incumbent SaaS', zh: '纯闭源成熟商业 SaaS' },
       pricePills: {
-        en: ['Free: 1 event type', 'Teams $16/seat', 'Ent $15k/yr+'],
-        zh: ['免费限 1 种预约', 'Teams $16/席', '企业 $1.5万/年起'],
+        en: ['Free: 1 event type', 'Teams $16 (annual, first 30)', 'SSO +$3/seat'],
+        zh: ['免费限 1 种预约', '年付前 30 席 $16/席', 'SSO 加 $3/席'],
       },
       chooseIf: {
         en: [
-          'You run 55+ sales seats needing negotiated Enterprise SSO pricing (~$15k/yr floor).',
-          'You want Calendly’s bundled meeting notes and calendar tooling on paid tiers.',
+          'You can commit to annual Teams and add SAML SSO for $3 per user per month.',
+          'You already use Calendly routing with Salesforce or HubSpot.',
           'Procurement already approves Calendly as a turnkey SaaS vendor.',
         ],
         zh: [
-          '团队达 55 人以上且走企业年度谈判价，每年 1.5 万美元保底分摊更划算。',
+          '愿意按年订阅 Teams，每席每月再付 3 美元开通 SAML 单点登录。',
           '团队已深度习惯 Calendly 既有界面与销售工具插件生态。',
           '采购清单已白名单批准 Calendly，无需再走新供应商合规审批。',
         ],
@@ -295,8 +295,8 @@ const ALL_VS_RAW: VsPairRaw[] = [
       secondaryLabel: { en: 'BuilderStack Cal.com Audit', zh: '看 Cal.com 五项核对' },
       secondaryUrl: '/oss/cal-com/',
       disclosure: {
-        en: 'Standard reference link · Checked against calendly.com/pricing (2026-11-15).',
-        zh: '普通参考链接 · 核对自 calendly.com/pricing（2026-11-15）。',
+        en: 'Standard reference link · Checked against calendly.com/pricing (2026-12-14).',
+        zh: '普通参考链接 · 核对自 calendly.com/pricing（2026-12-14）。',
       },
     },
     trap: {
@@ -318,7 +318,7 @@ const ALL_VS_RAW: VsPairRaw[] = [
     calcMeta: {
       title: { en: 'Interactive Seat & License Calculator', zh: '坐席与企业 SSO 成本试算' },
       subtitle: {
-        en: 'Compare Cal.com Cloud, Calendly SaaS, and cal.diy across team sizes, billing cycles, and SSO floors.',
+        en: 'Estimate monthly costs by seat count. The SSO comparison uses the annual Teams add-on from Calendly and Organizations from Cal.com.',
         zh: '按团队人数、年付/月付、SAML SSO 需求及服务器成本实时对照两套云端方案与自建边界。',
       },
       sliderLabel: { en: 'Active team seats', zh: '团队席位数' },
@@ -335,23 +335,23 @@ const ALL_VS_RAW: VsPairRaw[] = [
         { id: 'team5', labelEn: '5 Team', labelZh: '5 团队', sliderValue: 5, toggles: { annual: true, sso: false, vps: false } },
         { id: 'growth15', labelEn: '15 Growth', labelZh: '15 增长', sliderValue: 15, toggles: { annual: true, sso: false, vps: false } },
         { id: 'scale35', labelEn: '35 Scale', labelZh: '35 扩展', sliderValue: 35, toggles: { annual: true, sso: false, vps: false } },
-        { id: 'sso55', labelEn: '55 Enterprise', labelZh: '55 企业SSO', sliderValue: 55, toggles: { annual: true, sso: true, vps: false } },
+        { id: 'sso55', labelEn: '55 seats + SSO', labelZh: '55 席含 SSO', sliderValue: 55, toggles: { annual: true, sso: true, vps: false } },
       ],
       toggles: [
         {
           key: 'annual',
           labelEn: 'Annual billing',
           labelZh: '按年计费',
-          hintEn: 'Toggle off for monthly rates ($15 vs $12; $20 vs $16)',
-          hintZh: '关闭则切换按月计费（$15 对 $12；$20 对 $16）',
+          hintEn: 'Monthly Teams rates are $16 per Cal.com user and $20 per Calendly seat.',
+          hintZh: 'Teams 月付单价为 Cal.com 16 美元、Calendly 20 美元。',
           defaultValue: true,
         },
         {
           key: 'sso',
-          labelEn: 'Require SAML SSO / SCIM',
-          labelZh: '需要 SAML SSO / SCIM',
-          hintEn: 'Switches to Cal.com Org ($28/u) vs Calendly $15k/yr floor',
-          hintZh: '开启后按 Cal.com Org ($28/人) 对照 Calendly 年保底 $15,000',
+          labelEn: 'Require SAML SSO',
+          labelZh: '需要 SAML 单点登录',
+          hintEn: 'Cal.com Organizations vs annual Calendly Teams plus $3 per seat per month.',
+          hintZh: '对比 Cal.com Organizations 和年付 Calendly Teams 每席每月加购 3 美元的方案。',
           defaultValue: false,
         },
         {
@@ -420,27 +420,27 @@ const ALL_VS_RAW: VsPairRaw[] = [
           {
             label: 'Cal.com Pricing',
             url: 'https://cal.com/pricing',
-            date: '2026-11-15',
-            quote: 'Individuals: $0 forever — unlimited event types, multiple calendar connections, workflows and Stripe payments.',
+            date: '2026-12-14',
+            quote: 'Individuals includes unlimited booking links, multiple calendars and Stripe payments.',
           },
           {
             label: 'Calendly Pricing',
             url: 'https://calendly.com/pricing',
-            date: '2026-11-15',
+            date: '2026-12-14',
             quote: 'Calendly Free limits accounts to 1 active event type and 1 calendar connection.',
           },
         ],
         leftVerdict: 'good',
         leftHeadline: { en: '$0 — Unlimited event types', zh: '$0 — 不限预约类型与多日历' },
         leftDetail: {
-          en: 'Multiple calendar connections, unlimited event types, basic workflows and Stripe booking payments are included free.',
-          zh: '个人 0 美元起即不限预约类型，支持多日历同步、基础工作流及 Stripe 收款。',
+          en: 'Connect multiple calendars, create unlimited booking links and accept Stripe payments for free.',
+          zh: '个人版免费连接多个日历、创建不限数量的预约链接，支持 Stripe 收款。',
         },
         rightVerdict: 'caution',
         rightHeadline: { en: '$0 — Capped at 1 event type', zh: '$0 — 限 1 种预约类型' },
         rightDetail: {
-          en: 'More than one active event type or extra calendar requires upgrading to $10/seat/month Standard.',
-          zh: '免费档只能开 1 种预约链接与 1 个日历，多链接需升 $10/席/月 Standard。',
+          en: 'For more booking types, Standard costs $10 a seat per month billed annually.',
+          zh: '需要更多预约类型可选 Standard，年付折合每席每月 10 美元。',
         },
       },
       {
@@ -450,45 +450,57 @@ const ALL_VS_RAW: VsPairRaw[] = [
           {
             label: 'Teams Compare',
             url: 'https://cal.com/pricing',
-            date: '2026-11-15',
-            quote: 'Cal.com Teams $12/user/mo annual ($15 monthly) vs Calendly Teams $16/seat/mo annual ($20 monthly).',
+            date: '2026-12-14',
+            quote: 'Cal.com Teams costs $12 per user per month on annual billing or $16 on monthly billing.',
+          },
+          {
+            label: 'Calendly Teams volume pricing',
+            url: 'https://calendly.com/help/choose-the-right-calendly-plan-for-your-team',
+            date: '2026-12-14',
+            quote: 'On annual Teams, the price drops only for the additional seats in each tier.',
           },
         ],
         leftVerdict: 'good',
-        leftHeadline: { en: '$12/user/mo ($15 monthly)', zh: '$12/人/月（月付 $15）' },
+        leftHeadline: { en: '$12 annual rate, $16 monthly', zh: '年付每月 $12，月付 $16' },
         leftDetail: {
           en: 'Teams tier bundles round-robin assignments, collective scheduling, webhooks and routing forms from $12/u.',
-          zh: 'Teams 档含团队轮询、联合排期、Webhook 与路由表单，每席年付比 Calendly 便宜 25%。',
+          zh: 'Teams 支持团队轮询、联合排期与路由表单。按年付费时，前 30 席的单价比 Calendly 低 25%。',
         },
         rightVerdict: 'caution',
-        rightHeadline: { en: '$16/seat/mo ($20 monthly)', zh: '$16/席/月（月付 $20）' },
+        rightHeadline: { en: '$16 for seats 1–30 on annual Teams', zh: '年付前 30 席每月 $16，月付 $20' },
         rightDetail: {
-          en: 'Round-robin and Salesforce/HubSpot routing sit in Calendly Teams at 33% higher per-seat cost.',
-          zh: '轮询排班和 CRM 路由仅在 $16/席/月 的 Teams 及以上档开放。',
+          en: 'Annual billing applies graduated rates. Seats 31–50 cost $14.50 each per month, and seats 51–100 cost $14 each.',
+          zh: '年付按新增席位分段计费。第 31–50 席每月单价 14.50 美元，第 51–100 席每月单价 14 美元。',
         },
       },
       {
         group: 'pricing',
-        dimension: { en: 'SAML SSO & SCIM Gate', zh: 'SAML SSO 与企业门禁门槛' },
+        dimension: { en: 'SAML single sign-on', zh: 'SAML 单点登录' },
         citations: [
           {
-            label: 'Enterprise Floors',
+            label: 'Cal.com Organizations',
             url: 'https://cal.com/pricing',
-            date: '2026-11-15',
-            quote: 'Cal.com Organizations $28/user/mo annual (self-serve SSO/SCIM). Calendly Enterprise SSO starts around $15,000/year.',
+            date: '2026-12-14',
+            quote: 'Organizations includes SAML and SCIM at $28 per user per month billed annually or $37 billed monthly.',
+          },
+          {
+            label: 'Calendly SSO add-on',
+            url: 'https://calendly.com/help/how-to-sign-in-using-single-sign-on-sso',
+            date: '2026-12-14',
+            quote: 'Annual Teams subscribers can add SAML SSO for $3 per user per month.',
           },
         ],
-        leftVerdict: 'good',
-        leftHeadline: { en: '$28/u self-serve Org tier', zh: '$28/人/月自助开通 Org 档' },
+        leftVerdict: 'caution',
+        leftHeadline: { en: 'Organizations at $28/mo per user, billed annually', zh: 'Organizations 年付每人每月 $28' },
         leftDetail: {
-          en: 'Add SAML SSO, SCIM and sub-teams transparently per user — no minimum seat contract wall.',
-          zh: '支持按人头自助升级 SAML SSO 与 SCIM，无需 50 人保底年起订额。',
+          en: 'The Organizations plan includes sub-teams and SCIM provisioning alongside SAML SSO.',
+          zh: 'Organizations 除 SAML 单点登录外，还支持子团队和 SCIM 用户管理。',
         },
-        rightVerdict: 'caution',
-        rightHeadline: { en: '~$15,000/yr Enterprise floor', zh: '企业合同约 $15,000/年起' },
+        rightVerdict: 'good',
+        rightHeadline: { en: 'Annual Teams plus $3 per seat per month', zh: '年付 Teams 每席每月加 $3' },
         rightDetail: {
-          en: 'SSO and audit logs require Enterprise sales quote (starts around 50 seats / $1,250/mo equivalent).',
-          zh: 'SSO 与审计日志须签企业版销售合同，按 50 席起步年度合同约 1.5 万美元。',
+          en: 'Add SAML SSO to annual Teams. Enterprise starts at $15,000 a year for 50 seats and adds controls such as audit logs.',
+          zh: '年付 Teams 可单独加购 SAML 单点登录。需要审计日志等管理功能时再考虑 Enterprise，50 席起订，每年 15,000 美元起。',
         },
       },
       {
@@ -521,21 +533,21 @@ const ALL_VS_RAW: VsPairRaw[] = [
         q: { en: 'Can my team self-host Cal.com for free under the MIT license?', zh: '团队能按 MIT 协议免费自建 Cal.com 替代付费团队版吗？' },
         a: {
           en: 'No for production team workflows. While calcom/cal.diy is MIT-licensed, its official README warns it is strictly for personal, non-production use and removes Teams round-robin, Routing Forms, Workflows and SAML SSO.',
-          zh: '不适合用于正式团队排班。虽然 calcom/cal.diy 仓库采用 MIT 协议，但官方 README 明确限制其仅用于个人非生产用途，且移除了多人轮询、路由表单和 SSO。',
+          zh: '官方建议仅将 cal.diy 用于个人非生产环境。公开仓库采用 MIT 许可，但不包含团队轮询、路由表单和 SSO。',
         },
       },
       {
         q: { en: 'When is Cal.com Cloud cheaper than Calendly?', zh: '什么团队规模下 Cal.com Cloud 比 Calendly 更省钱？' },
         a: {
-          en: 'Cal.com Cloud wins for 1 user ($0 unlimited event types vs Calendly 1-event cap) and across all standard team seat counts ($12/u vs $16/seat annual Teams). With SAML SSO enabled ($28/u), Cal.com stays cheaper than Calendly’s ~$15,000/yr Enterprise floor up to 44 annual seats.',
-          zh: '1 人个人版（Cal.com 免费版不限预约类型）以及所有规模的常规团队版（年付 $12/人对比 $16/人）均是 Cal.com 更省。若需开启 SAML SSO，在 44 席以内 Cal.com Org（年付 $28/人）仍低于 Calendly 每年 1.5 万美元的企业保底门槛。',
+          en: 'Cal.com offers unlimited booking links on the free plan. For 20 people without SSO, annual Teams costs $2,880 a year at Cal.com and $3,840 at Calendly. Calendly discounts additional seats above 30.',
+          zh: '个人需要多种预约链接时可用 Cal.com 免费版。20 人团队无需 SSO 时，Cal.com Teams 年费 2,880 美元，Calendly Teams 年费 3,840 美元。Calendly 对第 31 席起的新增席位打折。',
         },
       },
       {
         q: { en: 'What does Calendly do better than Cal.com?', zh: 'Calendly 相对 Cal.com 有哪些优势？' },
         a: {
-          en: 'Calendly requires zero setup, bundles meeting assistance tools on paid tiers, holds long-standing enterprise procurement approvals, and becomes price-competitive above ~55 seats on negotiated Enterprise contracts.',
-          zh: 'Calendly 无需任何运维配置，销售工具与既有采购白名单普及度高；55 席以上走企业年度合同议价后，其大客户折扣往往具备竞争力。',
+          en: 'For a 20-person team buying SAML SSO annually, Calendly costs $4,560 a year including the add-on. Cal.com Organizations costs $6,720. Check the other features you need before choosing a plan.',
+          zh: '20 人团队按年购买 SAML 单点登录，Calendly Teams 含加购项年费 4,560 美元，Cal.com Organizations 年费 6,720 美元。采购时还应核对所需的其他功能。',
         },
       },
       {
@@ -1973,7 +1985,7 @@ const ALL_VS_RAW: VsPairRaw[] = [
     checkedAt: '2026-11-29',
     metaTitle: {
       en: 'Uptime Kuma vs Better Stack: Status Page & On-Call TCO',
-      zh: 'Uptime Kuma 对比 Better Stack：监控与状态页算账',
+      zh: 'Uptime Kuma 与 Better Stack',
     },
     metaDescription: {
       en: 'Uptime Kuma vs Better Stack audit (Nov 2026): $0 MIT Docker monitor & free custom status pages vs $29/responder paging and $208/mo white-label add-ons.',
@@ -2327,7 +2339,7 @@ const ALL_VS_RAW: VsPairRaw[] = [
     checkedAt: '2026-11-29',
     metaTitle: {
       en: 'Windmill vs n8n: Self-Host License, SSO & Worker TCO',
-      zh: 'Windmill 对比 n8n：自建协议、SSO 与成本算账',
+      zh: 'Windmill 与 n8n 自建成本及 SSO',
     },
     metaDescription: {
       en: 'Windmill vs n8n self-hosted audit (Nov 2026): AGPLv3 + proprietary CE builds (10-user OAuth SSO) vs n8n SUL single-owner CE and €667/mo Business.',
@@ -2690,7 +2702,7 @@ const ALL_VS_RAW: VsPairRaw[] = [
     checkedAt: '2026-12-02',
     metaTitle: {
       en: 'NocoDB vs Baserow: SUL 1.0 vs MIT, Views & Seat TCO (2026)',
-      zh: 'NocoDB 对比 Baserow：SUL 1.0 对比 MIT、视图与席位算账',
+      zh: 'NocoDB 与 Baserow 许可及席位成本',
     },
     metaDescription: {
       en: 'Primary-source NocoDB vs Baserow audit (Dec 2026): free Kanban/comments & Cloud 9-seat cap vs MIT core & $18/user self-hosted SSO + Audit Logs.',
@@ -3046,7 +3058,7 @@ const ALL_VS_RAW: VsPairRaw[] = [
     checkedAt: '2026-12-02',
     metaTitle: {
       en: 'n8n vs Zapier: Execution vs Task TCO Calculator (2026)',
-      zh: 'n8n 对比 Zapier：按整条执行 vs 按步扣费算账器（2026）',
+      zh: 'n8n 与 Zapier 费用计算器：按次或按步',
     },
     metaDescription: {
       en: 'Primary-source n8n vs Zapier cost audit (Dec 2026): 1 workflow execution vs per-step Zapier tasks ($49–$1,499/mo), plus the SAML SSO & €667 Business crossover.',

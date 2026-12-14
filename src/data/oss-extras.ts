@@ -508,8 +508,8 @@ const ALL_EXTRAS: Record<string, OssExtras> = {
   },
   'cal-com': {
     fit: {
-      considerIf: '想要个人 0 美元不限预约类型、或 2–45 人团队需要按人头比 Calendly 更便宜的轮询排班和路由表单，且接受使用官方 Cal.com Cloud。',
-      considerIfEn: 'You want unlimited solo event types for $0/month, or a 2 to 45 person team needing round-robin and routing forms at $12/user/month on Cal.com Cloud instead of Calendly’s $16.',
+      considerIf: '个人需要免费创建多种预约链接，或团队想按年付费使用轮询排班和路由表单，每人每月 12 美元。',
+      considerIfEn: 'You need unlimited personal booking links for free or team scheduling and routing at $12 per user per month billed annually.',
       lookElsewhereIf: '希望免费自建 MIT 版就跑起团队排班、工作流或 SAML SSO：公开仓库 cal.diy 已明确标为仅限个人非生产使用，团队功能均在闭源商业版中。',
       lookElsewhereIfEn: 'You expect free MIT self-hosting to give your team production round-robin routing or SAML SSO: cal.diy is explicitly for personal, non-production use, and team features live in closed-source Cal.com plans.',
       confirmed: true,
@@ -850,6 +850,34 @@ const ALL_EXTRAS: Record<string, OssExtras> = {
 // 英文详情页在搜索结果里显示的摘要：先说结论（免不免费、什么许可证、要花多少、最要紧的一条注意事项），160 个字符以内。
 // 2026-10-13 按搜索量改的：人们搜的是 pricing、free、cost，不是 commercial use。内容都来自各项目已确认的五件事，没有新的事实。
 // 改了五件事里的数（价格、配置）要回来同步这里。没写的项目用 whatEn。
+const SEARCH_TITLE_ZH: Partial<Record<string, string>> = {
+  activepieces: 'Activepieces 自建成本与团队版定价',
+  bigbluebutton: 'BigBlueButton 课堂部署与带宽估算',
+  invoiceninja: 'Invoice Ninja 商用许可与去品牌费用',
+  livetalking: 'LiveTalking 数字人部署与显存需求',
+  openavatarchat: 'OpenAvatarChat 部署与模型商用限制',
+  opensourcepos: 'OSPOS 开源收银系统的部署与商用条件',
+  tastyigniter: 'TastyIgniter 餐厅点餐系统与扩展费用',
+  woocommerce: 'WooCommerce 开店成本与付费扩展',
+  'uptime-kuma': 'Uptime Kuma 自建监控与状态页成本',
+};
+
+const SEARCH_SUMMARY_ZH: Partial<Record<string, string>> = {
+  kolibri: '断网时怎样给学生分发课程？了解 Kolibri 如何在本地网络提供离线学习，以及部署设备、内容授权和维护成本。',
+  baserow: 'Baserow 自建版能存多少行？对比免费核心、Premium 和 Advanced，查清看板、日历、Excel 导出、SSO 与审计日志的收费门槛。',
+  directus: '用 Directus 给 SQL 数据库搭后台，先核对 Core 自建版的席位与表数量限制，再估算启用 SSO 或扩大团队的成本。',
+  nocodb: 'NocoDB 可将现有数据库变成协作表格。对比自建与托管方案的视图、席位限制和费用，了解 SAML 单点登录与行级权限分别在哪一档开放。',
+  supabase: '自建 Supabase 需要多少内存？查看 PostgreSQL、认证、实时接口和存储的部署要求，比较单项目限制、备份和托管费用。',
+};
+
+export function ossSearchTitleZh(id: string, name: string): string {
+  return SEARCH_TITLE_ZH[id] ?? `${name}：能不能商用、部署难不难、成本多少`;
+}
+
+export function ossSearchSummaryZh(id: string): string | undefined {
+  return SEARCH_SUMMARY_ZH[id];
+}
+
 const SEARCH_SUMMARY_EN: Record<string, string> = {
   moodle: 'Free to self-host under GPL-3.0, on 1 GB of RAM. Moodle’s own hosting, MoodleCloud, is about $170 to $2,110 a year for 50 to 750 users, with no plugins.',
   'canvas-lms': 'Free under AGPL-3.0, but hard to self-host: a 19-section install guide and 8 GB of RAM. Change the code and you must offer users your source.',
@@ -865,7 +893,7 @@ const SEARCH_SUMMARY_EN: Record<string, string> = {
   opensourcepos: 'Free under MIT terms plus one rule: the footer credit stays on every page, so no reselling under your own brand. Runs on 512 MB of RAM. No card reader support.',
   tastyigniter: 'Free under MIT. Online ordering and reservations are in the free core; table ordering and dine-in extensions are $49 a year each. It is not a point of sale.',
   livetalking: 'Free under Apache-2.0, commercial use allowed. Videos you publish on video platforms must carry its watermark. Needs a GPU: RTX 3060 or better.',
-  livekit: 'Apache-2.0 SFU & Egress cost $0 self-hosted (4 CPU/4 GB per recorder). Cloud: 5k SFU min free then $50/mo; Agents Build $0, Ship $50, Scale $500.',
+  livekit: 'Apache-2.0 SFU & Egress. Allow 4 CPUs/4 GB per Egress instance. Cloud: 5k SFU min free then $50/mo. Agents: Build $0, Ship $50, Scale $500.',
   openavatarchat: 'The project is Apache-2.0. Two of its models need a license check before commercial use: SenseVoice and one FlashHead component. Needs a GPU or paid APIs.',
   chatwoot: 'MIT core (-ce) is free on 2 cores/4 GB RAM. Roles & branding cost $19/agent/mo; SAML SSO & SLAs need $99 Enterprise. Cloud is free up to 2 agents.',
   zammad: 'Zammad Community is $0 under AGPL-3.0 with unlimited roles, SLAs and SAML/OIDC SSO (needs 6 GB + 4 GB Elasticsearch RAM). Hosted starts at €7/agent/mo.',
@@ -873,7 +901,7 @@ const SEARCH_SUMMARY_EN: Record<string, string> = {
   n8n: 'Free to self-host for internal use. Hosting for others or letting clients configure workflows requires a commercial license. Cloud starts at €20 a month, billed annually.',
   twenty: 'Twenty CRM is $0 to self-host under AGPL-3.0 (2 GB+ RAM, unlimited users). Self-hosted SSO & row permissions cost $19/user/mo; Cloud is $9 or $39/user/mo.',
   invoiceninja: 'Free to self-host under ELv2 for core invoicing; no reselling as SaaS. A $40/yr white-label key removes client branding and enables e-invoicing.',
-  'cal-com': 'Cal.com Cloud is $0 solo and $12/user/month for Teams ($28 for Org SSO). Public MIT repo cal.diy omits Teams/SSO and is recommended for personal use only.',
+  'cal-com': 'Cal.com is free for solo users. Annual Teams costs $12 per user monthly, Organizations $28 with SSO. The cal.diy repo omits team features.',
   appsmith: 'Appsmith Community Edition is free under Apache-2.0 with unlimited self-hosted users (needs 8 GB RAM Docker host). Business is $15/user/mo; SAML SSO is $2,500/mo.',
   papermark: 'Papermark Cloud starts at €24/mo Pro and €59–€99/mo for Business/Data Rooms. Self-hosting AGPL core requires Postgres, S3/Blob, Resend and Tinybird.',
   activepieces: 'Activepieces core is free under MIT; production self-hosting needs Postgres, Redis and S3. Team is $200/mo for 25 users + SSO, capped at 50,000 credits/mo.',
@@ -918,7 +946,7 @@ const PRICE_ANSWER_EN: Record<string, string> = {
   woocommerce: 'The plugin is free, with no platform fee or revenue share. You pay for hosting (Woo estimates $25 to $350 a month) and any paid extensions ($29 to $299 a year each).',
   moodle: 'Free to self-host; you pay for the server. Moodle’s own hosting, MoodleCloud, is about $170 a year for 50 users up to $2,110 for 750, charged in AUD. Selling courses via Stripe starts at the $500 plan.',
   odoo: 'Community is free. Enterprise is $31.10 per user a month on Odoo’s hosting, or $61.00 to run it on your own server, billed yearly ($24.90 and $49.00 for the first 12 months). Light Users are $8.90.',
-  livekit: 'Free to self-host under Apache-2.0; you pay for the servers, bandwidth and 4-CPU/4 GB per concurrent Egress room recorder. On LiveKit Cloud, WebRTC SFU gives 5,000 participant minutes and 50 GB/mo free then starts at $50/mo ($0.0005/min, $0.12/GB), while Voice AI Agents list Build $0/mo (1,000 agent min, 5 concurrent), Ship $50/mo (5,000 agent min, 20 concurrent, $0.01/min overage) and Scale $500/mo (50,000 agent min, up to 600 concurrent, HIPAA & RBAC), plus ~$0.01/min telephony (standard Krisp NC free; Krisp BVC caps at 100/1k/10k min then $0.0012/min). Checked Dec 5, 2026.',
+  livekit: 'Self-hosting has no license fee. Budget for bandwidth and at least 4 CPUs and 4 GB per Egress instance. Capacity depends on the recording workload. LiveKit Cloud Build includes 5,000 participant minutes and 50 GB of downstream data per month. Ship ($50/mo) includes 150,000 minutes and 250 GB, then charges $0.0005/min and $0.12/GB. Scale starts at $500/mo. Agent sessions and telephony have separate allowances. Checked Dec 14, 2026.',
   jupyterhub: 'Free under BSD-3-Clause; you pay only for the Linux server. It needs at least 1 GB of RAM to install, and memory scales as concurrent users × per-user memory limit + 128 MB (estimating 40% to 60% of class size online at once).',
   chatwoot: 'Chatwoot Community (-ce, MIT) is free to self-host on a 2-core / 4 GB RAM minimum (4 cores / 8 GB recommended for production). Chatwoot Enterprise is not free: self-hosted Premium Support is US$19/agent/month (custom branding, roles, agent capacity, Captain AI) and Enterprise is US$99/agent/month (SAML SSO and SLAs), both billed annually. Chatwoot Cloud is free for up to 2 agents, then US$19, US$39 or US$99/agent/month. Prices checked November 9, 2026.',
   medusa: 'The core is free under MIT (self-hosting needs a 2 GB+ RAM host, PostgreSQL and Redis). Managed Medusa Cloud plans start at $29, $99 and $299 a month with no fee on sales volume; staff roles (RBAC) and SSO require an Enterprise plan priced on request.',
@@ -926,7 +954,7 @@ const PRICE_ANSWER_EN: Record<string, string> = {
   twenty: 'Self-hosting Twenty Pro is free under AGPL-3.0 for unlimited users, objects and records (up to 5 workspaces with field-level custom roles; requires 2 GB+ RAM, PostgreSQL and Redis). SAML/OIDC SSO and row-level permissions on your own server require the Organization plan at $19/user/month billed yearly ($25 monthly; Enterprise from $50,000/yr). Managed Twenty Cloud is $9/user/month (Pro) or $39/user/month (Organization) billed yearly ($12 or $51 monthly). Prices checked November 4, 2026.',
   invoiceninja: 'Self-hosting is free for core invoicing with unlimited clients and users, including built-in generic OIDC sign-in. The $40-a-year white-label LICENSE_KEY per install removes “Created by Invoice Ninja” from client PDFs and the portal and also enables e-invoicing. Hosted plans are free up to 5 clients, then $14 a month for Ninja Pro or from $18 a month for Enterprise.',
   zammad: 'Free to self-host under AGPL-3.0; you pay for the server (minimum 2 cores and 6 GB of RAM, plus 4 GB if Elasticsearch runs on the same host). Official hosted plans start at €7 per agent a month (up to 5 agents), €16 (up to 35) and €25 (unlimited), billed annually before VAT.',
-  'cal-com': 'Cal.com Cloud lists Individuals at $0/month (unlimited event types), Teams at $12/user/month billed yearly ($15 monthly), and Organizations at $28/user/month ($37 monthly, adding SAML SSO and SCIM). The public MIT repo cal.diy is free to self-host for personal, non-production use but omits Teams and SSO. Prices checked November 15, 2026.',
+  'cal-com': 'Cal.com Cloud lists Individuals at $0/month (unlimited event types), Teams at $12/user/month billed yearly ($16 monthly), and Organizations at $28/user/month billed yearly ($37 monthly, adding SAML SSO and SCIM). The public MIT repo cal.diy is free to self-host for personal, non-production use but omits Teams and SSO. Prices checked December 14, 2026.',
   appsmith: 'Self-hosting the Apache-2.0 Community edition (appsmith-ce) is free for unlimited users on an 8 GB+ RAM host. Appsmith Cloud Free covers up to 5 users; Business costs $15 per user a month (up to 99 users) and Enterprise starts at $2,500 a month for 100 users (required for SAML / OIDC SSO and SCIM). Prices checked November 15, 2026.',
   papermark: 'Self-hosting the AGPLv3 core has no license fee, though you pay for PostgreSQL, S3/Vercel Blob storage, Resend emails and Tinybird analytics pipelines. Official Papermark Cloud lists Free at €0/mo (1 user, 50 docs), Pro at €24/mo (1 user), Business at €59/mo (3 seats, +€20/extra seat) and Data Rooms Base Plus at €99/mo (3 seats, +€33/extra seat) billed annually. Prices checked November 15, 2026.',
   activepieces: 'Self-hosting the MIT Community edition costs $0 in software fees (production architecture requires PostgreSQL, Redis and S3 object storage). Official pricing lists Free at $0/mo (1,000 credits, up to 5 users), Plus at $20/mo (10,000 credits, up to 5 users) and Team at $200/mo on Cloud or on-prem ($166.67/mo billed annually; 25 users, unlimited projects, standard roles and SSO), capped at 50,000 credits/mo with $0.007/credit overage. Audit logs, custom RBAC, SCIM and Git Sync need Ultimate (custom quote); white-label Embed is about $36k/yr. Prices checked November 19, 2026.',

@@ -453,7 +453,7 @@ const ALL_GUIDES: GuideStoreEntry[] = [
     },
     zh: {
       docId: 'BS-GUIDE-01',
-      metaTitle: '2026 Open-Core 付费墙横向矩阵：SSO、权限与自建成本核验',
+      metaTitle: '12 款开源工具的 SSO 与权限收费对比',
       metaDescription: '一手核验 12 款主流开源商业工具（n8n、Activepieces、Windmill、Cal.com、Appsmith、Chatwoot、Twenty、Zammad、Invoice Ninja）的 ee/ 闭源边界与付费起步价。',
       crumbLabel: 'Open-Core 付费墙矩阵',
       title: '2026 Open-Core 付费墙横向矩阵：哪些“开源免费”软件把 SSO、角色权限与团队共享锁进了企业版？',
@@ -1165,7 +1165,7 @@ EXECUTIONS_DATA_SAVE_ON_SUCCESS=none
     },
     zh: {
       docId: 'BS-GUIDE-02',
-      metaTitle: 'n8n 生产自托管内存、Queue Mode 与 Cloud 成本拐点拆解',
+      metaTitle: 'n8n 自建实测：内存、队列与云端成本',
       metaDescription: '基于 n8n 官方文档与运行实测：拆解 SQLite 与 PostgreSQL 边界、防 OOM 内存配置、Redis Queue Mode 架构以及自建 vs Cloud 真实费用拐点。',
       crumbLabel: 'n8n 自托管架构与算账',
       title: 'n8n 生产自托管全拆解（2026）：内存底线、Queue Mode 与何时直接买 Cloud 更划算',

@@ -75,21 +75,6 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
         aboutUrls,
         image: guide.slug === 'self-hosting-n8n-vps-ram-benchmark' ? '/oss/shots/n8n.jpg' : '/og.png',
       }),
-      ...(guide.faqs.length > 0
-        ? [
-            {
-              '@type': 'FAQPage',
-              mainEntity: guide.faqs.map((item) => ({
-                '@type': 'Question',
-                name: item.q,
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: item.a,
-                },
-              })),
-            },
-          ]
-        : []),
   ]);
 
   return (
@@ -714,7 +699,6 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
           </section>
         ))}
 
-        {/* Verified FAQ Section (1:1 synced with FAQPage JSON-LD) */}
         {guide.faqs.length > 0 && (
           <section id="faq" className="mt-14 scroll-mt-24 border-t border-[var(--line)] pt-12">
             <div className="flex flex-wrap items-baseline justify-between gap-2">

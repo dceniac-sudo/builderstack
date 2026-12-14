@@ -35,7 +35,7 @@ export const OSS_USES: UseCopy[] = [
     labelEn: 'LMS',
     title: '能拿来用的开源学习平台（LMS）',
     titleEn: 'Open-source LMS platforms audited for commercial use',
-    description: '开课、作业、测验和成绩放在一个平台里。',
+    description: '对比 Moodle、Canvas LMS 和 Kolibri 的课程、测验与离线教学场景，核对自建服务器需求及托管成本。',
     descriptionEn: 'Compare Moodle, Canvas LMS and Kolibri with primary-source license rules, RAM minimums, MoodleCloud vs self-hosting costs and caveats.',
   },
   {
@@ -53,7 +53,7 @@ export const OSS_USES: UseCopy[] = [
     labelEn: 'Coding classrooms',
     title: '能拿来用的开源编程教学环境',
     titleEn: 'Open-source coding classroom platforms',
-    description: '一个班的学生各有自己的编程环境。',
+    description: '用 JupyterHub 给每位学生分配独立的编程环境，按班级人数估算服务器内存，比较单机与集群部署。',
     descriptionEn: 'Self-hosted multi-user notebook and coding classroom audits, covering JupyterHub BSD-3-Clause terms, per-student RAM math and TLJH vs Z2JH.',
   },
   {
@@ -62,7 +62,7 @@ export const OSS_USES: UseCopy[] = [
     labelEn: 'Online store',
     title: '能拿来用的开源网店系统',
     titleEn: 'Open-source ecommerce platforms audited',
-    description: '带现成店面和后台的自建网店。',
+    description: '对比 WooCommerce、PrestaShop、Bagisto 和 Shopware 的现成店面、后台功能、托管成本与付费扩展。',
     descriptionEn: 'Compare WooCommerce, PrestaShop, Bagisto and Shopware: GPL vs OSL-3.0 vs MIT licenses, revenue caps, hosting estimates and paid extension costs.',
   },
   {
@@ -71,7 +71,7 @@ export const OSS_USES: UseCopy[] = [
     labelEn: 'Headless commerce',
     title: '能拿来用的开源电商后端',
     titleEn: 'Open-source headless commerce backends',
-    description: '给开发团队的电商后端，店面自己做。',
+    description: '自研店面如何选电商后端？对比 Medusa 和 Saleor 的开发语言、接口、部署依赖与托管费用。',
     descriptionEn: 'Primary-source audit of Medusa (MIT TypeScript) and Saleor (BSD-3-Clause Python/GraphQL): multi-service deployment overhead and Cloud pricing.',
   },
   {
@@ -80,7 +80,7 @@ export const OSS_USES: UseCopy[] = [
     labelEn: 'Point of sale',
     title: '能拿来用的开源收银系统',
     titleEn: 'Open-source POS software for retail shops',
-    description: '网页版收银，带库存和报表。',
+    description: '用 OSPOS 管理收银、库存和销售报表，了解自建所需的服务器配置、打印设备限制和界面署名要求。',
     descriptionEn: 'Self-hosted retail POS audit covering Open Source Point of Sale (OSPOS): MIT footer attribution rules, 512 MB RAM floor and hardware limits.',
   },
   {
@@ -89,7 +89,7 @@ export const OSS_USES: UseCopy[] = [
     labelEn: 'Ordering & reservations',
     title: '能拿来用的开源点餐订座系统',
     titleEn: 'Open-source restaurant ordering systems',
-    description: '餐厅自己的在线点餐和订座网站。',
+    description: '用 TastyIgniter 搭建餐厅自己的点餐和订座网站，查看多门店管理、服务器要求和付费插件成本。',
     descriptionEn: 'Commission-free self-hosted online ordering and table reservation review for restaurants, including TastyIgniter MIT terms and paid add-ons.',
   },
   {
@@ -98,7 +98,7 @@ export const OSS_USES: UseCopy[] = [
     labelEn: 'Live chat',
     title: '能拿来用的开源在线客服',
     titleEn: 'Open-source live chat and shared inboxes',
-    description: '网站聊天、邮件和社交消息收进一个收件箱。',
+    description: '用 Chatwoot 在同一收件箱处理网页聊天、邮件与社交消息，比较自建版和付费坐席的功能与成本。',
     descriptionEn: 'Primary-source audit of open-source live chat and omnichannel support inboxes: Chatwoot MIT core vs $19-$99/agent enterprise paywalls and RAM.',
   },
   {
@@ -107,7 +107,7 @@ export const OSS_USES: UseCopy[] = [
     labelEn: 'Help desk',
     title: '能拿来用的开源工单系统',
     titleEn: 'Open-source help desk and ticketing tools',
-    description: '各个渠道进来的问题都变成工单处理。',
+    description: '用 Zammad 把邮件和其他渠道的咨询转成工单，核对搜索服务、内存需求和客服团队的部署成本。',
     descriptionEn: 'Self-hosted help desk and email ticketing evaluation covering Zammad AGPL-3.0, zero per-agent seat walls and mandatory Elasticsearch 10 GB RAM.',
   },
   {
@@ -116,7 +116,7 @@ export const OSS_USES: UseCopy[] = [
     labelEn: 'ERP',
     title: '能拿来用的开源 ERP',
     titleEn: 'Open-source ERP software for small teams',
-    description: '销售、采购、库存和生产放在一套系统里。',
+    description: '对比 Odoo 社区版与企业版的采购、库存、生产和会计模块，了解免费版覆盖范围及按人付费的成本。',
     descriptionEn: 'Primary-source Odoo Community vs Enterprise ERP breakdown: LGPL-3.0 scope, missing accounting and warehouse modules, and $31-$61/user costs.',
   },
   {
@@ -179,7 +179,7 @@ export const OSS_USES: UseCopy[] = [
     labelEn: 'AI avatars',
     title: '能拿来用的开源实时数字人',
     titleEn: 'Open-source real-time AI avatar pipelines',
-    description: '能对口型说话、实时对话的数字人。',
+    description: '对比 LiveTalking 与 OpenAvatarChat 的实时对话、音画同步与显存需求，核对模型授权和水印要求。',
     descriptionEn: 'Compare LiveTalking and OpenAvatarChat: Apache-2.0 repository terms, third-party model license risks, watermark obligations and GPU VRAM minimums.',
   },
   {
@@ -247,7 +247,7 @@ export const OSS_INDUSTRIES: IndustryCopy[] = [
     labelEn: 'Education',
     title: '教育行业能拿来用的开源项目',
     titleEn: 'Open-source software for schools and training',
-    description: '网校、考试、直播课和编程教学。',
+    description: '从离线课程到直播课堂，按考试、白板互动和编程练习等需求挑选开源教学工具，比较学校部署和维护成本。',
     descriptionEn: 'Primary-source audits of Moodle, Canvas LMS, Kolibri, BigBlueButton, LiveKit and JupyterHub: licenses, RAM sizing and hosting costs for schools.',
   },
   {
@@ -256,7 +256,7 @@ export const OSS_INDUSTRIES: IndustryCopy[] = [
     labelEn: 'E-commerce & retail',
     title: '电商零售能拿来用的开源项目',
     titleEn: 'Open-source software for online stores',
-    description: '自建网店、电商后端和直播带货。',
+    description: '对比自带店面的开源网店、可接入自有前端的电商后端和直播组件，按开发能力与运维预算选型。',
     descriptionEn: 'Compare WooCommerce, PrestaShop, Bagisto, Shopware, Medusa and Saleor across commercial licenses, server sizing and extension costs.',
   },
   {
@@ -265,7 +265,7 @@ export const OSS_INDUSTRIES: IndustryCopy[] = [
     labelEn: 'Restaurants & shops',
     title: '餐饮门店能拿来用的开源项目',
     titleEn: 'Open-source software for restaurants and shops',
-    description: '收银、点餐和订座。',
+    description: '餐厅自建点餐和订座网站、门店收银与库存管理分别需要哪些工具？查看部署条件、外设支持与扩展费用。',
     descriptionEn: 'Self-hosted POS and commission-free online ordering reviews for restaurants and shops, covering Open Source Point of Sale and TastyIgniter.',
   },
   {
@@ -1398,10 +1398,11 @@ const ALL_PROJECTS: OssProject[] = [
         labelEn: '$0 OSS; Cloud offers 5k WebRTC SFU min free + Agents $0/$50/$500 tiers',
         short: '看规模',
         shortEn: 'Varies',
-        detail: '自己部署不收费，钱花在两类机器上。LiveKit Server 的瓶颈是 CPU 和带宽：官方压测里，一台 16 核的谷歌云 c2-standard-16 撑 150 人互相看视频的大会议，CPU 到 85%；官方建议生产环境用计算优化型的机器和万兆网卡。Egress 每个实例建议至少 4 核 4 GB，录整间会议要占 2 到 6 核，一个实例同时只录一间。若用官方 LiveKit Cloud（2026 年 12 月核对），计费拆为两套口径：1) 音视频 WebRTC SFU——免费档每月 5,000 参会人分钟、50 GB 流量；付费档 $50/月起，超额 $0.0005/参会分 + $0.12/GB；2) AI 语音 Agents 套餐——Build $0/月（含 1,000 Agent 会话分钟、5 路并发上限、1 个免费美国号码）、Ship $50/月（含 5,000 Agent 分钟、20 路并发、超额 $0.01/分）、Scale $500/月（含 50,000 Agent 分钟、最高 600 并发、自助开通 HIPAA BAA / RBAC / 区域锁定）；PSTN 电话约 $0.01/分钟；普通 Krisp 降噪免费包含，语音背景人声隔离（Krisp BVC）仅含 Build 100 / Ship 1,000 / Scale 10,000 免费分钟，超额收 $0.0012/分钟。',
-        detailEn: 'Self-hosting is free; costs sit on CPU and bandwidth (16-core c2-standard-16 handled 150-person video at 85% CPU in official benchmarks, and Egress needs 4 CPU / 4 GB per concurrent recorded room). On LiveKit Cloud (checked December 5, 2026), WebRTC SFU and Voice AI Agents meter separately: (1) WebRTC SFU includes 5,000 participant minutes & 50 GB/mo free, then starts at $50/mo ($0.0005/participant min & $0.12/GB overage); (2) Voice AI Agents plans list Build $0/mo (1,000 agent min, 5 concurrent max, 1 free US phone number), Ship $50/mo (5,000 agent min, 20 concurrent max, $0.01/min overage) and Scale $500/mo (50,000 agent min, up to 600 concurrent, self-serve HIPAA BAA, RBAC & region pinning); telephony runs ~$0.01/min; standard Krisp Enhanced Noise Cancellation is included free, while Krisp Background Voice Cancellation (BVC) includes 100 / 1,000 / 10,000 min/mo before billing $0.0012/min.',
+        detail: '自己部署不收费，钱花在两类机器上。LiveKit Server 的瓶颈是 CPU 和带宽：官方压测里，一台 16 核的谷歌云 c2-standard-16 撑 150 人互相看视频的大会议，CPU 到 85%；官方建议生产环境用计算优化型的机器和万兆网卡。Egress 每个实例建议至少 4 核 4 GB，整间合成录制可能使用 2 到 6 核，单轨录制无需转码。实例能承载多少任务取决于录制类型和实际负载。LiveKit Cloud 按套餐分别统计 WebRTC 和语音代理用量。免费档每月含 5,000 参会人分钟与 50 GB 下行流量。Ship 含 15 万参会人分钟与 250 GB，超出后每参会人分钟 $0.0005，每 GB $0.12。语音代理额度按会话时长计算，Build $0/月（含 1,000 Agent 会话分钟、5 路并发上限、1 个免费美国号码）、Ship $50/月（含 5,000 Agent 分钟、20 路并发、超额 $0.01/分）、Scale $500/月（含 50,000 Agent 分钟、最高 600 并发、自助开通 HIPAA BAA / RBAC / 区域锁定）。美国本地号码的来电每月分别包含 50、100、1,000 分钟，Ship 与 Scale 超出后每分钟 $0.01。其他通话方式单独计价。',
+        detailEn: 'Self-hosting has no license fee. In official benchmarks, a 16-core c2-standard-16 handled a 150-person video room at 85% CPU. For recording, LiveKit recommends at least 4 CPUs and 4 GB per Egress instance. Single-track exports need no transcoding. Size composite recording workers for the actual concurrent load. LiveKit Cloud tracks WebRTC and agent sessions separately. Build includes 5,000 participant minutes and 50 GB of downstream data monthly. Ship includes 150,000 minutes and 250 GB, then bills $0.0005/min and $0.12/GB. Agent session allowances vary by plan. Build $0/mo (1,000 agent min, 5 concurrent max, 1 free US phone number), Ship $50/mo (5,000 agent min, 20 concurrent max, $0.01/min overage) and Scale $500/mo (50,000 agent min, up to 600 concurrent, self-serve HIPAA BAA, RBAC & region pinning). US local inbound calls include 50, 100 and 1,000 minutes respectively. Ship and Scale charge $0.01 per extra minute for these calls. Other call types have separate rates.',
         sources: [
-          src('官方压测', 'Benchmarks', 'https://docs.livekit.io/transport/self-hosting/benchmark'),
+          src('官方压测', 'Benchmarks', 'https://docs.livekit.io/transport/self-hosting/benchmark/'),
+          src('录制服务配置', 'Egress requirements', 'https://docs.livekit.io/transport/self-hosting/egress/'),
           src('LiveKit Cloud 价格', 'LiveKit Cloud pricing', 'https://livekit.com/pricing'),
         ],
       },
@@ -1429,7 +1430,7 @@ const ALL_PROJECTS: OssProject[] = [
         src('Egress 的部署', 'Self-hosting Egress', 'https://docs.livekit.io/transport/self-hosting/egress'),
       ],
     },
-    checkedAt: '2026-12-05',
+    checkedAt: '2026-12-14',
     confirmed: true,             // 2026-12-05 同步 Agents Cloud 定价与 SFU 口径
   },
 
@@ -1666,8 +1667,8 @@ const ALL_PROJECTS: OssProject[] = [
         labelEn: 'Free solo Cloud plan; Teams $12/user/month billed annually',
         short: '个人免费',
         shortEn: '$0 solo',
-        detail: '自建 cal.diy 软件免费（仅付 VPS 与数据库成本）。2026 年 11 月 Cal.com Cloud 官网标价：Individuals 个人版 0 美元/月（不限预约类型、多日历、Workflows 与 Stripe 收款）；Teams 按年付每用户每月 12 美元（月付 15 美元）；Organizations 按年付每用户每月 28 美元（月付 37 美元，含 SAML SSO 与 SCIM）。',
-        detailEn: 'Self-hosting cal.diy has zero license fees beyond your Linux VPS and Postgres database. Cal.com Cloud pricing (checked November 15, 2026): Individuals $0/month (unlimited event types, multiple calendars, workflows, Stripe), Teams $12/user/month billed annually ($15 monthly), and Organizations $28/user/month billed annually ($37 monthly, adding SAML SSO and SCIM).',
+        detail: '自建 cal.diy 软件免费（仅付 VPS 与数据库成本）。2026 年 12 月 Cal.com Cloud 官网标价：Individuals 个人版 0 美元/月（不限预约类型、多日历与 Stripe 收款）；Teams 按年付每用户每月 12 美元（月付 16 美元）；Organizations 按年付每用户每月 28 美元（月付 37 美元，含 SAML SSO 与 SCIM）。',
+        detailEn: 'Self-hosting cal.diy has zero license fees beyond your Linux VPS and Postgres database. Cal.com Cloud pricing (checked December 14, 2026): Individuals $0/month (unlimited event types, multiple calendars, Stripe), Teams $12/user/month billed annually ($16 monthly), and Organizations $28/user/month billed annually ($37 monthly, adding SAML SSO and SCIM).',
         sources: [
           src('官方定价', 'Pricing', 'https://cal.com/pricing'),
           readme('calcom/cal.diy'),
@@ -1685,7 +1686,7 @@ const ALL_PROJECTS: OssProject[] = [
         ],
       },
     },
-    checkedAt: '2026-11-15',
+    checkedAt: '2026-12-14',
     confirmed: true,
   },
   {

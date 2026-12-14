@@ -114,22 +114,6 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
       lang: lang as Language,
       dateModified: data.checkedAt,
     }),
-    // Google retired FAQPage rich results on 2026-05-07: keep legacy pages intact, omit FAQPage JSON-LD on newly added 2026-12+ pages.
-    ...(data.checkedAt < '2026-12-01'
-      ? [
-          {
-            '@type': 'FAQPage',
-            mainEntity: data.faqs.map((item) => ({
-              '@type': 'Question',
-              name: item.q,
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: item.a,
-              },
-            })),
-          },
-        ]
-      : []),
   ]);
 
   // Reciprocal internal links back to the GEO 2.0 flagship guide cluster.
@@ -708,7 +692,6 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
             </Card>
           </FadeUp>
 
-          {/* Visible FAQ synced 1:1 with FAQPage JSON-LD */}
           <FadeUp as="section" id="faq-section" delay={0.18}>
             <Card>
               <CardHeader className="pb-3">

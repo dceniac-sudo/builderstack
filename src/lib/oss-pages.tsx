@@ -17,7 +17,7 @@ import {
   ossProjectsOfUse,
   ossUse,
 } from '@/data/oss';
-import { ossExtras, ossPriceAnswerEn, ossSearchSummaryEn, ossSearchTitleEn } from '@/data/oss-extras';
+import { ossExtras, ossPriceAnswerEn, ossSearchSummaryEn, ossSearchSummaryZh, ossSearchTitleEn, ossSearchTitleZh } from '@/data/oss-extras';
 import { ossVsPairsForProject, type VsComparisonSummary } from '@/data/oss-vs';
 import { categoryMatrixForUse } from '@/data/category-matrices';
 import { guidesForProject, guideSummaries } from '@/data/guides';
@@ -154,8 +154,8 @@ export function ossSlugMetadata(lang: Language, slug: string): Metadata {
   if (!p) return {};
   const name = en ? p.nameEn ?? p.name : p.name;
   return pageMetadata(lang, `/oss/${p.id}/`, {
-    title: en ? ossSearchTitleEn(p.id, name) : `${name}：能不能商用、部署难不难、成本多少`,
-    description: en ? ossSearchSummaryEn(p.id) ?? p.whatEn : p.what,
+    title: en ? ossSearchTitleEn(p.id, name) : ossSearchTitleZh(p.id, name),
+    description: en ? ossSearchSummaryEn(p.id) ?? p.whatEn : ossSearchSummaryZh(p.id) ?? p.what,
   });
 }
 
