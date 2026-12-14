@@ -80,14 +80,14 @@ export const SourceCitationPill: React.FC<{
   const popoverId = `src-pop-${safeId}`;
   const anchorName = `--src-anchor-${safeId}`;
   const rel = citation.sponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
-  const heading = lang === 'zh' ? '一手原文摘录' : 'PRIMARY SOURCE';
+  const heading = lang === 'zh' ? '一手来源摘要' : 'SOURCE SUMMARY';
   const checkedLabel = lang === 'zh' ? `核对 ${citation.date}` : `Checked ${citation.date}`;
   const verifyLabel = lang === 'zh' ? '核对原文' : 'Verify URL';
-  const closeLabel = lang === 'zh' ? '关闭出处摘录' : 'Close source citation';
+  const closeLabel = lang === 'zh' ? '关闭来源摘要' : 'Close source citation';
   const triggerAria =
     lang === 'zh'
-      ? `${citation.label} — 查看一手出处摘录`
-      : `${citation.label} — inspect primary source quote`;
+      ? `${citation.label} — 查看一手来源摘要`
+      : `${citation.label} — inspect source summary`;
 
   return (
     <span className="inline-flex items-center">

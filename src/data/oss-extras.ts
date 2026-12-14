@@ -510,8 +510,8 @@ const ALL_EXTRAS: Record<string, OssExtras> = {
     fit: {
       considerIf: '个人需要免费创建多种预约链接，或团队想按年付费使用轮询排班和路由表单，每人每月 12 美元。',
       considerIfEn: 'You need unlimited personal booking links for free or team scheduling and routing at $12 per user per month billed annually.',
-      lookElsewhereIf: '希望免费自建 MIT 版就跑起团队排班、工作流或 SAML SSO：公开仓库 cal.diy 已明确标为仅限个人非生产使用，团队功能均在闭源商业版中。',
-      lookElsewhereIfEn: 'You expect free MIT self-hosting to give your team production round-robin routing or SAML SSO: cal.diy is explicitly for personal, non-production use, and team features live in closed-source Cal.com plans.',
+      lookElsewhereIf: '希望免费自建 MIT 版就跑起团队排班、工作流或 SAML SSO：维护者建议在个人非生产环境使用 cal.diy，团队功能均在闭源商业版中。',
+      lookElsewhereIfEn: 'You expect free MIT self-hosting to give your team production round-robin routing or SAML SSO: maintainers recommend personal testing for cal.diy. Team features require a paid Cal.com plan.',
       confirmed: true,
     },
     comparisons: [
@@ -520,7 +520,7 @@ const ALL_EXTRAS: Record<string, OssExtras> = {
         heading: 'Cal.com 对比 Chatwoot：预约日历转化还是实时聊天客服接待？',
         headingEn: 'Cal.com vs Chatwoot: team booking links vs live support inbox',
         pickThis: '销售或顾问团队需要通过日历预约链接与 Routing Forms 分配面谈时段（官方云个人 $0、Teams $12/人/月，cal.diy 仅建议个人非生产使用）。',
-        pickThisEn: 'Pick Cal.com for automated round-robin meeting scheduling and calendar sync ($0 Individuals / $12 Teams on Cloud; public cal.diy is personal use only).',
+        pickThisEn: 'Pick Cal.com for automated round-robin meeting scheduling and calendar sync ($0 Individuals / $12 Teams on Cloud; the maintainers recommend personal testing for cal.diy).',
         pickOther: '要在官网即时回答访客问题、留资并沉淀为共享客服会话与帮助文档（Chatwoot -ce 支持生产自建 MIT 核心，4 GB 内存起步）。',
         pickOtherEn: 'Pick Chatwoot to answer visitor questions live in an omnichannel inbox with a built-in help center ($0 production MIT -ce on 4 GB RAM).',
         confirmed: true,
@@ -954,7 +954,7 @@ const PRICE_ANSWER_EN: Record<string, string> = {
   twenty: 'Self-hosting Twenty Pro is free under AGPL-3.0 for unlimited users, objects and records (up to 5 workspaces with field-level custom roles; requires 2 GB+ RAM, PostgreSQL and Redis). SAML/OIDC SSO and row-level permissions on your own server require the Organization plan at $19/user/month billed yearly ($25 monthly; Enterprise from $50,000/yr). Managed Twenty Cloud is $9/user/month (Pro) or $39/user/month (Organization) billed yearly ($12 or $51 monthly). Prices checked November 4, 2026.',
   invoiceninja: 'Self-hosting is free for core invoicing with unlimited clients and users, including built-in generic OIDC sign-in. The $40-a-year white-label LICENSE_KEY per install removes “Created by Invoice Ninja” from client PDFs and the portal and also enables e-invoicing. Hosted plans are free up to 5 clients, then $14 a month for Ninja Pro or from $18 a month for Enterprise.',
   zammad: 'Free to self-host under AGPL-3.0; you pay for the server (minimum 2 cores and 6 GB of RAM, plus 4 GB if Elasticsearch runs on the same host). Official hosted plans start at €7 per agent a month (up to 5 agents), €16 (up to 35) and €25 (unlimited), billed annually before VAT.',
-  'cal-com': 'Cal.com Cloud lists Individuals at $0/month (unlimited event types), Teams at $12/user/month billed yearly ($16 monthly), and Organizations at $28/user/month billed yearly ($37 monthly, adding SAML SSO and SCIM). The public MIT repo cal.diy is free to self-host for personal, non-production use but omits Teams and SSO. Prices checked December 14, 2026.',
+  'cal-com': 'Cal.com Cloud lists Individuals at $0/month (unlimited event types), Teams at $12/user/month billed yearly ($16 monthly), and Organizations at $28/user/month billed yearly ($37 monthly, adding SAML SSO and SCIM). The public MIT repo cal.diy omits Teams and SSO. Maintainers recommend personal, non-production use. Prices checked December 14, 2026.',
   appsmith: 'Self-hosting the Apache-2.0 Community edition (appsmith-ce) is free for unlimited users on an 8 GB+ RAM host. Appsmith Cloud Free covers up to 5 users; Business costs $15 per user a month (up to 99 users) and Enterprise starts at $2,500 a month for 100 users (required for SAML / OIDC SSO and SCIM). Prices checked November 15, 2026.',
   papermark: 'Self-hosting the AGPLv3 core has no license fee, though you pay for PostgreSQL, S3/Vercel Blob storage, Resend emails and Tinybird analytics pipelines. Official Papermark Cloud lists Free at €0/mo (1 user, 50 docs), Pro at €24/mo (1 user), Business at €59/mo (3 seats, +€20/extra seat) and Data Rooms Base Plus at €99/mo (3 seats, +€33/extra seat) billed annually. Prices checked November 15, 2026.',
   activepieces: 'Self-hosting the MIT Community edition costs $0 in software fees (production architecture requires PostgreSQL, Redis and S3 object storage). Official pricing lists Free at $0/mo (1,000 credits, up to 5 users), Plus at $20/mo (10,000 credits, up to 5 users) and Team at $200/mo on Cloud or on-prem ($166.67/mo billed annually; 25 users, unlimited projects, standard roles and SSO), capped at 50,000 credits/mo with $0.007/credit overage. Audit logs, custom RBAC, SCIM and Git Sync need Ultimate (custom quote); white-label Embed is about $36k/yr. Prices checked November 19, 2026.',

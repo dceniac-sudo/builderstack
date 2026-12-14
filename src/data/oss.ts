@@ -1638,8 +1638,8 @@ const ALL_PROJECTS: OssProject[] = [
     facts: {
       commercial: {
         verdict: 'caution',
-        label: 'MIT 仅剩个人自建仓库，团队功能闭源',
-        labelEn: 'MIT cal.diy is personal only; team features are closed',
+        label: 'MIT 社区版缺少团队功能',
+        labelEn: 'MIT community edition omits team features',
         short: '社区版受限',
         shortEn: 'Split repo',
         detail: '公开仓库 calcom/cal.diy 采用 MIT 许可（允许个人与企业使用或修改），但官方 README 明文警告“严格建议用于个人、非生产用途”，Teams 多人轮询、Routing Forms、Workflows 和 SAML SSO 已从公开分支拆出并在闭源商业产品 Cal.com Cloud / Enterprise 中提供。',
@@ -1679,7 +1679,7 @@ const ALL_PROJECTS: OssProject[] = [
         label: '不要指望靠自建 MIT 版免费跑多人轮询排班和 SSO',
         labelEn: 'Do not plan a production team rollout around self-hosted cal.diy',
         detail: '很多旧帖子仍以为自建 Cal.com 就能免费拿到 Teams 轮询和企业排班。实际上自建 cal.diy 缺少团队管理、路由表单与 SSO 且官方不建议上生产；需要多人轮询排班、合规 SLA 或 SAML SSO 时，通常更划算的做法是直接上每用户 12–28 美元的官方云或谈企业私有化授权。',
-        detailEn: 'Many older guides assume self-hosting Cal.com unlocks free team scheduling. Today cal.diy omits multi-team routing, enterprise SSO and managed workflows, and the README explicitly advises using hosted Cal.com or licensed on-prem access for commercial workloads.',
+        detailEn: 'Many older guides assume self-hosting Cal.com unlocks free team scheduling. Today cal.diy omits multi-team routing, enterprise SSO and managed workflows, and the maintainers recommend personal, non-production use.',
         sources: [
           readme('calcom/cal.diy'),
           src('官方定价', 'Pricing', 'https://cal.com/pricing'),

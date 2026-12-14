@@ -259,7 +259,7 @@ const VS_HUB_VISUALS: Record<string, VsHubVisual> = {
     leftIcon: { type: 'img', src: '/oss/logos/pipecat.png' },
     rightIcon: { type: 'img', src: '/oss/logos/livekit.png' },
     verdictTone: 'warn',
-    verdictPill: { en: 'Split: Spiky Pipecat / PSTN LK', zh: '分流：高并发 Pipecat / 电话 LK' },
+    verdictPill: { en: 'Compare voice and US inbound', zh: '对比语音与美国本地来电' },
     nuance: {
       en: '$0 base unlimited conc vs 5/20 conc caps',
       zh: '零月租不限并发 对比 5/20 路并发上限',
@@ -272,8 +272,8 @@ const VS_HUB_VISUALS: Record<string, VsHubVisual> = {
     baselinePrice: { en: '$52.40/mo · 20 conc', zh: '$52.40/月 · 限20并发' },
     baselinePct: 100,
     trapNote: {
-      en: '3k voice benchmark ($30 vs $52.40); LiveKit PSTN saves $412/mo at 50k',
-      zh: '3千分语音 $30 对 $52.40；5万分电话 LiveKit 省 $412/月',
+      en: '50k US local inbound minutes with noise suppression save $422/mo on LiveKit Scale',
+      zh: '5 万分钟美国本地来电含降噪，LiveKit Scale 月省 $422',
     },
   },
 };

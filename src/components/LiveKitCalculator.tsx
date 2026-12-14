@@ -5,6 +5,7 @@ import { Dot } from '@/components/OssParts';
 import { FadeUp } from '@/components/motion/MotionPrimitives';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { estimate, fmt, fmtGb, PRESETS, RATE, usd, type Inputs, type Mode, type Quality } from '@/lib/livekit';
 import { cn } from '@/lib/utils';
 
 // LiveKit 详情页英文版的带宽和账单估算器，放在五件事下面，地址带 #calculator（发 Show HN、Reddit 时直接链到这里）。
@@ -13,46 +14,9 @@ import { cn } from '@/lib/utils';
 // 那边的价格改了，这里要一起改。码率是按最坏情况估的（不开 simulcast、每人收所有人），不是官方数字，页面上写明了。
 // 自建一侧不放流量单价：各家云厂商不一样，给不出有出处的数，所以用 Cloud 的价格当门槛来比。
 
-type Mode = 'meeting' | 'webinar';
-type Quality = '1080' | '720' | 'audio';
-interface Inputs {
-  mode: Mode;
-  q: Quality;
-  n: number;
-  rooms: number;
-  hours: number;
-  rec: number;
-}
-
-const RATE: Record<Quality, number> = { '1080': 3, '720': 1.5, audio: 0.06 }; // 每路 Mbps
 const QUALITY_LABEL: Record<Quality, string> = { '1080': '1080p', '720': '720p', audio: 'Audio only' };
 
-interface Tier {
-  name: string;
-  base: number;
-  min: number;
-  gb: number;
-  tc: number;
-  conc: number;
-  maxRec: number;            // 同时导出 / 录制上限（Concurrent exports）
-  minRate?: number;
-  gbRate?: number;
-  tcVideoRate?: number;      // 视频转码超额单价
-  tcAudioRate?: number;      // 纯音频转码超额单价
-  free?: boolean;
-}
-const TIERS: Tier[] = [
-  { name: 'Build', base: 0, min: 5000, gb: 50, tc: 60, conc: 100, maxRec: 2, free: true },
-  { name: 'Ship', base: 50, min: 150000, minRate: 0.0005, gb: 250, gbRate: 0.12, tc: 600, tcVideoRate: 0.02, tcAudioRate: 0.005, conc: 1000, maxRec: 100 },
-  { name: 'Scale', base: 500, min: 1500000, minRate: 0.0004, gb: 3000, gbRate: 0.1, tc: 8000, tcVideoRate: 0.015, tcAudioRate: 0.004, conc: 5000, maxRec: 500 },
-];
 const PIPES = [10, 100, 1000];
-
-const PRESETS: { id: string; label: string; inputs: Inputs }[] = [
-  { id: 'call', label: '3-person 1080p call on a 10 Mbps VM', inputs: { mode: 'meeting', q: '1080', n: 3, rooms: 1, hours: 40, rec: 0 } },
-  { id: 'class', label: '20-student class, one host, recorded', inputs: { mode: 'webinar', q: '720', n: 20, rooms: 1, hours: 60, rec: 1 } },
-  { id: 'sale', label: '100 viewers on a live sale', inputs: { mode: 'webinar', q: '1080', n: 100, rooms: 1, hours: 30, rec: 0 } },
-];
 
 const NUMBER_FIELDS: { key: 'n' | 'rooms' | 'hours' | 'rec'; label: string; min: number; max: number }[] = [
   { key: 'n', label: 'People per room', min: 2, max: 1000 },
@@ -61,48 +25,8 @@ const NUMBER_FIELDS: { key: 'n' | 'rooms' | 'hours' | 'rec'; label: string; min:
   { key: 'rec', label: 'Rooms recorded at once', min: 0, max: 500 },
 ];
 
-const fmt = (x: number, d = 0) => x.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
-const fmtGb = (x: number) => fmt(x, x < 1 && x % 1 ? 2 : x % 1 ? 1 : 0);
-const usd = (x: number) => '$' + (Math.round(x * 100) % 100 ? fmt(x, 2) : fmt(x));
 const mbps = (x: number) => (x >= 1000 ? `${fmt(x / 1000, 2)} Gbps` : `${fmt(x, x < 10 ? 2 : 1)} Mbps`);
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
-function estimate(s: Inputs) {
-  const b = RATE[s.q];
-  const perRoom = s.mode === 'meeting' ? s.n * (s.n - 1) * b : (s.n - 1) * b;
-  const peak = perRoom * s.rooms;
-  const rawGb = (s.rooms * s.hours * perRoom * 3600) / 8 / 1000;
-  // 先把流量按页面显示的粒度取整再算超额，避免页面上出现“520 GB × $0.12 = $62.34”这种乘法对不上的情况
-  const gb = rawGb < 1 ? Math.round(rawGb * 100) / 100 : rawGb < 10 ? Math.round(rawGb * 10) / 10 : Math.round(rawGb);
-  const mins = s.rooms * s.n * s.hours * 60;
-  const tc = s.rec * s.hours * 60;
-  const conc = s.rooms * s.n;
-  const bills = TIERS.flatMap((t) => {
-    if (conc > t.conc || s.rec > t.maxRec) return [];
-    if (t.free) return mins <= t.min && gb <= t.gb && tc <= t.tc ? [{ tier: t, total: 0, overage: [] as string[] }] : [];
-    const overage: string[] = [];
-    let total = t.base;
-    if (mins > t.min && t.minRate) {
-      const extra = mins - t.min;
-      overage.push(`${fmt(extra)} extra participant minutes × $${t.minRate} = ${usd(extra * t.minRate)}`);
-      total += extra * t.minRate;
-    }
-    if (gb > t.gb && t.gbRate) {
-      const extra = Math.round((gb - t.gb) * 100) / 100;
-      overage.push(`${fmtGb(extra)} GB extra transfer × $${t.gbRate} = ${usd(extra * t.gbRate)}`);
-      total += extra * t.gbRate;
-    }
-    const tcRate = s.q === 'audio' ? t.tcAudioRate : t.tcVideoRate;
-    if (tc > t.tc && tcRate) {
-      const extra = tc - t.tc;
-      overage.push(`${fmt(extra)} extra ${s.q === 'audio' ? 'audio ' : ''}transcode minutes × $${tcRate} = ${usd(extra * tcRate)}`);
-      total += extra * tcRate;
-    }
-    return [{ tier: t, total, overage }];
-  });
-  const best = bills.length ? bills.reduce((a, c) => (c.total < a.total ? c : a)) : null;
-  return { peak, gb, mins, tc, conc, best };
-}
 
 // 一条上行带宽够不够；不够时说清楚第几个人进来会卡
 function pipeFit(s: Inputs, peak: number, pipe: number) {
@@ -140,7 +64,8 @@ export const LiveKitCalculator: React.FC = () => {
 
   const copy = () => {
     const line = `LiveKit, ${s.n} people/room × ${plural(s.rooms, 'room')}, ${s.mode === 'meeting' ? 'everyone on camera' : 'one host'}, ${QUALITY_LABEL[s.q]}: peak ${mbps(r.peak)} outbound, ${fmtGb(r.gb)} GB/month, LiveKit Cloud ≈ ${r.best ? `${usd(r.best.total)}/month` : 'Enterprise quote'}. https://dceniac.com/oss/livekit/#calculator`;
-    navigator.clipboard?.writeText(line).then(() => {
+    const warning = r.subscriptionLimit ? ' Assumes more than 100 subscriptions per person. Check plan limits.' : '';
+    navigator.clipboard?.writeText(line + warning).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1200);
     });
@@ -229,6 +154,13 @@ export const LiveKitCalculator: React.FC = () => {
         </div>
 
         <div className="bg-[var(--wash)]" aria-live="polite">
+          {r.subscriptionLimit && (
+            <p className="px-5 py-3 text-sm font-medium text-amber-900">
+              This estimate assumes {s.n - 1} subscriptions per person. LiveKit Cloud defaults to
+              100 subscriptions per media type. Use selective subscriptions or pagination, or
+              request a higher limit before planning for this load.
+            </p>
+          )}
           <div className={ROW}>
             <div className={Q}>Peak outbound bandwidth</div>
             <div className="min-w-0">
@@ -312,7 +244,7 @@ export const LiveKitCalculator: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] px-[18px] py-3 text-[12.5px] text-[var(--sub)] sm:px-5">
-          <span>Worst case: simulcast off, everyone receives everyone. Real usage is usually lower.</span>
+          <span>In a meeting, everyone receives all other streams with simulcast off. Webinar headcount includes one host.</span>
           <Button type="button" variant="outline" size="sm" onClick={copy}>
             {copied ? 'Copied' : 'Copy result'}
           </Button>
@@ -322,9 +254,11 @@ export const LiveKitCalculator: React.FC = () => {
       <p className="mt-3 text-[12.5px] leading-[1.7] text-[var(--sub)]">
         How it’s calculated: server outbound = people × (people − 1) × bitrate for an everyone-on-camera room, (people − 1) × bitrate with one host. Bitrates
         assumed: 1080p 3 Mbps, 720p 1.5 Mbps, audio 0.06 Mbps. Cloud usage is billed as participant minutes, downstream transfer (GB) and transcode minutes, the
-        same units as your LiveKit dashboard. Sources:{' '}
+        same units as your LiveKit dashboard. This estimate rounds total transfer up to 0.01 GB. LiveKit rounds each usage separately, so the final bill can vary. Sources:{' '}
         <a href="https://livekit.com/pricing" target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>LiveKit Cloud pricing</a> (checked 2026-12-14) ·{' '}
         <a href="https://docs.livekit.io/transport/self-hosting/egress/" target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>Self-hosting Egress</a> ·{' '}
+        <a href="https://docs.livekit.io/deploy/admin/billing/" target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>Metering</a> ·{' '}
+        <a href="https://docs.livekit.io/deploy/admin/quotas-and-limits/" target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>Plan limits</a> ·{' '}
         <a href="https://docs.livekit.io/transport/self-hosting/benchmark/" target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>Benchmarks</a>.
       </p>
     </FadeUp>

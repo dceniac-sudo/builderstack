@@ -40,6 +40,14 @@ function roundCents(v: number): number {
   return Math.round(v * 100) / 100;
 }
 
+// US local numbers accept inbound calls only. Build stops at the free limit.
+// https://livekit.com/pricing and https://docs.livekit.io/deploy/admin/quotas-and-limits/
+function liveKitInbound(minutes: number, plan: 'Build' | 'Ship' | 'Scale'): number | null {
+  const included = { Build: 50, Ship: 100, Scale: 1000 }[plan];
+  if (plan === 'Build' && minutes > included) return null;
+  return Math.max(0, minutes - included) * 0.01;
+}
+
 function formatUsd(v: number): string {
   const r = roundCents(v);
   if (Math.abs(r - Math.round(r)) < 0.005) {
@@ -158,15 +166,15 @@ export function evaluateVsCalculator(
         {
           id: 'diy',
           name: zh ? 'cal.diy MIT 自建' : 'cal.diy MIT Self-Host',
-          planBadge: diyViable ? (zh ? '仅个人非生产' : 'Personal non-prod') : zh ? '不支持团队/SSO' : 'Omitted for teams',
+          planBadge: diyViable ? (zh ? '建议个人测试' : 'Personal testing advised') : zh ? '不支持团队/SSO' : 'Omitted for teams',
           costLabel: diyViable ? `$${diyCost}/mo` : zh ? '不可行' : 'Not viable',
           note: diyViable
             ? zh
               ? '个人单用免授权费，仅计入 Linux VPS 成本；正式生产请谨慎评估维护。'
-              : 'MIT self-host has $0 license fee for personal testing only.'
+              : 'The MIT code has no license fee. The maintainers recommend personal, non-production use.'
             : zh
               ? '官方 README 说明 cal.diy 移除了 Teams 轮询、路由及 SSO 且不建议用于团队生产。'
-              : 'README warns cal.diy is personal/non-prod and strips Teams, Routing & SSO.',
+              : 'Maintainers recommend personal, non-production use. Teams and SSO are omitted.',
           percent: diyViable ? Math.max(6, (diyCost / maxVal) * 100) : 0,
           dot: diyViable ? 'caution' : 'bad',
           tone: 'warn',
@@ -1437,7 +1445,8 @@ export function evaluateVsCalculator(
     const minsK = sliderValue;
     const selfhost = toggles.selfhost ?? false;
     const video = toggles.video ?? false;
-    const telephony = toggles.telephony ?? false;
+    const outbound = toggles.outbound ?? false;
+    const telephony = outbound || !!toggles.telephony;
     const hipaaRbac = toggles.hipaaRbac ?? false;
 
     const mins = minsK * 1000;
@@ -1477,10 +1486,13 @@ export function evaluateVsCalculator(
       lkPlan = zh ? 'Apache-2.0 自建（Server+Redis）' : 'Apache-2.0 Self-Host (SFU+Redis)';
       lkCostLabel = zh ? `~$${lkCost}/月 (主机)` : `~$${lkCost}/mo (infra)`;
       lkNote = zh
-        ? `Apache-2.0 自建含 LiveKit Server + Redis + Agents（不含自带模型推理）；需独立域名、UDP 50000–60000，若录制另加 4 核 4 GB Egress${extraWarnZh}。`
-        : `Apache-2.0 Server + Redis + Agents (excl. BYO inference); requires domain, UDP 50000–60000, and 4-CPU/4 GB per Egress recorder${extraWarnEn}.`;
+        ? `Apache-2.0 自建含 LiveKit Server + Redis + Agents（不含自带模型推理）；需独立域名、UDP 50000–60000，录制时按负载配置 Egress，每个实例建议至少 4 核 4 GB${extraWarnZh}。`
+        : `Apache-2.0 Server + Redis + Agents (excl. BYO inference); requires domain, UDP 50000–60000, and at least 4 CPUs and 4 GB per Egress instance${extraWarnEn}.`;
     } else {
-      const lkTel = telephony ? mins * 0.01 : 0;
+      const inbound = telephony && !outbound ? mins : 0;
+      const buildOk = !hipaaRbac && !video && mins <= 1000 && liveKitInbound(inbound, 'Build') !== null;
+      const plan = hipaaRbac || mins >= 50000 ? 'Scale' : buildOk ? 'Build' : 'Ship';
+      const lkTel = liveKitInbound(inbound, plan) ?? 0;
       if (hipaaRbac) {
         pcCost = null;
         pcPlan = zh ? 'Pipecat Enterprise（自托管集群）' : 'Pipecat Enterprise (BYOC K8s)';
@@ -1494,8 +1506,8 @@ export function evaluateVsCalculator(
         lkPlan = zh ? 'Scale ($500/月起 · 含5万分)' : 'Scale ($500/mo · 50k min)';
         lkCostLabel = zh ? `${formatUsd(lkCost)}/月` : `${formatUsd(lkCost)}/mo`;
         lkNote = zh
-          ? `Scale 档起包含 HIPAA/RBAC 与区域锁定（含 5 万会话分钟与 1 万分 Krisp BVC，超出 $0.0012/分${video ? '，视频流量另计' : ''}${telephony ? '，电话 $0.01/分' : ''}；控制台 SSO 须另签 Enterprise，推理另计）。`
-          : `Scale unlocks HIPAA, RBAC & region pinning (50k agent min + 10k Krisp BVC incl., $0.0012/min after${video ? '; video transfer extra' : ''}${telephony ? '; +$0.01/min telephony' : ''}; UI SSO needs Enterprise, inference extra).`;
+          ? `Scale 档起包含 HIPAA/RBAC 与区域锁定（含 5 万会话分钟与 1 万分 Krisp BVC，超出 $0.0012/分${video ? '，视频流量另计' : ''}；控制台 SSO 须另签 Enterprise，推理另计）。`
+          : `Scale unlocks HIPAA, RBAC & region pinning (50k agent min + 10k Krisp BVC incl., $0.0012/min after${video ? '; video transfer extra' : ''}; UI SSO needs Enterprise, inference extra).`;
       } else {
         const compute = mins * (video ? 0.02 : 0.01);
         const transport = video ? mins * 0.004 : 0;
@@ -1514,33 +1526,54 @@ export function evaluateVsCalculator(
           ? `$0 月租保底且不限并发；1:1 语音免传输费，Krisp VIVA 前 1 万分免费（超出 $0.0015/分）${telephony ? '，Daily 电话约 $0.018/分' : ''}（常驻预热与自带 STT/LLM/TTS 另计）。`
           : `$0 base fee & unlimited concurrency; 1:1 Daily voice is free, Krisp VIVA free <=10k min ($0.0015/min after)${telephony ? ', Daily PSTN ~$0.018/min' : ''} (warm min-agents & BYO STT/LLM/TTS extra).`;
 
-        if (mins <= 1000 && !video) {
+        if (buildOk) {
           lkCost = roundCents(lkTel);
           lkPlan = zh ? 'Build ($0 · 含1千分/限5并发)' : 'Build ($0 · 1k min / 5 conc)';
           lkCostLabel = zh ? `${formatUsd(lkCost)}/月` : `${formatUsd(lkCost)}/mo`;
           lkNote = zh
-            ? `Build 免费档含 1,000 分钟、1 个免费美国号码及普通降噪（限 5 并发且无防冷启动预热；Krisp BVC 限 100 分钟${telephony ? '，通话按 $0.01/分估算' : ''}）。`
-            : `Build $0 covers 1,000 agent min, 1 free number & Enhanced NC (5 concurrent max, no warm slots; Krisp BVC caps at 100 min${telephony ? '; +$0.01/min telephony' : ''}).`;
+            ? `Build 免费档含 1,000 分钟、1 个免费美国号码及普通降噪（限 5 并发且无防冷启动预热；Krisp BVC 限 100 分钟）。`
+            : `Build $0 covers 1,000 agent min, 1 free number & Enhanced NC (5 concurrent max, no warm slots; Krisp BVC caps at 100 min).`;
         } else if (mins < 50000) {
           const lkBvc = Math.max(0, mins - 1000) * 0.0012;
           lkCost = roundCents(50 + Math.max(0, mins - 5000) * 0.01 + lkTel + lkBvc);
           lkPlan = zh ? 'Ship ($50/月 · 含5千分/限20并发)' : 'Ship ($50/mo · 5k min / 20 conc)';
           lkCostLabel = zh ? `${formatUsd(lkCost)}/月` : `${formatUsd(lkCost)}/mo`;
           lkNote = zh
-            ? `Ship 月租 $50 含 5,000 分钟（超出 $0.01/分）与 1,000 分 Krisp BVC（超出 $0.0012/分），限 20 并发${video ? '（视频流量/Egress 另计）' : ''}${telephony ? ' + 电话 $0.01/分' : ''}；STT/LLM/TTS 另计。`
-            : `Ship starts at $50/mo incl. 5k agent min ($0.01/min overage, 20 conc max) + 1k Krisp BVC ($0.0012/min after${video ? '; video transfer/Egress extra' : ''}${telephony ? '; +$0.01/min telephony' : ''}); inference extra.`;
+            ? `Ship 月租 $50 含 5,000 分钟（超出 $0.01/分）与 1,000 分 Krisp BVC（超出 $0.0012/分），限 20 并发${video ? '（视频流量/Egress 另计）' : ''}；STT/LLM/TTS 另计。`
+            : `Ship starts at $50/mo incl. 5k agent min ($0.01/min overage, 20 conc max) + 1k Krisp BVC ($0.0012/min after${video ? '; video transfer/Egress extra' : ''}); inference extra.`;
         } else {
           const lkBvc = Math.max(0, mins - 10000) * 0.0012;
           lkCost = roundCents(500 + Math.max(0, mins - 50000) * 0.01 + lkTel + lkBvc);
           lkPlan = zh ? 'Scale ($500/月 · 含5万分)' : 'Scale ($500/mo · 50k min)';
           lkCostLabel = zh ? `${formatUsd(lkCost)}/月` : `${formatUsd(lkCost)}/mo`;
           lkNote = zh
-            ? `Scale 月租 $500 含 50,000 分钟（超出 $0.01/分，最多 600 并发）与 1 万分 Krisp BVC（超出 $0.0012/分${video ? '，视频流量另计' : ''}${telephony ? '，电话 $0.01/分' : ''}）；推理另计。`
-            : `Scale starts at $500/mo incl. 50k agent min ($0.01/min overage, up to 600 conc) + 10k Krisp BVC ($0.0012/min after${video ? '; video transfer extra' : ''}${telephony ? '; +$0.01/min telephony' : ''}); inference extra.`;
+            ? `Scale 月租 $500 含 50,000 分钟（超出 $0.01/分，最多 600 并发）与 1 万分 Krisp BVC（超出 $0.0012/分${video ? '，视频流量另计' : ''}）；推理另计。`
+            : `Scale starts at $500/mo incl. 50k agent min ($0.01/min overage, up to 600 conc) + 10k Krisp BVC ($0.0012/min after${video ? '; video transfer extra' : ''}); inference extra.`;
         }
       }
+      if (inbound) {
+        lkNote += zh
+          ? ` 美国本地来电已扣除套餐内额度，超额费用为 ${formatUsd(lkTel)}。`
+          : ` US local inbound overage after included minutes is ${formatUsd(lkTel)}.`;
+      }
     }
-
+    if (outbound && !selfhost) {
+      const carrier = zh ? '外呼需第三方 SIP 报价' : 'Outbound calls need a third-party SIP quote';
+      const detail = zh
+        ? 'LiveKit 自有号码仅支持来电。请先确认 SIP 中继和运营商报价，再比较总价。'
+        : 'LiveKit numbers only receive calls. Confirm SIP trunk and carrier charges before comparing totals.';
+      return {
+        sliderFormatted: zh ? `每月 ${fmtZhCount(mins)}分钟` : `${minsK}k min/mo`,
+        bars: [
+          { id: 'pipecat', name: 'Pipecat', planBadge: pcPlan, costLabel: pcCostLabel, note: pcNote, percent: 0, dot: 'caution', tone: 'muted' },
+          { id: 'livekit', name: 'LiveKit', planBadge: 'SIP', costLabel: carrier, note: detail, percent: 0, dot: 'caution', tone: 'muted' },
+        ],
+        deltaText: detail,
+        copyText: zh
+          ? `每月 ${fmtZhCount(mins)} 分钟外呼，Pipecat ${pcCostLabel}，LiveKit ${carrier}。https://dceniac.com/zh/oss/vs/pipecat-vs-livekit/`
+          : `Pipecat vs LiveKit (${minsK}k outbound minutes/month). Pipecat ${pcCostLabel}. ${carrier} for LiveKit. https://dceniac.com/oss/vs/pipecat-vs-livekit/`,
+      };
+    }
     const maxVal = Math.max(pcCost ?? 0, lkCost, 120);
     let deltaText: string;
     if (pcCost === null) {
@@ -1560,8 +1593,8 @@ export function evaluateVsCalculator(
         : `At ${minsK}k min/mo on Cloud: Pipecat (${pcCostLabel}) saves ${formatUsd(save)}/mo vs LiveKit (${lkCostLabel}) with $0 base fee & unlimited concurrency`;
     } else if (lkCost < pcCost) {
       const save = roundCents(pcCost - lkCost);
-      const reasonZh = telephony ? '含 $0.01/分电话与更低 BVC 费率' : video ? '含打包会话分钟，未计视频流量' : 'Krisp BVC 超额费率更低 ($0.0012 对 $0.0015)';
-      const reasonEn = telephony ? 'via $0.01/min telephony & lower BVC rate' : video ? 'via bundled agent minutes (excl. video transfer)' : 'via lower Krisp BVC overage ($0.0012 vs $0.0015/min)';
+      const reasonZh = telephony ? '按美国本地来电和降噪费率估算' : video ? '含打包会话分钟，未计视频流量' : 'Krisp BVC 超额费率更低 ($0.0012 对 $0.0015)';
+      const reasonEn = telephony ? 'for US local inbound calls with noise suppression' : video ? 'via bundled agent minutes (excl. video transfer)' : 'via lower Krisp BVC overage ($0.0012 vs $0.0015/min)';
       deltaText = zh
         ? `当前用量下 LiveKit Cloud（${lkCostLabel}）较 Pipecat Cloud（${pcCostLabel}）每月少花 ${formatUsd(save)}（${reasonZh}）`
         : `At ${minsK}k min/mo on Cloud: LiveKit (${lkCostLabel}) saves ${formatUsd(save)}/mo vs Pipecat (${pcCostLabel}) ${reasonEn}`;
@@ -1600,8 +1633,8 @@ export function evaluateVsCalculator(
       ],
       deltaText,
       copyText: zh
-        ? `Pipecat 对比 LiveKit（每月 ${fmtZhCount(mins)}分钟，${selfhost ? '自建' : '云端'}${selfhost ? selfhostScopeSuffixZh : `${video ? '，多模态视频' : ''}${telephony ? '，PSTN电话' : ''}${hipaaRbac ? '，HIPAA/RBAC' : ''}`}）：Pipecat ${pcCostLabel}（${pcPlan}）对 LiveKit ${lkCostLabel}（${lkPlan}）。https://dceniac.com/zh/oss/vs/pipecat-vs-livekit/`
-        : `Pipecat vs LiveKit (${minsK}k min/mo, ${selfhost ? 'Self-Host' : 'Cloud'}${selfhost ? selfhostScopeSuffixEn : `${video ? ', Video' : ''}${telephony ? ', PSTN Telephony' : ''}${hipaaRbac ? ', HIPAA/RBAC' : ''}`}): Pipecat ${pcCostLabel} (${pcPlan}) vs LiveKit ${lkCostLabel} (${lkPlan}). https://dceniac.com/oss/vs/pipecat-vs-livekit/`,
+        ? `Pipecat 对比 LiveKit（每月 ${fmtZhCount(mins)}分钟，${selfhost ? '自建' : '云端'}${selfhost ? selfhostScopeSuffixZh : `${video ? '，多模态视频' : ''}${telephony ? '，美国本地来电' : ''}${hipaaRbac ? '，HIPAA/RBAC' : ''}`}）：Pipecat ${pcCostLabel}（${pcPlan}）对 LiveKit ${lkCostLabel}（${lkPlan}）。https://dceniac.com/zh/oss/vs/pipecat-vs-livekit/`
+        : `Pipecat vs LiveKit (${minsK}k min/mo, ${selfhost ? 'Self-Host' : 'Cloud'}${selfhost ? selfhostScopeSuffixEn : `${video ? ', Video' : ''}${telephony ? ', US local inbound calls' : ''}${hipaaRbac ? ', HIPAA/RBAC' : ''}`}): Pipecat ${pcCostLabel} (${pcPlan}) vs LiveKit ${lkCostLabel} (${lkPlan}). https://dceniac.com/oss/vs/pipecat-vs-livekit/`,
     };
   }
 

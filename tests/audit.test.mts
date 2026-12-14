@@ -30,6 +30,30 @@ const { buildRssXml } = await import('@/lib/rss');
 const { pageMetadata } = await import('@/lib/site-meta');
 const { OFFICIAL_CHANNELS, ORGANIZATION_NODE, ORG_ID, WEBSITE_ID, articleNode, pageGraph, webPageNode } = await import('@/lib/schema');
 const { default: sitemap } = await import('@/app/sitemap');
+const { estimate, PRESETS } = await import('@/lib/livekit');
+
+test('LiveKit uses unrounded traffic for free eligibility and includes the host in webinar presets', () => {
+  const audio = { mode: 'meeting', q: 'audio', rooms: 1, n: 31, hours: 2, rec: 0 } as const;
+  const over = estimate(audio);
+  assert.equal(over.gb, 50.22);
+  assert.equal(over.mins, 3720);
+  assert.equal(over.best?.tier.name, 'Ship');
+  assert.equal(over.best?.total, 50);
+  assert.equal(estimate({ ...audio, n: 30 }).best?.tier.name, 'Build');
+  assert.equal(estimate({ ...audio, n: 101 }).subscriptionLimit, false);
+  assert.equal(estimate({ ...audio, n: 102 }).subscriptionLimit, true);
+  assert.equal(estimate({ ...audio, mode: 'webinar', n: 102 }).subscriptionLimit, false);
+  assert.deepEqual(PRESETS.map(p => p.inputs.n), [3, 21, 101]);
+  assert.deepEqual(PRESETS.map(p => estimate(p.inputs).best?.total.toFixed(2)), ['58.88', '177.20', '521.90']);
+});
+
+test('corrected inbound scope and translation dates reach machine-readable output', () => {
+  const full = buildLlmsFullTxt();
+  assert.match(full, /US local inbound 50\/100\/1,000 min/);
+  assert.doesNotMatch(full, /\$1,048|\$412\/mo/);
+  const lms = sitemap().find(entry => entry.url.endsWith('/zh/oss/lms/'));
+  assert.equal(lms?.lastModified, '2026-12-14');
+});
 
 const FLAGSHIP_GUIDES = ['open-core-paywall-matrix-2026', 'self-hosting-n8n-vps-ram-benchmark'] as const;
 
@@ -946,11 +970,11 @@ test('BS-07: Batch-4 calculators (firecrawl-vs-crawl4ai, pipecat-vs-livekit) enf
     // 2) Pipecat vs LiveKit
     const pcView = ossVsComparison('pipecat-vs-livekit', lang)!;
     assert.ok(pcView, 'pipecat-vs-livekit must exist');
-    assert.equal(pcView.checkedAt, '2026-12-05');
+    assert.equal(pcView.checkedAt, '2026-12-14');
     assert.equal(pcView.stickyCtaSponsored, false);
     assert.equal(pcView.left.ctaSponsored, false);
     assert.equal(pcView.right.ctaSponsored, false);
-    assert.deepEqual(pcView.calc.toggles.map((t) => t.key), ['selfhost', 'video', 'telephony', 'hipaaRbac']);
+    assert.deepEqual(pcView.calc.toggles.map((t) => t.key), ['selfhost', 'video', 'telephony', 'outbound', 'hipaaRbac']);
 
     // 1k voice only: Pipecat $10 vs LiveKit Build $0 => LiveKit saves $10
     const pc1k = evaluateVsCalculator('pipecat-vs-livekit', 1, { selfhost: false, video: false, telephony: false, hipaaRbac: false }, lang);
@@ -975,12 +999,27 @@ test('BS-07: Batch-4 calculators (firecrawl-vs-crawl4ai, pipecat-vs-livekit) enf
     assert.equal(pc10kVideo.bars[0].costLabel, `$240${suffix}`);
     assert.equal(pc10kVideo.bars[1].costLabel, `$110.80${suffix}`);
 
-    // 50k PSTN phone agents: Pipecat $1,460 vs LiveKit Scale $1,048 ($500 + $500 tel + $48 BVC) => LiveKit saves $412
+    // US local inbound includes 1,000 minutes on Scale.
+    const inbound = evaluateVsCalculator('pipecat-vs-livekit', 1, { telephony: true }, lang);
+    assert.equal(inbound.bars[0].costLabel, `$28${suffix}`);
+    assert.equal(inbound.bars[1].costLabel, `$59${suffix}`);
+    assert.match(inbound.bars[1].planBadge, /Ship/);
+    assert.ok(inbound.deltaText.includes('Pipecat') && inbound.deltaText.includes('$31'));
+    assert.match(inbound.copyText, lang === 'zh' ? /美国本地来电/ : /US local inbound/);
+    for (const [minutes, tier] of [[0.05, 'Build'], [0.051, 'Ship'], [0.1, 'Ship']] as const) {
+      const small = evaluateVsCalculator('pipecat-vs-livekit', minutes, { telephony: true }, lang);
+      assert.ok(small.bars[1].planBadge.includes(tier));
+    }
+    const outbound = evaluateVsCalculator('pipecat-vs-livekit', 50, { outbound: true }, lang);
+    assert.match(outbound.bars[1].costLabel, /SIP/);
+    assert.doesNotMatch(outbound.deltaText + outbound.copyText, /saves|便宜|省约|\$1,038/);
+    const scaleInbound = evaluateVsCalculator('pipecat-vs-livekit', 1, { telephony: true, hipaaRbac: true }, lang);
+    assert.equal(scaleInbound.bars[1].costLabel, `$500${suffix}`);
     const pc50kTel = evaluateVsCalculator('pipecat-vs-livekit', 50, { selfhost: false, video: false, telephony: true, hipaaRbac: false }, lang);
     assert.equal(pc50kTel.bars[0].costLabel, `$1,460${suffix}`);
-    assert.equal(pc50kTel.bars[1].costLabel, `$1,048${suffix}`);
-    assert.ok(pc50kTel.deltaText.includes('LiveKit') && pc50kTel.deltaText.includes('$412'), pc50kTel.deltaText);
-    assert.ok(pc50kTel.copyText.includes(`${expectedUrlPrefix}pipecat-vs-livekit/`) && pc50kTel.copyText.includes('$1,460') && pc50kTel.copyText.includes('$1,048'), pc50kTel.copyText);
+    assert.equal(pc50kTel.bars[1].costLabel, `$1,038${suffix}`);
+    assert.ok(pc50kTel.deltaText.includes('LiveKit') && pc50kTel.deltaText.includes('$422'), pc50kTel.deltaText);
+    assert.ok(pc50kTel.copyText.includes(`${expectedUrlPrefix}pipecat-vs-livekit/`) && pc50kTel.copyText.includes('$1,460') && pc50kTel.copyText.includes('$1,038'), pc50kTel.copyText);
 
     // 50k HIPAA & RBAC: Pipecat Enterprise quote vs LiveKit Scale $548 ($500 + $48 BVC)
     const pcHipaa = evaluateVsCalculator('pipecat-vs-livekit', 50, { selfhost: false, video: false, telephony: false, hipaaRbac: true }, lang);

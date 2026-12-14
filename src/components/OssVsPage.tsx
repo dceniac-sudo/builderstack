@@ -407,7 +407,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                   <span aria-hidden="true" className="dot-status h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
                   {o.checkedPrefix} {data.checkedAt} · {o.primarySourcesLabel}
                 </Badge>
-                <Badge variant="mono" className="text-[var(--ink)]">
+                <Badge variant="mono" className="max-w-full whitespace-normal break-words text-[var(--ink)]">
                   {data.starsBadge}
                 </Badge>
                 <Link
@@ -543,7 +543,14 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                               id={toggleId}
                               aria-describedby={hintId}
                               checked={!!toggles[tg.key]}
-                              onCheckedChange={(checked) => setToggles((prev) => ({ ...prev, [tg.key]: checked }))}
+                              onCheckedChange={(checked) => setToggles((prev) => {
+                                const next = { ...prev, [tg.key]: checked };
+                                if (checked && data.slug === 'pipecat-vs-livekit') {
+                                  if (tg.key === 'outbound') next.telephony = false;
+                                  if (tg.key === 'telephony') next.outbound = false;
+                                }
+                                return next;
+                              })}
                             />
                           </div>
                         </React.Fragment>

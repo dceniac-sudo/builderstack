@@ -15,7 +15,7 @@ import { OFFICIAL_CHANNELS, ORG_ID, pageGraph, SITE_URL, webPageNode } from '@/l
 import type { OssVerdict } from '@/types/oss';
 import { cn } from '@/lib/utils';
 
-const SPEC_UPDATED = '2026-12-05';
+const SPEC_UPDATED = '2026-12-14';
 
 export interface AboutCounts {
   projects: number;
@@ -279,7 +279,7 @@ const EN_COPY: AboutCopy = {
       verdict: 'caution',
       verdictLabel: 'Caution',
       publishedCaveat:
-        'Documents that the public MIT cal.diy repository is flagged for personal non-production use only and omits Teams scheduling and SAML SSO.',
+        'Documents that the public MIT cal.diy repository omits Teams scheduling and SAML SSO. Maintainers recommend personal, non-production use.',
     },
   ],
   sec5Intro:
@@ -391,7 +391,7 @@ const ZH_COPY: AboutCopy = {
       dimensionKey: 'caveats',
       title: '生产踩坑与隐形限制提示',
       description:
-        '提前预警上线后会卡脖子的条款：如 AGPLv3 网络修改开源义务、前端页脚强制保留版权、WebRTC UDP 端口需求或 cal.diy 仅限个人非生产使用提示。',
+        '提前预警上线后会卡脖子的条款：如 AGPLv3 网络修改开源义务、前端页脚强制保留版权、WebRTC UDP 端口需求或 cal.diy 维护者对个人测试用途的建议。',
     },
   ],
   sec3Intro:

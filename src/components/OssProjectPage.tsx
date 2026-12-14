@@ -55,6 +55,7 @@ export interface OssComparisonView {
 }
 
 interface OssProjectPageProps {
+  modifiedAt?: string;
   project: OssProjectView;
   priceAnswer?: string;
   fit?: OssFitView;
@@ -71,6 +72,7 @@ const ALT_FACTS: RowFactKey[] = ['commercial', 'deploy'];
 
 export const OssProjectPage: React.FC<OssProjectPageProps> = ({
   project: p,
+  modifiedAt,
   priceAnswer,
   fit,
   shot,
@@ -121,7 +123,7 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
         name: p.name,
         description: p.what,
         lang: lang as Language,
-        dateModified: p.checkedAt,
+        dateModified: modifiedAt ?? p.checkedAt,
       }),
       {
         // 第三方开源软件本体：不声明 BuilderStack 为 publisher，url 指向上游项目

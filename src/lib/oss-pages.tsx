@@ -22,6 +22,7 @@ import { ossVsPairsForProject, type VsComparisonSummary } from '@/data/oss-vs';
 import { categoryMatrixForUse } from '@/data/category-matrices';
 import { guidesForProject, guideSummaries } from '@/data/guides';
 import { localePath, type Language } from '@/lib/i18n-path';
+import { indexedPageDates } from '@/lib/page-dates';
 import { pageMetadata } from '@/lib/site-meta';
 import type { OssFact, OssFactKey, OssProject } from '@/types/oss';
 
@@ -177,12 +178,14 @@ const FLAGSHIP_GUIDE_SLUGS = ['open-core-paywall-matrix-2026', 'self-hosting-n8n
 
 // 首页、用途页和行业页是同一个目录，只是打开时选中的行业、用途和标题不同。项目始终传全部的，搜索时可以跨分类找。
 function directory(lang: Language, industryId: string, useId: string, active?: 'industries') {
+  const path = industryId !== 'all' ? `/for/${industryId}/` : useId !== 'all' ? `/oss/${useId}/` : '/';
   const allGuides = guideSummaries(lang);
   const flagshipGuides = FLAGSHIP_GUIDE_SLUGS.map((slug) => allGuides.find((gs) => gs.slug === slug)).filter(
     (gs): gs is NonNullable<typeof gs> => Boolean(gs)
   );
   return (
     <OssDirectory
+      modifiedAt={indexedPageDates.get(localePath(lang, path))}
       title={HOME_COPY[lang].title}
       homeHref={localePath(lang, '/')}
       sub={HOME_COPY[lang].sub}
@@ -252,6 +255,7 @@ function renderOssProject(lang: Language, id: string) {
   const alternatives = ossProjectsOfUse(p.use).filter((x) => x.id !== p.id);
   return (
     <OssProjectPage
+      modifiedAt={indexedPageDates.get(localePath(lang, `/oss/${p.id}/`))}
       project={projectView(p, lang)}
       priceAnswer={en ? ossPriceAnswerEn(p.id) : undefined}
       fit={fit && { considerIf: en ? fit.considerIfEn : fit.considerIf, lookElsewhereIf: en ? fit.lookElsewhereIfEn : fit.lookElsewhereIf, confirmed: fit.confirmed }}

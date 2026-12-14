@@ -17,6 +17,7 @@ import { itemListNode, pageGraph, SITE_URL, webPageNode } from '@/lib/schema';
 import { cn } from '@/lib/utils';
 
 interface OssDirectoryProps {
+  modifiedAt?: string;
   title: string; // 首页的大标题，“全部”且没选用途时用
   homeHref: string;
   sub: string;
@@ -39,6 +40,7 @@ const TEXT_LINK = 'py-1 underline decoration-[#CFCFCA] underline-offset-[3px] tr
 export const OssDirectory: React.FC<OssDirectoryProps> = ({
   title,
   homeHref,
+  modifiedAt,
   sub,
   industries,
   uses: allUses,
@@ -158,7 +160,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
             name: title,
             description: sub,
             lang: lang as Language,
-            dateModified: checkedAt || undefined,
+            dateModified: modifiedAt,
           }),
         ]
       : [
@@ -174,7 +176,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
             name: initialPage.title,
             description: initialPage.sub,
             lang: lang as Language,
-            dateModified: checkedAt || undefined,
+            dateModified: modifiedAt,
           }),
           ...(shown.length > 0
             ? [

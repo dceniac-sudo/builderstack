@@ -245,7 +245,7 @@ const ALL_VS_RAW: VsPairRaw[] = [
           'Public MIT repo cal.diy omits Teams, Routing & SSO; official README flags it for personal non-prod use.',
         ],
         zh: [
-          '公开 MIT 仓库 cal.diy 移除了团队轮询与 SSO，官方注明仅限个人非生产环境。',
+          '公开 MIT 仓库 cal.diy 移除了团队轮询与 SSO，维护者建议用于个人非生产环境。',
         ],
       },
       ctaLabel: { en: 'Try Cal.com Cloud Pricing', zh: '查看 Cal.com Cloud 定价' },
@@ -306,7 +306,7 @@ const ALL_VS_RAW: VsPairRaw[] = [
       },
       body: {
         en: 'Many comparisons still claim Cal.com gives you free self-hosted team round-robin and workflows. In reality, Cal.com’s commercial codebase moved closed-source; the public MIT repo (calcom/cal.diy) leaves out Teams, Organizations, Routing Forms & SAML SSO and explicitly warns it is “strictly recommended for personal, non-production use.”',
-        zh: '大量旧文章仍以为“自建开源 Cal.com 就能免费用上团队轮询排班和工作流”。实际情况是商业主库已闭源，公开 MIT 仓库（calcom/cal.diy）不含 Teams、Routing Forms、Workflows 与 SAML SSO，且 README 明文建议“严格限于个人、非生产环境”。',
+        zh: '大量旧文章仍以为“自建开源 Cal.com 就能免费用上团队轮询排班和工作流”。实际情况是商业主库已闭源，公开 MIT 仓库（calcom/cal.diy）不含 Teams、Routing Forms、Workflows 与 SAML SSO，维护者建议仅用于个人非生产环境。',
       },
       citation: {
         label: 'cal.diy README',
@@ -397,11 +397,11 @@ const ALL_VS_RAW: VsPairRaw[] = [
             label: 'Self-Host Docs',
             url: 'https://cal.com/docs/self-hosting/installation',
             date: '2026-11-15',
-            quote: 'Requires Node.js >=18, PostgreSQL >=13, Yarn and OAuth credentials; README warns cal.diy is non-production.',
+            quote: 'Requires Node.js >=18, PostgreSQL >=13, Yarn and OAuth credentials; maintainers recommend personal testing for cal.diy.',
           },
         ],
         leftVerdict: 'caution',
-        leftHeadline: { en: 'Personal / non-prod only (cal.diy)', zh: '仅个人/非生产可用 (cal.diy)' },
+        leftHeadline: { en: 'Recommended for personal testing', zh: '维护者建议用于个人测试' },
         leftDetail: {
           en: 'Requires Node >=18, PostgreSQL >=13 and Yarn; fine for single-person demos, not intended for team production.',
           zh: '需维护 Node >=18、PostgreSQL >=13 与 OAuth 密钥；官方明确不建议团队将 cal.diy 用于商用生产。',
@@ -532,7 +532,7 @@ const ALL_VS_RAW: VsPairRaw[] = [
       {
         q: { en: 'Can my team self-host Cal.com for free under the MIT license?', zh: '团队能按 MIT 协议免费自建 Cal.com 替代付费团队版吗？' },
         a: {
-          en: 'No for production team workflows. While calcom/cal.diy is MIT-licensed, its official README warns it is strictly for personal, non-production use and removes Teams round-robin, Routing Forms, Workflows and SAML SSO.',
+          en: 'No for production team workflows. While calcom/cal.diy is MIT-licensed, the maintainers recommend personal, non-production use. The public edition omits Teams, Workflows and SAML SSO.',
           zh: '官方建议仅将 cal.diy 用于个人非生产环境。公开仓库采用 MIT 许可，但不包含团队轮询、路由表单和 SSO。',
         },
       },
@@ -3766,7 +3766,7 @@ const ALL_VS_RAW: VsPairRaw[] = [
     slug: 'pipecat-vs-livekit',
     categoryId: 'ai-agents',
     categoryLabel: { en: 'AI agents & voice', zh: '自主 AI 助理与语音 Agent' },
-    checkedAt: '2026-12-05',
+    checkedAt: '2026-12-14',
     metaTitle: {
       en: 'Pipecat vs LiveKit: Voice AI Pricing & Concurrency (2026)',
       zh: 'Pipecat 对比 LiveKit：语音算账',
@@ -3845,12 +3845,12 @@ const ALL_VS_RAW: VsPairRaw[] = [
       chooseIf: {
         en: [
           'You stay <=1,000 agent min/mo & <=5 concurrent sessions on Build ($0/mo incl. 1 free phone number).',
-          'You run high steady voice volumes (50k+ min/mo) or heavy PSTN calling where $0.01/min telephony beats Daily’s $0.018/min.',
+          'You take high volumes of calls on a US local number and can use the included inbound minutes.',
           'You want self-serve HIPAA, RBAC & region pinning directly at $500/mo Scale alongside native multi-user WebRTC & Egress.',
         ],
         zh: [
           '早期原型月通话 ≤1,000 分钟且 ≤5 路并发，直接白嫖 Build $0 档（还送 1 个免费号码）。',
-          '月通话达 5 万+ 分钟或强依赖 PSTN 电话呼入/呼出（LiveKit 电话 $0.01/分 显著低于 Daily $0.018/分）。',
+          '美国本地号码月来电量较大，能充分使用套餐内的来电分钟数。',
           '需要自助 $500/月 Scale 档一步开出 HIPAA、RBAC、区域锁定，或本身要做多人音视频房间+Egress 录制。',
         ],
       },
@@ -3878,8 +3878,8 @@ const ALL_VS_RAW: VsPairRaw[] = [
         zh: '常驻预热隐形待机费 vs 云端并发上限与电话单价分化',
       },
       body: {
-        en: 'Pipecat Cloud advertises $0 monthly minimum and $0.01/active minute, yet keeping 1x warm instances to prevent cold starts adds $0.0005/min 24/7 (~$21.60/mo per slot) and PSTN telephony runs ~$0.018/min. Conversely, LiveKit Cloud bundles 1k/5k/50k agent minutes at $0/$50/$500 with cheaper $0.01/min telephony, but hard-caps concurrent calls at 5 (Build) and 20 (Ship) and hides self-serve HIPAA/RBAC until $500/mo Scale.',
-        zh: 'Pipecat Cloud 主打零月租与 $0.01/活跃分钟，但如果开启防冷启动预热（min-agents），每台闲置 1x 实例会 24 小时叠加 $0.0005/分钟（约 $21.60/月），且 Daily PSTN 电话约 $0.018/分钟；反观 LiveKit Cloud 虽然打包了 1k/5k/50k 分钟且电话仅 $0.01/分钟，但严格限制 5 路（Build）和 20 路（Ship）并发，并把 HIPAA 与 RBAC 锁在 $500/月 Scale 档。',
+        en: 'An idle 1x Pipecat worker costs about $21.60 over 30 days at $0.0005/min. Daily PSTN is $0.018/min. LiveKit includes 50, 100 or 1,000 US local inbound minutes on Build, Ship or Scale. Build stops at its cap. Ship and Scale charge $0.01 per extra inbound minute. Outbound calls require a separate SIP provider.',
+        zh: 'Pipecat 1x 实例闲置预热每分钟 $0.0005，30 天约 $21.60，Daily PSTN 每分钟 $0.018。LiveKit 的 Build、Ship、Scale 分别包含 50、100、1,000 分钟美国本地来电。Build 用完即停，Ship 和 Scale 超出后每分钟 $0.01。外呼须另接第三方 SIP 服务。',
       },
       citation: {
         label: 'LiveKit & Pipecat Cloud Pricing',
@@ -3906,7 +3906,7 @@ const ALL_VS_RAW: VsPairRaw[] = [
       presets: [
         { id: 'proto1', labelEn: '1k Voice Prototype', labelZh: '1千分钟原型试跑', sliderValue: 1, toggles: { selfhost: false, video: false, telephony: false, hipaaRbac: false } },
         { id: 'voice10', labelEn: '10k 1:1 WebRTC Voice', labelZh: '1万分钟 1:1 语音', sliderValue: 10, toggles: { selfhost: false, video: false, telephony: false, hipaaRbac: false } },
-        { id: 'phone50', labelEn: '50k PSTN Phone Agents', labelZh: '5万分钟电话客服', sliderValue: 50, toggles: { selfhost: false, video: false, telephony: true, hipaaRbac: false } },
+        { id: 'phone50', labelEn: '50k US inbound minutes', labelZh: '5万分钟美国本地来电', sliderValue: 50, toggles: { selfhost: false, video: false, telephony: true, hipaaRbac: false } },
         { id: 'hipaa50', labelEn: '50k + HIPAA & RBAC', labelZh: '5万分钟 + HIPAA合规', sliderValue: 50, toggles: { selfhost: false, video: false, telephony: false, hipaaRbac: true } },
       ],
       toggles: [
@@ -3928,10 +3928,18 @@ const ALL_VS_RAW: VsPairRaw[] = [
         },
         {
           key: 'telephony',
-          labelEn: 'Include inbound/outbound PSTN phone calls',
-          labelZh: '接入 PSTN 普通电话呼入/呼出链路',
-          hintEn: 'Adds Daily PSTN (~$0.018/min) on Pipecat Cloud vs LiveKit Telephony ($0.01/min)',
-          hintZh: 'Pipecat 按 Daily PSTN 约 $0.018/分 叠加，LiveKit 按 $0.01/分 叠加',
+          labelEn: 'US local inbound calls',
+          labelZh: '美国本地号码来电',
+          hintEn: 'Daily charges $0.018/min. LiveKit includes 50, 100 or 1,000 minutes. Paid plans charge $0.01 per extra minute.',
+          hintZh: 'Daily 每分钟 $0.018。LiveKit 含 50、100 或 1,000 分钟，付费档超额后每分钟 $0.01。',
+          defaultValue: false,
+        },
+        {
+          key: 'outbound',
+          labelEn: 'Outbound calls',
+          labelZh: '电话外呼',
+          hintEn: 'Use a separate SIP quote for LiveKit. The inbound allowance does not apply.',
+          hintZh: 'LiveKit 外呼需要单独的 SIP 报价，不能抵扣来电额度。',
           defaultValue: false,
         },
         {
@@ -4022,23 +4030,35 @@ const ALL_VS_RAW: VsPairRaw[] = [
         dimension: { en: 'WebRTC Transport, Krisp Noise & PSTN Telephony', zh: 'WebRTC 传输、降噪与电话线路费' },
         citations: [
           {
-            label: 'Transport & Telephony Tables',
+            label: 'Daily PSTN and noise suppression',
             url: 'https://www.daily.co/pricing/pipecat-cloud/',
-            date: '2026-12-05',
-            quote: 'Pipecat Cloud: 1:1 Daily WebRTC free, Krisp VIVA free 0–10k min then $0.0015/min, Daily PSTN ~$0.018/min. LiveKit: Enhanced NC free, Krisp BVC caps at 100/1k/10k min then $0.0012/min, Telephony $0.01/min.',
+            date: '2026-12-14',
+            quote: 'Daily PSTN costs $0.018 per minute. Krisp VIVA includes 10,000 minutes, then costs $0.0015 per minute.',
+          },
+          {
+            label: 'LiveKit US local inbound minutes',
+            url: 'https://livekit.com/pricing',
+            date: '2026-12-14',
+            quote: 'Build includes 50 local inbound minutes. Ship includes 100 and Scale includes 1,000, then $0.01 per additional minute.',
+          },
+          {
+            label: 'LiveKit outbound calls',
+            url: 'https://docs.livekit.io/telephony/testing/#test-outbound-calls',
+            date: '2026-12-14',
+            quote: 'Outbound calling requires a third-party SIP provider.',
           },
         ],
         leftVerdict: 'caution',
         leftHeadline: { en: '1:1 WebRTC $0 · Krisp $0.0015 (>10k) · PSTN ~$0.018', zh: '1:1 语音 $0 · 降噪超万分 $0.0015 · 电话 ~$0.018/分' },
         leftDetail: {
-          en: 'Zero transport bill on 1:1 web/mobile voice, but Daily PSTN telephony runs 80% higher per minute than LiveKit.',
-          zh: '纯网页/App 1:1 语音免传输费极香，但做电话客服线路（~$0.018/分）比 LiveKit 贵 80%。',
+          en: 'Daily includes 1:1 WebRTC voice transport. At 50,000 US inbound minutes, Daily PSTN adds $900.',
+          zh: 'Daily 的 1:1 WebRTC 语音免传输费，5 万分钟美国来电的 PSTN 费用为 $900。',
         },
         rightVerdict: 'good',
-        rightHeadline: { en: 'Telephony $0.01/min · Enhanced NC $0 · BVC 100/1k/10k', zh: '电话 $0.01/分 · 普通降噪免费 · BVC 限 100/1k/10k' },
+        rightHeadline: { en: 'US local inbound 50/100/1,000 min · Paid overage $0.01/min · Outbound needs SIP', zh: '美国本地来电 50/100/1,000 分钟，付费档超额 $0.01/分，外呼需 SIP' },
         rightDetail: {
-          en: 'Phone-first voice bots save $400/mo on PSTN at 50k min vs Daily ($412/mo total savings incl. Krisp BVC overage).',
-          zh: '5 万分钟电话呼入/呼出光线路费就能省 $400/月（含 BVC 降噪超额差价总计省约 $412/月）。',
+          en: 'At 50,000 US local inbound minutes with noise suppression, LiveKit Scale is $1,038 and Pipecat is $1,460. The $422 difference excludes model inference.',
+          zh: '5 万分钟美国本地来电并开启降噪，LiveKit Scale 约 $1,038，Pipecat 约 $1,460，相差 $422，均未计模型推理。',
         },
       },
       {
@@ -4099,10 +4119,10 @@ const ALL_VS_RAW: VsPairRaw[] = [
         },
       },
       {
-        q: { en: 'Why can Pipecat Cloud cost more at 50k phone minutes even though its base fee is $0?', zh: '为什么 Pipecat Cloud 明明 $0 月租，5 万分钟电话场景却比 LiveKit Scale（$500/月）还贵？' },
+        q: { en: 'How much do 50,000 US local inbound minutes cost with noise suppression?', zh: '美国本地来电 5 万分钟并开启降噪，两家的总价是多少？' },
         a: {
-          en: 'At 50,000 PSTN voice minutes, Pipecat Cloud adds $0.01/min compute ($500) + 40k Krisp VIVA minutes ($60) + ~$0.018/min Daily PSTN ($900) = ~$1,460/mo, whereas LiveKit Scale ($500/mo incl. 50k agent min & 10k Krisp BVC) + 40k BVC overage ($48) + $0.01/min Telephony ($500) totals $1,048/mo ($1,000/mo using free Enhanced NC).',
-          zh: '以 5 万分钟电话通话为例：Pipecat Cloud 算力 $500 + 超额 Krisp VIVA $60 + Daily PSTN（$0.018/分 = $900）合计约 $1,460/月；而 LiveKit Scale 套餐 $500（含 5 万分钟与 1 万分 BVC）+ 超额 BVC $48 + 电话 $0.01/分（$500）合计 $1,048/月（若仅用免费普通降噪则 $1,000/月），反省约 $412–$460。',
+          en: 'Pipecat costs $500 for active compute, $60 for 40,000 extra VIVA minutes and $900 for Daily PSTN, totaling $1,460. LiveKit Scale costs $500 plus $48 for noise suppression and $490 for 49,000 extra inbound minutes, totaling $1,038. LiveKit saves $422 in this inbound example. Outbound SIP charges require a quote.',
+          zh: 'Pipecat 算力 $500、4 万分钟超额 VIVA 降噪 $60、Daily PSTN $900，合计 $1,460。LiveKit Scale 月租 $500、降噪 $48，扣除 1,000 分钟免费来电后电话费 $490，合计 $1,038。在这个来电场景下 LiveKit 省 $422。外呼另需 SIP 报价。',
         },
       },
       {
