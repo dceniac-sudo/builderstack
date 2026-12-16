@@ -27,7 +27,8 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from '@/components/ui/table';
 import { AnimatedBar, FadeUp, ReadingProgressBar, SourceCitationPill } from '@/components/motion/MotionPrimitives';
-import { evaluateVsCalculator } from '@/lib/vs-calculator';
+import { evaluateVsCalculator, retoolBuilders, type RetoolOptions } from '@/lib/vs-calculator';
+import { RetoolControls, RetoolEligibility } from '@/components/RetoolControls';
 import type {
   AuditGroup,
   VsComparisonSummary,
@@ -53,9 +54,12 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
   });
 
   const [sliderValue, setSliderValue] = useState<number>(data.calc.defaultSlider);
+  const isRetool = data.slug === 'appsmith-vs-retool';
+  const [retool, setRetool] = useState<RetoolOptions>({});
   const [toggles, setToggles] = useState<Record<string, boolean>>(initialToggles);
   const [matrixTab, setMatrixTab] = useState<AuditGroup>('all');
   const [copied, setCopied] = useState(false);
+  const [manualCopy, setManualCopy] = useState(false);
   const [showSticky, setShowSticky] = useState(false);
 
   useEffect(() => {
@@ -65,23 +69,26 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const calcResult = evaluateVsCalculator(data.slug, sliderValue, toggles, lang);
+  const calcResult = evaluateVsCalculator(data.slug, sliderValue, toggles, lang, retool);
 
   const applyPreset = (presetId: string) => {
     const p = data.calc.presets.find((x) => x.id === presetId);
     if (!p) return;
     setSliderValue(p.sliderValue);
+    setRetool({});
     setToggles({ ...initialToggles, ...p.toggles });
   };
 
-  const handleCopy = () => {
-    navigator.clipboard
-      ?.writeText(calcResult.copyText)
-      .then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1400);
-      })
-      .catch(() => {});
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(calcResult.copyText);
+      setManualCopy(false);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1400);
+    } catch {
+      setCopied(false);
+      setManualCopy(true);
+    }
   };
 
   const filteredRows = data.matrix.filter((r) => matrixTab === 'all' || r.group === matrixTab);
@@ -426,6 +433,12 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
         </section>
 
         <div className="mx-auto mt-7 w-full max-w-[1040px] space-y-6 px-5 sm:px-10">
+          {isRetool && (
+            <RetoolEligibility zh={zh} select={deployment => {
+              setRetool(prev => ({ ...prev, deployment }));
+              setToggles(prev => ({ ...prev, selfhost: true }));
+            }} />
+          )}
           {/* Option A Split Verdict Cards */}
           <FadeUp as="section" delay={0.08} className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {renderSideCard(data.left, true)}
@@ -466,6 +479,8 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                     {data.calc.presets.map((p) => {
                       const active =
                         sliderValue === p.sliderValue &&
+                        (!isRetool || ((!retool.deployment || retool.deployment === 'cloud') && !retool.external &&
+                          retoolBuilders(sliderValue, retool.builders) === retoolBuilders(sliderValue))) &&
                         data.calc.toggles.every((tg) => Boolean(toggles[tg.key]) === Boolean(p.toggles[tg.key]));
                       return (
                         <button
@@ -491,7 +506,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
               <CardContent className="grid grid-cols-1 gap-6 pt-5 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
                 <div className="space-y-5">
                   <div>
-                    <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                    <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
                       <label
                         id={`tco-slider-label-${data.slug}`}
                         htmlFor={`tco-slider-${data.slug}`}
@@ -511,7 +526,13 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                       max={data.calc.max}
                       step={data.calc.step}
                       valueText={calcResult.sliderFormatted}
-                      onValueChange={(vals) => setSliderValue(vals[0] ?? data.calc.defaultSlider)}
+                      onValueChange={(vals) => {
+                        const next = vals[0] ?? data.calc.defaultSlider;
+                        setSliderValue(next);
+                        if (isRetool && retool.builders !== undefined) {
+                          setRetool({ ...retool, builders: Math.min(retool.builders, next) });
+                        }
+                      }}
                     />
                     <div className="mt-1 flex justify-between font-mono text-[11px] text-[var(--muted)]">
                       {data.calc.scaleTicks.map((tick) => (
@@ -520,6 +541,10 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                     </div>
                   </div>
 
+                  {isRetool && <RetoolControls zh={zh} staff={sliderValue} choice={retool} change={(staff, choice) => {
+                    setSliderValue(staff);
+                    setRetool(choice);
+                  }} />}
                   <div className="space-y-3 rounded-xl border border-[var(--line)] bg-[var(--wash)] p-3.5">
                     {data.calc.toggles.map((tg, idx) => {
                       const toggleId = `tco-toggle-${data.slug}-${tg.key}`;
@@ -559,8 +584,8 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                   </div>
                 </div>
 
-                <div className="flex flex-col justify-between space-y-4">
-                  <div className="space-y-3">
+                <div className={cn('flex flex-col space-y-4', isRetool ? 'lg:sticky lg:top-32 lg:self-start' : 'justify-between')}>
+                  <div className="space-y-3" aria-live={isRetool ? 'polite' : undefined}>
                     {calcResult.bars.map((bar) => (
                       <div
                         key={bar.id}
@@ -573,7 +598,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                           <div className="flex flex-wrap items-center gap-2">
                             <Dot verdict={bar.dot} />
                             <span className="text-[13.5px] font-semibold text-[var(--ink)]">{bar.name}</span>
-                            <Badge variant="mono">{bar.planBadge}</Badge>
+                            <Badge variant="mono" className={isRetool ? 'max-w-full whitespace-normal break-words' : undefined}>{bar.planBadge}</Badge>
                             {bar.statusBadge && (
                               <Badge variant={bar.statusBadge.variant}>
                                 {bar.statusBadge.text}
@@ -604,6 +629,14 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                       )}
                       <span>{copied ? o.copiedEstimate : o.copyEstimate}</span>
                     </Button>
+                    {manualCopy && (
+                      <label className="w-full text-sm text-[var(--sub)]">
+                        {zh ? '浏览器无法自动复制，请手动复制以下报价。' : 'Clipboard unavailable. Select and copy the estimate below.'}
+                        <textarea readOnly rows={5} value={calcResult.copyText}
+                          onFocus={event => event.currentTarget.select()}
+                          className="mt-1 block w-full rounded-lg border border-[var(--control-border)] bg-white p-2 text-base text-[var(--ink)]" />
+                      </label>
+                    )}
                   </div>
                 </div>
               </CardContent>

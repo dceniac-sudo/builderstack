@@ -23,11 +23,11 @@ function pageDates() {
   const guides = guideSummaries('en');
   const vsPairs = ossVsSummaries('en');
 
-  // A project page renders its own facts plus its linked comparison and related guides,
-  // so its last meaningful change is the latest of those three dates.
+  // Calculator revisions can change the page without re-verifying the entire project.
   const projectUpdatedAt = (p: OssProject): string =>
     latest([
       p.checkedAt,
+      p.id === 'livekit' || p.id === 'supabase' ? '2026-12-16' : undefined,
       ...ossVsPairsForProject(p.id, 'en').map((v) => v.checkedAt),
       ...guidesForProject(p.id, 'en').map((g) => g.updatedAt),
     ]) ?? p.checkedAt;

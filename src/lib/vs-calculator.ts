@@ -71,11 +71,30 @@ function fmtZhCount(n: number): string {
 }
 
 // Pure Cost Calculation Engine for Each Comparison Pair (client-safe: imports zero static comparison data).
+export interface RetoolOptions {
+  deployment?: 'cloud' | 'new' | 'existing';
+  builders?: number;
+  external?: number;
+}
+
+export function retoolBuilders(staff: number, override?: number) {
+  return Math.max(0, Math.min(staff, override ?? Math.max(2, Math.round(staff * 0.2))));
+}
+
+// Retool Cloud Business, annual billing. The tiers are marginal, per month.
+// https://docs.retool.com/support/billing-usage/
+function externalSeatCost(users: number) {
+  return Math.max(0, Math.min(users, 250) - 50) * 8
+    + Math.max(0, Math.min(users, 500) - 250) * 6
+    + Math.max(0, users - 500) * 4;
+}
+
 export function evaluateVsCalculator(
   slug: string,
   sliderValue: number,
   toggles: Record<string, boolean>,
-  lang: Language
+  lang: Language,
+  retool: RetoolOptions = {}
 ): VsCalcResult {
   const zh = lang === 'zh';
 
@@ -498,8 +517,10 @@ export function evaluateVsCalculator(
 
   if (slug === 'appsmith-vs-retool') {
     const staff = sliderValue;
-    const builders = Math.max(2, Math.round(staff * 0.2));
+    const builders = retoolBuilders(staff, retool.builders);
     const viewers = staff - builders;
+    const external = retool.external ?? 0;
+    const portalCost = externalSeatCost(external);
     const auditLogs = toggles.auditLogs ?? toggles.biz ?? false;
     const customRoles = toggles.customRoles ?? false;
     const sso = toggles.sso ?? false;
@@ -507,7 +528,8 @@ export function evaluateVsCalculator(
 
     const asNeedsBiz = auditLogs || customRoles;
     const asNeedsEnt = sso || (staff > 99 && (asNeedsBiz || !selfhost));
-    const rtNeedsEnt = sso || customRoles;
+    const deployment = retool.deployment ?? 'cloud';
+    const rtNeedsEnt = sso || customRoles || deployment === 'new';
 
     let asCost = 0;
     let asPlan = '';
@@ -537,12 +559,16 @@ export function evaluateVsCalculator(
     let rtCost: number | null = null;
     let rtPlan = '';
     let rtCostLabel = '';
-    if (rtNeedsEnt) {
-      rtPlan = 'Enterprise';
+    if (deployment === 'existing') {
+      rtPlan = zh ? '已有自建部署' : 'Existing self-host';
+      rtCostLabel = zh ? '按现有合同核对' : 'Check your contract';
+    } else if (rtNeedsEnt) {
+      rtPlan = deployment === 'new' ? (zh ? '新增自建部署' : 'New self-host') : 'Enterprise';
       rtCostLabel = zh ? 'Enterprise 另行报价' : 'Enterprise (Custom quote)';
-    } else if (auditLogs) {
-      rtCost = builders * 50 + viewers * 15;
-      rtPlan = zh ? `Business 年付 ($50×${builders} + $15×${viewers})` : `Biz Annual ($50×${builders}b + $15×${viewers}u)`;
+    } else if (auditLogs || external > 0) {
+      rtCost = builders * 50 + viewers * 15 + portalCost;
+      const portal = external ? ` + ${formatUsd(portalCost)} ${zh ? '外部' : 'external'}` : '';
+      rtPlan = `${zh ? 'Business 年付' : 'Business'} ($50×${builders} + $15×${viewers}${portal})`;
       rtCostLabel = zh ? `$${rtCost.toLocaleString()}/月 (按年计费)` : `$${rtCost.toLocaleString()}/mo (annual)`;
     } else if (staff <= 5) {
       rtCost = 0;
@@ -555,7 +581,8 @@ export function evaluateVsCalculator(
     }
 
     const maxVal = Math.max(asCost, rtCost ?? 0, 300);
-    const difference = rtCost === null ? null : rtCost - asCost;
+    // Appsmith's internal seat estimate excludes any customer-facing portal.
+    const difference = rtCost === null || external > 0 ? null : rtCost - asCost;
     const appsmithEstimate = asNeedsEnt
       ? `Appsmith Enterprise ${asCostLabel}${selfhost ? (zh ? '（$2,500 授权 + $40 主机）' : ' ($2,500 license + $40 VM)') : ''}`
       : `Appsmith ${asCostLabel}`;
@@ -576,14 +603,18 @@ export function evaluateVsCalculator(
       const savings = `$${Math.abs(difference).toLocaleString()}`;
       deltaText += zh ? `${cheaper} 每月少花 ${savings}。` : ` ${cheaper} costs ${savings} less per month.`;
     }
-    const retoolCopy = rtCost === null ? rtCostLabel : zh ? `${rtCostLabel}（${rtPlan}）` : `${rtCostLabel} (${rtPlan})`;
+    const portalNote = external > 0
+      ? zh ? ` Retool 另有 ${external} 位外部用户。Appsmith 仅估内部员工费用。`
+        : ` Retool scope includes ${external} external users. Appsmith covers internal staff only.`
+      : '';
+    const retoolCopy = (rtCost === null && deployment === 'cloud' ? rtCostLabel : zh ? `${rtCostLabel}（${rtPlan}）` : `${rtCostLabel} (${rtPlan})`) + (zh ? '。' : '.') + portalNote;
 
     return {
       sliderFormatted: zh ? `${staff} 人（${builders}搭建/${viewers}使用）` : `${staff} staff (${builders} builders / ${viewers} users)`,
       bars: [
         {
           id: 'as',
-          name: 'Appsmith',
+          name: external ? (zh ? 'Appsmith（仅内部）' : 'Appsmith (staff only)') : 'Appsmith',
           planBadge: asPlan,
           costLabel: asCostLabel,
           note: sso
@@ -605,35 +636,43 @@ export function evaluateVsCalculator(
                 : zh
                   ? 'Business 每人 $15 统一价含操作审计日志、Git 无限仓库与细粒度自定义角色（Granular Custom Roles）。'
                   : 'Business at $15/user adds Audit Logs, unlimited Git & Granular Custom Roles (RBAC).',
-          percent: Math.max(6, (asCost / maxVal) * 100),
+          percent: external ? 0 : Math.max(6, (asCost / maxVal) * 100),
           dot: asNeedsEnt ? 'caution' : 'good',
           tone: 'ink',
         },
         {
           id: 'rt',
-          name: 'Retool (Annual)',
+          name: deployment === 'cloud' ? 'Retool Cloud' : (zh ? 'Retool 自建' : 'Retool self-hosted'),
           planBadge: rtPlan,
           costLabel: rtCostLabel,
-          note: rtNeedsEnt
+          note: deployment === 'existing'
+            ? zh ? '先核对现有合同的续费、授权人数和功能范围。新增部署需单独确认。' : 'Check your renewal, seat limits and feature entitlements. Confirm new deployments separately.'
+            : deployment === 'new'
+            ? zh ? '新客户自建需向 Retool 询企业价。自管时另计基础设施和维护。' : 'Request an Enterprise quote for a new deployment. Budget separately for infrastructure and upkeep if you manage it yourself.'
+            : rtNeedsEnt
             ? zh
               ? '完整管理员角色权限、Git 版本管理与 SAML SSO/SCIM 使用 Enterprise。Business 已提供应用和数据权限。'
               : 'Enterprise covers full admin role scopes, Git and SAML SSO/SCIM. App and data permissions are available on Business.'
+            : external > 0
+              ? zh ? `外部用户 ${external} 人，合计 ${formatUsd(portalCost)}/月，已计入。前 50 人免费，之后按年付阶梯价计费。`
+                : `Includes ${formatUsd(portalCost)}/mo for ${external} external users. The first 50 are free, then annual Business tiers apply.`
             : auditLogs
               ? zh
                 ? 'Retool Business（搭建者 $50 + 使用者 $15，按年计费）包含审计日志与应用和数据权限。'
                 : 'Retool Business ($50/builder + $15/end-user, billed annually) includes audit logs and app/data permissions.'
               : zh
-                ? '按搭建者（$10/$50）+ 日常使用者（$5/$15）按年计费报价叠加扣费（月付单价更高）。'
-                : 'Annual billing rates combine builders ($10/$50) and daily end-users ($5/$15); monthly billing is higher.',
-          percent: rtCost === null ? 0 : Math.max(6, (rtCost / maxVal) * 100),
+                ? staff <= 5 ? '免费版限 5 人，不含外部门户和高级权限。' : '年付 Team 每月按搭建者 $10、其他已启用内部用户 $5 计算。'
+                : staff <= 5 ? 'Free covers up to five users without a portal or advanced permissions.'
+                  : 'Team bills $10 per builder and $5 per other enabled internal user each month on an annual plan.',
+          percent: rtCost === null || external ? 0 : Math.max(6, (rtCost / maxVal) * 100),
           dot: difference === null || difference > 0 ? 'caution' : 'good',
           tone: 'muted',
         },
       ],
-      deltaText,
+      deltaText: deltaText + portalNote,
       copyText: zh
-        ? `Appsmith 对比 Retool（${staff} 人）：Appsmith ${asCostLabel}（${asPlan}）对 Retool ${retoolCopy}。https://dceniac.com/zh/oss/vs/appsmith-vs-retool/`
-        : `Appsmith vs Retool (${staff} staff): Appsmith ${asCostLabel} (${asPlan}) vs Retool ${retoolCopy}. https://dceniac.com/oss/vs/appsmith-vs-retool/`,
+        ? `Appsmith 对比 Retool（${staff} 人）\nAppsmith ${asCostLabel}（${asPlan}）对 Retool ${retoolCopy}\nhttps://dceniac.com/zh/oss/vs/appsmith-vs-retool/`
+        : `Appsmith vs Retool (${staff} staff)\nAppsmith ${asCostLabel} (${asPlan}) vs Retool ${retoolCopy}\nhttps://dceniac.com/oss/vs/appsmith-vs-retool/`,
     };
   }
 

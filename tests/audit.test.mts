@@ -64,11 +64,45 @@ function assertNoCjk(value: unknown, label: string): void {
   assert.equal(CJK_RE.test(text), false, `${label} unexpectedly contained CJK characters: ${text}`);
 }
 
+test('Retool deployment changes the estimate independently of where Appsmith runs', () => {
+  for (const lang of ['en', 'zh'] as const) {
+    const estimate = (deployment: 'cloud' | 'new' | 'existing') =>
+      evaluateVsCalculator('appsmith-vs-retool', 25, { selfhost: true }, lang, { deployment });
+    assert.match(estimate('cloud').bars[1].costLabel, /\$150/);
+    for (const mode of ['new', 'existing'] as const) {
+      const result = estimate(mode);
+      assert.match(result.bars[0].costLabel, /\$40/);
+      assert.match(result.bars[1].costLabel, mode === 'new' ? /Enterprise/ : /contract|合同/i);
+      assert.equal(result.bars[1].percent, 0);
+      assert.doesNotMatch(result.deltaText + result.copyText, /\$150|costs .* less|少花/);
+    }
+  }
+});
+
+test('Retool counts builders separately and bills external users progressively on annual Cloud Business', () => {
+  // 3 builders and 22 internal users. Retool's published 510-user example adds $3,140.
+  for (const lang of ['en', 'zh'] as const) {
+    const price = (external: number) => evaluateVsCalculator('appsmith-vs-retool', 25, {}, lang, { builders: 3, external });
+    assert.match(price(0).bars[1].costLabel, /\$140/);
+    for (const [count, amount] of [[1, '$480'], [50, '$480'], [51, '$488'], [250, '$2,080'], [251, '$2,086'], [510, '$3,620']] as const) {
+      const result = price(count);
+      assert.ok(result.bars[1].costLabel.includes(amount));
+      assert.ok(result.copyText.includes(amount));
+      if (count === 510) assert.match(result.copyText, /\$50×3 \+ \$15×22 \+ \$3,140/);
+      assert.doesNotMatch(result.copyText, /\.\.|。。/);
+      assert.doesNotMatch(result.deltaText, /less per month|少花/);
+    }
+    const quoted = evaluateVsCalculator('appsmith-vs-retool', 25, {}, lang, { deployment: 'new', external: 510 });
+    assert.match(quoted.bars[1].costLabel, /Enterprise/);
+    assert.doesNotMatch(quoted.copyText, /3,140|3,620/);
+  }
+});
+
 test('BS-01: Appsmith vs Retool separates Audit Logs (Business) from Granular Custom Roles (Enterprise)', () => {
   for (const lang of ['en', 'zh'] as const) {
     const view = ossVsComparison('appsmith-vs-retool', lang);
     assert.ok(view, 'appsmith-vs-retool comparison must exist');
-    assert.equal(view.checkedAt, '2026-11-17');
+    assert.equal(view.checkedAt, '2026-12-16');
 
     const toggleKeys = view.calc.toggles.map((t) => t.key);
     assert.deepEqual(toggleKeys, ['auditLogs', 'customRoles', 'sso', 'selfhost']);

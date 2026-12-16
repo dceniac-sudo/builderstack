@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, ChevronDown, ExternalLink, SlidersHorizontal } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
@@ -15,6 +16,8 @@ import type { GuideArticleView, GuideSummary } from '@/types/guide';
 import { localePath, useI18n, type Language } from '@/lib/i18n';
 import { articleNode, pageGraph, SITE_URL, webPageNode } from '@/lib/schema';
 import { cn } from '@/lib/utils';
+
+const N8nBudget = dynamic(() => import('./N8nBudget').then(m => m.N8nBudget));
 
 interface GuideArticlePageProps {
   guide: GuideArticleView;
@@ -37,6 +40,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
   const { lang, t } = useI18n();
   const o = t.oss;
   const g = t.guides;
+  const isN8n = guide.slug === 'self-hosting-n8n-vps-ram-benchmark';
   const [activeFilter, setActiveFilter] = useState<string>('all');
 
   const pageUrl = `${SITE_URL}${guide.href}`;
@@ -158,6 +162,11 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                 <span className="mr-2 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
                   {g.indexJump}
                 </span>
+                {isN8n && (
+                  <a href="#monthly-budget" className="rounded-md bg-[var(--ink)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700">
+                    {lang === 'zh' ? '试算月费' : 'Estimate monthly cost'} ↓
+                  </a>
+                )}
                 {guide.indexLinks.map((lnk) => (
                   <a
                     key={lnk.id}
@@ -173,6 +182,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
         </section>
 
         <div className="mx-auto w-full min-w-0 max-w-[1140px] px-6 pb-16 pt-12 sm:px-10">
+        {isN8n && <N8nBudget zh={lang === 'zh'} />}
         {/* Section 01 — Executive Verdicts */}
         <section id="verdicts" className="scroll-mt-24">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -278,7 +288,7 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                 tabIndex={0}
                 role="region"
                 aria-labelledby={`${guide.matrixSection.id}-heading`}
-                className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ink)]"
+                className="relative overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ink)]"
               >
                 <table className="w-full min-w-[880px] border-collapse text-left text-[14px]">
                   <caption className="sr-only">{guide.matrixSection.heading}</caption>

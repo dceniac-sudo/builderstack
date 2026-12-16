@@ -26,6 +26,9 @@ const JupyterHubCalculator = dynamic(() =>
 const LiveKitCalculator = dynamic(() =>
   import('@/components/LiveKitCalculator').then((m) => m.LiveKitCalculator)
 );
+const SupabaseBudget = dynamic(() =>
+  import('@/components/SupabaseBudget').then((m) => m.SupabaseBudget)
+);
 
 export interface OssFitView {
   considerIf: string;
@@ -83,7 +86,8 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
   const { lang, t } = useI18n();
   const o = t.oss;
   const g = t.guides;
-  const hasInlineCalc = lang === 'en' && (p.id === 'livekit' || p.id === 'chatwoot' || p.id === 'jupyterhub');
+  const costFirst = p.id === 'livekit' || p.id === 'supabase';
+  const hasInlineCalc = costFirst || (lang === 'en' && (p.id === 'chatwoot' || p.id === 'jupyterhub'));
   // 主 CTA 优先指向本项目专属的实测报告（如 /oss/n8n/ → n8n RAM 基准），否则退回首个关联报告
   const projectGuide =
     relatedGuides.find((rg) => rg.slug.includes(p.id)) ??
@@ -199,13 +203,22 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
         )}
 
         <div className="mt-5 flex flex-wrap gap-2.5">
+          {hasInlineCalc && (!p.compareHref || costFirst) && (
+            <Button asChild variant="default">
+              <a href="#calculator">
+                <SlidersHorizontal aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>{costFirst ? (lang === 'zh' ? `估算 ${p.name} 月费` : `Estimate ${p.name} costs`) : o.jumpToCalc}</span>
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </a>
+            </Button>
+          )}
           {(p.comparePairs && p.comparePairs.length > 0
             ? p.comparePairs
             : p.compareHref && p.compareLabel
               ? [{ href: p.compareHref, label: p.compareLabel, tag: o.compareTag }]
               : []
           ).map((pair, idx) => (
-            <Button key={pair.href} asChild variant={idx === 0 ? 'default' : 'outline'}>
+            <Button key={pair.href} asChild variant={idx === 0 && !costFirst ? 'default' : 'outline'}>
               <Link href={pair.href}>
                 <SlidersHorizontal aria-hidden="true" className="h-3.5 w-3.5" />
                 <span>{idx === 0 ? pair.label : `${p.name} ${pair.tag}`}</span>
@@ -213,15 +226,6 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
               </Link>
             </Button>
           ))}
-          {!p.compareHref && hasInlineCalc && (
-            <Button asChild variant="default">
-              <a href="#calculator">
-                <SlidersHorizontal aria-hidden="true" className="h-3.5 w-3.5" />
-                <span>{o.jumpToCalc}</span>
-                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-              </a>
-            </Button>
-          )}
           {primaryGuide && (
             <Button asChild variant={!p.compareHref && !hasInlineCalc ? 'default' : 'secondary'}>
               <Link href={primaryGuide.href}>
@@ -246,6 +250,8 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
             </Button>
           )}
         </div>
+
+        {p.id === 'supabase' && <SupabaseBudget zh={lang === 'zh'} />}
 
         {orderedGuides.length > 0 && (
           <div className="mt-6 space-y-3">
@@ -440,7 +446,7 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
           );
         })()}
 
-        {lang === 'en' && p.id === 'livekit' && <LiveKitCalculator />}
+        {p.id === 'livekit' && <LiveKitCalculator />}
         {lang === 'en' && p.id === 'chatwoot' && <ChatwootCalculator />}
         {lang === 'en' && p.id === 'jupyterhub' && <JupyterHubCalculator />}
 

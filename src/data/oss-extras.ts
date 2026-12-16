@@ -859,6 +859,7 @@ const SEARCH_TITLE_ZH: Partial<Record<string, string>> = {
   opensourcepos: 'OSPOS 开源收银系统的部署与商用条件',
   tastyigniter: 'TastyIgniter 餐厅点餐系统与扩展费用',
   woocommerce: 'WooCommerce 开店成本与付费扩展',
+  supabase: '自建 Supabase 的主机配置和月费试算',
   'uptime-kuma': 'Uptime Kuma 自建监控与状态页成本',
 };
 
@@ -867,7 +868,7 @@ const SEARCH_SUMMARY_ZH: Partial<Record<string, string>> = {
   baserow: 'Baserow 自建版能存多少行？对比免费核心、Premium 和 Advanced，查清看板、日历、Excel 导出、SSO 与审计日志的收费门槛。',
   directus: '用 Directus 给 SQL 数据库搭后台，先核对 Core 自建版的席位与表数量限制，再估算启用 SSO 或扩大团队的成本。',
   nocodb: 'NocoDB 可将现有数据库变成协作表格。对比自建与托管方案的视图、席位限制和费用，了解 SAML 单点登录与行级权限分别在哪一档开放。',
-  supabase: '自建 Supabase 需要多少内存？查看 PostgreSQL、认证、实时接口和存储的部署要求，比较单项目限制、备份和托管费用。',
+  supabase: '用两档服务器配置估算自建 Supabase 的主机、备份和维护费用。按项目数和流量与 Pro 对比，算出每月能花多少时间维护。',
 };
 
 export function ossSearchTitleZh(id: string, name: string): string {
@@ -911,7 +912,7 @@ const SEARCH_SUMMARY_EN: Record<string, string> = {
   directus: 'Directus 12 uses MSCL-1.0-GPL: Core ($0) caps at 3 Studio seats & 25 tables; Team jumps to $499/mo annual ($0 Grant if <$5M rev & <50 staff).',
   nocodb: 'Free internal self-hosting under SUL 1.0 (unlimited rows & 6 views; 2 workflows/base). Self-hosted SSO/ACL is $24/seat & RLS/Audit $45/seat annual.',
   baserow: 'MIT core is $0 self-hosted with unlimited rows & API calls. Kanban/Excel export need $10/user Premium; RBAC, SSO & Audit Logs are $18/user annual.',
-  supabase: 'Apache-2.0 BaaS is $0 self-hosted (zero telemetry), but runs 11 Docker services (4–8 GB RAM) for 1 project. Cloud Pro is $25/mo + $100 PITR/$599 SSO.',
+  supabase: 'How much does it cost to self-host Supabase? Price a 4 GB or 8 GB VPS, backups and maintenance, then compare with Pro by project count and egress.',
   firecrawl: 'AGPL-3.0 core is $0 self-hosted (7 Docker services, optional FDB) but omits Cloud Browser/proxies. Cloud starts $16/mo Hobby & $83/mo Standard.',
   crawl4ai: 'Apache-2.0 single-container crawler is $0 self-hosted. Cloud offers Free $0, Starter $10/mo ($8.33/mo yr) & Builder $99/mo; failed scrapes cost 0 credits.',
   openclaw: 'MIT autonomous AI agent is $0 to self-host on Node 24/26 or Docker (sandbox off by default). Real budget: est. $5-$29/mo VPS/hosting + BYO LLM tokens.',
@@ -933,7 +934,7 @@ const SEARCH_TITLE_EN: Record<string, string> = {
   livekit: 'Is LiveKit free? Apache-2.0, Egress pricing & Cloud tiers',
   zammad: 'Zammad Community Edition: AGPL-3.0, $0 SAML SSO vs Hosted',
   flagsmith: 'Flagsmith pricing: BSD-3, Enterprise SSO & $40/$250 Cloud',
-  supabase: 'Supabase self-hosted vs Cloud: pricing, RAM & caveats',
+  supabase: 'Self-Host Supabase or Use Pro? VPS Cost Calculator',
   firecrawl: 'Firecrawl pricing & self-hosting: AGPL, Docker & Cloud',
   crawl4ai: 'Crawl4AI pricing & self-hosting: Apache-2.0 & Cloud',
   openclaw: 'OpenClaw pricing & alternatives: VPS, API costs & risks',
@@ -946,7 +947,7 @@ const PRICE_ANSWER_EN: Record<string, string> = {
   woocommerce: 'The plugin is free, with no platform fee or revenue share. You pay for hosting (Woo estimates $25 to $350 a month) and any paid extensions ($29 to $299 a year each).',
   moodle: 'Free to self-host; you pay for the server. Moodle’s own hosting, MoodleCloud, is about $170 a year for 50 users up to $2,110 for 750, charged in AUD. Selling courses via Stripe starts at the $500 plan.',
   odoo: 'Community is free. Enterprise is $31.10 per user a month on Odoo’s hosting, or $61.00 to run it on your own server, billed yearly ($24.90 and $49.00 for the first 12 months). Light Users are $8.90.',
-  livekit: 'Self-hosting has no license fee. Budget for bandwidth and at least 4 CPUs and 4 GB per Egress instance. Capacity depends on the recording workload. LiveKit Cloud Build includes 5,000 participant minutes and 50 GB of downstream data per month. Ship ($50/mo) includes 150,000 minutes and 250 GB, then charges $0.0005/min and $0.12/GB. Scale starts at $500/mo. Agent sessions and telephony have separate allowances. Checked Dec 14, 2026.',
+  livekit: 'Self-hosting has no license fee. Budget for bandwidth and at least 4 CPUs and 4 GB per Egress instance. Capacity depends on the recording workload. LiveKit Cloud Build includes 5,000 participant minutes and 50 GB of downstream data per month. Ship ($50/mo) includes 150,000 minutes and 250 GB, then charges $0.0005/min and $0.12/GB. Scale starts at $500/mo. Agent sessions and telephony have separate allowances. Checked Dec 16, 2026.',
   jupyterhub: 'Free under BSD-3-Clause; you pay only for the Linux server. It needs at least 1 GB of RAM to install, and memory scales as concurrent users × per-user memory limit + 128 MB (estimating 40% to 60% of class size online at once).',
   chatwoot: 'Chatwoot Community (-ce, MIT) is free to self-host on a 2-core / 4 GB RAM minimum (4 cores / 8 GB recommended for production). Chatwoot Enterprise is not free: self-hosted Premium Support is US$19/agent/month (custom branding, roles, agent capacity, Captain AI) and Enterprise is US$99/agent/month (SAML SSO and SLAs), both billed annually. Chatwoot Cloud is free for up to 2 agents, then US$19, US$39 or US$99/agent/month. Prices checked November 9, 2026.',
   medusa: 'The core is free under MIT (self-hosting needs a 2 GB+ RAM host, PostgreSQL and Redis). Managed Medusa Cloud plans start at $29, $99 and $299 a month with no fee on sales volume; staff roles (RBAC) and SSO require an Enterprise plan priced on request.',
@@ -964,7 +965,7 @@ const PRICE_ANSWER_EN: Record<string, string> = {
   directus: 'Under MSCL-1.0-GPL, Self-Hosted Core is $0/mo (Cloud $89/mo yearly) with 3 Studio seats, 25 Collections, 5 Flows and zero SSO. Team jumps to $499/mo yearly ($5,988/yr; $599 monthly) with 10 SAML/OIDC seats & 50 Collections; 200+ tables or telemetry opt-out need Enterprise. Orgs <$5M rev & <50 staff get $0 Grant ($99 Cloud) with mandatory telemetry. Checked Nov 29, 2026.',
   nocodb: 'Self-Hosted Community is $0/mo for internal business use under SUL 1.0 (unlimited rows/seats, all 6 views, 2 workflows/base & 2 interfaces/workspace). Self-Hosted Business is $24/editor/mo yearly ($30 monthly; SAML/OIDC SSO & table/field ACLs, Postgres required) and Scale is $45/editor/mo yearly ($54 monthly, 3-seat min; RLS & Audit Logs). Cloud Plus/Business cap at 9 paid seats ($108/$216/mo yearly for unlimited users). Checked Dec 2, 2026.',
   baserow: 'Self-Hosted Open Source (MIT core) is $0/mo forever with unlimited rows, storage and API concurrency. Self-Hosted Premium costs $10/user/mo yearly ($12 monthly; Kanban/Calendar/Timeline views, row comments & Excel/JSON/XML export) and Advanced costs $18/user/mo yearly ($22 monthly; RBAC, field permissions, SAML/OIDC SSO, Audit Logs & free read/comment users). Cloud Free caps at 3,000 rows and 10 concurrent API calls. Checked Dec 2, 2026.',
-  supabase: 'Self-hosting is $0 in license fees under Apache-2.0 (zero telemetry), requiring a 2-core / 4 GB RAM minimum (8 GB+ recommended, ~$24–$48/mo VPS) for its 11-container single-project stack. Cloud Free is $0 (pauses after 7d inactive); Pro starts at $25/mo (includes $10 Micro 1 GB compute credit) plus $10/mo Custom Domain, $100+/mo PITR and $60/drain Log Drains, while Dashboard SSO & SOC2 start at $599/mo on Team. Checked Dec 2, 2026.',
+  supabase: 'The self-hosted license costs $0. A 4 GB server at $24/month leaves just $1 for backups and upkeep before reaching the $25 Pro base price for one Micro project. These are different hardware configurations.',
   firecrawl: 'Self-hosting Firecrawl core is $0 under AGPL-3.0, requiring a 7-service Docker Compose stack (playwright-service, api, redis, rabbitmq, nuq-postgres and optional foundationdb/init; est. $24–$96/mo VPS) and omitting Cloud-only Agent, Browser, Alexandria and enhanced anti-bot proxies. Firecrawl Cloud offers Free $0/mo (1,000 credits), Hobby $16/mo annual ($19 monthly; 5k credits, $5/1k extra), Standard $83/mo annual ($99 monthly; 100k credits, $5/2k extra), Growth $333/mo annual ($399 monthly; 500k credits, $5/2.5k extra) and Scale $599/mo annual ($749 monthly; 1M credits, $5/5k extra); JSON/Question extraction adds +4 credits/page (5x burn) and SSO requires Enterprise. Checked Dec 5, 2026.',
   crawl4ai: 'Self-hosting Crawl4AI is $0 under Apache-2.0 in a single Docker container (0.9.0+ requires CRAWL4AI_API_TOKEN; est. $12–$48/mo VPS plus proxies/LLM keys). Managed Crawl4AI Cloud offers Free $0/mo (1,000 credits, 2 concurrent), Starter $8.33/mo annual ($100/yr; $10 monthly; 10k credits, $1.00/1k extra), Builder $82.50/mo annual ($990/yr; $99 monthly; 125k credits, $0.79/1k extra) and Scale $415.83/mo annual ($4,990/yr; $499 monthly; 750k credits, $0.67/1k extra), billing 0.1 cr plain HTML, 0.8 cr real browser, 3 cr hard anti-bot and 0 cr on failed calls. Checked Dec 5, 2026.',
   openclaw: 'OpenClaw itself is 100% free ($0 software license) under the MIT License with zero seat paywalls or Cloud subscriptions. Real monthly spend comes from runtime isolation and LLM inference (BuilderStack estimates, not official OpenClaw quotes): an isolated Linux VPS (est. $5–$24/mo) or third-party one-click hosting (est. $9–$29/mo)—because Docker sandboxing defaults OFF and single gateways share one trust boundary—plus BYO model API keys or Claude Code/Codex CLI logins ($0 with local Ollama, est. $50–$300+/mo for heavy continuous frontier-model loops). Checked Dec 5, 2026.',
