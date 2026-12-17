@@ -7,7 +7,6 @@ import {
   Activity, AlertTriangle, ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Calculator, ChevronDown,
   CircleHelp, Columns2, ExternalLink, Layers, ListChecks, Server, Wallet, type LucideIcon,
 } from 'lucide-react';
-import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Dot } from '@/components/OssParts';
 import { LicenseWatchSubscribe } from '@/components/LicenseWatchSubscribe';
@@ -103,7 +102,6 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <ReadingProgressBar />
-      <Navbar active="guides" />
 
       <main id="main-content" className={`${review.page} ${reading.page}`}>
         <LibraryIntro parents={[{ label: t.nav.guides, href: localePath(lang, '/guides/') }]}

@@ -334,6 +334,10 @@
 
 /* Preserve the selected border before hydration and in forced-colors mode. */
 .bs-tabs { position: relative; }
+.bs-primary a[aria-current] { border-bottom-color: var(--active-border, var(--accent)); }
+@media (max-width: 899px) {
+  .bs-primary[data-indicator]::after { display: none; }
+}
 @media (forced-colors: none) {
   .bs-tabs[data-indicator] { --active-border: transparent; }
   .bs-tabs[data-indicator]::after {
@@ -379,6 +383,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-scroll-behavior="smooth"] { scroll-behavior: smooth; }
+  html[data-scroll-behavior="smooth"] #main-content {
+    transition: opacity var(--motion-short) var(--ease-out);
+  }
+  @starting-style {
+    html[data-scroll-behavior="smooth"] #main-content { opacity: 0.82; }
+  }
   .route-pending { animation: pending-route 2s var(--ease-out) 110ms forwards; }
   .bs-tabs[data-indicator]::after, .bar-fill {
     transition: transform var(--motion-slide) var(--ease-out);

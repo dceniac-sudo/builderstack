@@ -1,24 +1,33 @@
 'use client';
 
 import React from 'react';
+import { usePathname } from 'next/navigation';
 import Link from './SiteLink';
+import { useTabIndicator } from './motion/useTabIndicator';
 import { ArrowUpRight, Menu, Rss, X } from 'lucide-react';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { Logo } from '@/components/Logo';
 import { useI18n, localePath, SUBSTACK_URL } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
-interface NavbarProps {
-  active?: 'industries' | 'comparisons' | 'guides' | 'about';
+function sectionFor(path: string, atCalculator: boolean) {
+  if (path === '/' && atCalculator) return 'costs';
+  if (path.startsWith('/oss/vs/')) return 'comparisons';
+  if (path.startsWith('/guides/')) return 'guides';
+  if (path === '/about/') return 'about';
+  return 'industries';
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ active }) => {
+export function Navbar() {
   const { lang, t, navCounts } = useI18n();
+  const path = usePathname().replace(/^\/zh(?=\/|$)/, '').replace(/\/?$/, '/');
   const [open, setOpen] = React.useState(false);
   const [atCalculator, setAtCalculator] = React.useState(false);
   const menuButton = React.useRef<HTMLButtonElement>(null);
   const zh = lang === 'zh';
-  const current = active ?? (atCalculator ? 'costs' : 'industries');
+  const active = sectionFor(path, atCalculator);
+  const [current, highlight] = React.useOptimistic<string>(active);
+  const bar = useTabIndicator(current);
   const items = [
     { id: 'industries', href: '/oss/', label: zh ? '项目目录' : 'Directory' },
     { id: 'comparisons', href: '/oss/vs/', label: t.nav.comparisons, count: navCounts.comparisons },
@@ -27,17 +36,33 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
     { id: 'about', href: '/about/', label: t.nav.methodology },
   ];
 
-  React.useEffect(() => {
-    if (active) return;
+  React.useLayoutEffect(() => {
+    setOpen(false);
+    if (path !== '/') {
+      setAtCalculator(false);
+      return;
+    }
     const section = document.getElementById('calculators');
     if (!section) return;
-    // Highlight the calculator only after it reaches the top of the reading area.
-    const observer = new IntersectionObserver(([entry]) => setAtCalculator(entry.isIntersecting), {
-      rootMargin: '-72px 0px -76% 0px',
-    });
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, [active]);
+    // Keep the activation line just below the sticky header, even on wide screens.
+    const header = bar.current!;
+    let observer: IntersectionObserver;
+    const observe = () => {
+      const line = header.offsetHeight + 40;
+      observer?.disconnect();
+      observer = new IntersectionObserver(([entry]) => setAtCalculator(entry.isIntersecting), {
+        rootMargin: `-${line}px 0px -${Math.max(0, window.innerHeight - line - 1)}px 0px`,
+      });
+      observer.observe(section);
+    };
+    setAtCalculator(location.hash === '#calculators');
+    observe();
+    window.addEventListener('resize', observe);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', observe);
+    };
+  }, [bar, path]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -70,14 +95,19 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
     const about = item.id === 'about';
     const props = {
       href: localePath(lang, item.href),
-      onClick: () => setOpen(false),
+      onNavigate: () => {
+        setOpen(false);
+        if (item.id === 'costs' && path === '/') setAtCalculator(true);
+        // Respond during the route transition, then defer to the committed URL.
+        React.startTransition(() => highlight(item.id));
+      },
       'aria-current': selected ? 'location' as const : undefined,
       className: cn(
         'flex items-center whitespace-nowrap transition-colors hover:text-[var(--ink)]',
         selected ? 'text-[var(--ink)]' : 'text-[var(--sub)]',
         mobile ? selected && 'font-semibold' : 'font-[520]',
         mobile ? 'min-h-12 justify-between' : 'h-full gap-1 border-b-4 pt-1',
-        !mobile && (selected ? 'border-[var(--accent)]' : 'border-transparent')
+        !mobile && 'border-transparent'
       ),
     };
     const content = <>
@@ -89,8 +119,8 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[var(--card-border)] bg-white">
-      <div className="bs-shell flex h-[var(--header-height)] items-center justify-between gap-2 text-[15px] tracking-[-0.018em] min-[970px]:text-base">
+    <header className="sticky top-0 z-40 w-full border-b border-[var(--card-border)] bg-white text-[15px] leading-[1.6]">
+      <div ref={bar} className="bs-shell bs-tabs bs-primary flex h-[var(--header-height)] items-center justify-between gap-2 tracking-[-0.018em] min-[970px]:text-base">
         <Link href={localePath(lang, '/')} className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
           <Logo size={29} decorative className="shrink-0" />
           <span className="text-lg font-[670] tracking-[-0.032em] sm:text-xl">BuilderStack</span>
@@ -122,4 +152,4 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
       </nav>
     </header>
   );
-};
+}

@@ -3,7 +3,6 @@
 import React from 'react';
 import Link from './SiteLink';
 import { Activity, ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Calculator, Columns2 } from 'lucide-react';
-import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { LicenseWatchSubscribe } from '@/components/LicenseWatchSubscribe';
 import { Button } from './ui/button';
@@ -50,7 +49,6 @@ export const GuidesHubPage: React.FC<GuidesHubPageProps> = ({ guides }) => {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <Navbar active="guides" />
 
       <main id="main-content" className={styles.page}>
         <LibraryIntro current={t.nav.guides} title={g.hubTitle} updated={latestDate}

@@ -6,7 +6,6 @@ import {
   AlertTriangle, ArrowDown, ArrowRight, ArrowUpRight, Calculator, Check, ChevronDown, CircleHelp,
   Columns2, Copy, ListChecks, ShieldAlert,
 } from 'lucide-react';
-import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Dot, OssCta } from '@/components/OssParts';
 import { LicenseWatchSubscribe } from '@/components/LicenseWatchSubscribe';
@@ -197,7 +196,6 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <ReadingProgressBar />
-      <Navbar active="comparisons" />
 
       <main id="main-content" className={styles.page}>
         <div className="bs-shell">

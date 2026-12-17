@@ -5,7 +5,6 @@ import dynamic from 'next/dynamic';
 import Link from './SiteLink';
 import { Activity, ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Calculator, ChevronRight,
   Columns2, ExternalLink, GitBranch, Globe, ListChecks, Scale, Server, Users, Wallet } from 'lucide-react';
-import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { ALL_FACTS, ROW_FACTS, Dot, OssCta, OssLogo, OssProjectView, RowFactKey } from '@/components/OssParts';
 import { LicenseWatchSubscribe } from '@/components/LicenseWatchSubscribe';
@@ -171,7 +170,6 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <ReadingProgressBar />
-      <Navbar active="industries" />
 
       <main id="main-content" className={styles.page}>
         <div className="bs-shell">

@@ -8,7 +8,6 @@ import { CategoryComparison } from './CategoryComparison';
 import { LibrarySearch } from './LibraryLayout';
 import styles from './Library.module.css';
 import review from './Review.module.css';
-import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { HomeDirectory, HomeHero } from '@/components/HomeIntro';
 import { Dot, OssCategoryView, OssCta, OssLogo, OssProjectView, ROW_FACTS } from '@/components/OssParts';
@@ -31,7 +30,6 @@ interface OssDirectoryProps {
   projects: OssProjectView[]; // 全部项目
   initialIndustry: string; // 打开页面时选中的行业，'all' 是全部
   initialUse: string; // 打开页面时选中的用途，'all' 是全部
-  active?: 'industries'; // 行业页和用途页在顶栏里高亮“分类”
   categoryMatrix?: CategoryMatrixView; // 重点多项目用途页顶部的横向裁决矩阵
   flagshipGuides?: GuideSummary[]; // 首页旗舰一手实证报告（由服务端切片传入）
   homeCosts?: React.ReactNode;
@@ -207,7 +205,6 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
   projects,
   initialIndustry,
   initialUse,
-  active,
   categoryMatrix,
   flagshipGuides = [],
   homeCosts,
@@ -476,7 +473,6 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <Navbar active={active} />
 
       <main id="main-content" className={isHome ? 'flex-1' : styles.page}>
         {isHome ? (

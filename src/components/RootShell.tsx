@@ -1,5 +1,6 @@
 import React from 'react';
 import { Providers } from '@/components/Providers';
+import { Navbar } from '@/components/Navbar';
 import { guideSummaries } from '@/data/guides';
 import { ossVsSlugs } from '@/data/oss-vs';
 import type { Language } from '@/lib/i18n';
@@ -41,6 +42,7 @@ export function RootShell({ lang, children }: { lang: Language; children: React.
           {skipLabel}
         </a>
         <Providers lang={lang} navCounts={navCounts}>
+          <Navbar />
           {children}
         </Providers>
       </body>

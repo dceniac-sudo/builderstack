@@ -6,7 +6,6 @@ import {
   ArrowDown, ArrowRight, BookOpen, Columns2, ExternalLink, Handshake, Layers, ListChecks,
   Mail, MessageSquare, Scale,
 } from 'lucide-react';
-import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Dot, OssCta } from '@/components/OssParts';
 import { ReadingProgressBar } from '@/components/motion/MotionPrimitives';
@@ -502,7 +501,6 @@ export const AboutPage: React.FC<AboutPageProps> = ({ pageTitle, pageDescription
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <ReadingProgressBar />
-      <Navbar active="about" />
 
       <main id="main-content" className={`${review.page} ${reading.page}`}>
         <LibraryIntro current={copy.crumb} title={copy.h1} description={copy.abstract} updated={SPEC_UPDATED}

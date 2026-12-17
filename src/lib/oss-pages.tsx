@@ -178,7 +178,7 @@ const HOME_COPY = {
 const FLAGSHIP_GUIDE_SLUGS = ['open-core-paywall-matrix-2026', 'self-hosting-n8n-vps-ram-benchmark'];
 
 // 首页、用途页和行业页是同一个目录，只是打开时选中的行业、用途和标题不同。项目始终传全部的，搜索时可以跨分类找。
-function directory(lang: Language, industryId: string, useId: string, active?: 'industries') {
+function directory(lang: Language, industryId: string, useId: string) {
   const path = industryId !== 'all' ? `/for/${industryId}/` : useId !== 'all' ? `/oss/${useId}/` : '/';
   const allGuides = guideSummaries(lang);
   const flagshipGuides = FLAGSHIP_GUIDE_SLUGS.map((slug) => allGuides.find((gs) => gs.slug === slug)).filter(
@@ -195,7 +195,6 @@ function directory(lang: Language, industryId: string, useId: string, active?: '
       projects={OSS_PROJECTS.map((p) => projectView(p, lang))}
       initialIndustry={industryId}
       initialUse={useId}
-      active={active}
       categoryMatrix={useId !== 'all' ? categoryMatrixForUse(useId, lang) : undefined}
       flagshipGuides={flagshipGuides}
       homeCosts={path === '/' ? <HomeCosts lang={lang} /> : undefined}
@@ -220,13 +219,13 @@ export function renderOssIndustries(lang: Language) {
 export function renderOssIndustry(lang: Language, industryId: string) {
   const copy = ossIndustry(industryId);
   if (!copy) notFound();
-  return directory(lang, copy.id, 'all', 'industries');
+  return directory(lang, copy.id, 'all');
 }
 
 // /oss/<id>/ 是用途页或者项目页
 export function renderOssSlug(lang: Language, slug: string) {
   const use = ossUse(slug);
-  if (use) return directory(lang, 'all', use.id, 'industries');
+  if (use) return directory(lang, 'all', use.id);
   return renderOssProject(lang, slug);
 }
 

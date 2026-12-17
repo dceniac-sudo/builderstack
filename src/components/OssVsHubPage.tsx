@@ -5,7 +5,6 @@ import Link, { DirectoryLink } from './SiteLink';
 import { useTabIndicator } from './motion/useTabIndicator';
 import { useRouter } from 'next/navigation';
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Search } from 'lucide-react';
-import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Button } from '@/components/ui/button';
 import { ReviewTrail } from './ReviewLayout';
@@ -420,7 +419,6 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <Navbar active="comparisons" />
 
       <main id="main-content" className={styles.page}>
         <div className="bs-shell">

@@ -3,7 +3,6 @@
 import React, { useRef, useState } from 'react';
 import Link, { DirectoryLink } from './SiteLink';
 import { ArrowDown, ArrowRight, ChevronRight, Factory, GraduationCap, Layers, ShoppingBag, Utensils, type LucideIcon } from 'lucide-react';
-import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { type OssCategoryView, OssCta, OssLogo } from '@/components/OssParts';
 import { Button } from '@/components/ui/button';
@@ -55,7 +54,6 @@ export const OssIndustriesPage: React.FC<CategoriesProps> = ({ industries, categ
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <Navbar active="industries" />
 
       <main id="main-content" className={styles.page}>
         <LibraryIntro current={t.nav.industries} title={o.industriesTitle}
