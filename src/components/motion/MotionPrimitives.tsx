@@ -1,39 +1,56 @@
 'use client';
 
-import React, { useId } from 'react';
-import { motion, useScroll, useSpring } from 'framer-motion';
+import React, { useEffect, useId, useRef } from 'react';
 import { ExternalLink, Quote, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const FadeUp: React.FC<{
   children: React.ReactNode;
-  delay?: number;
   className?: string;
   as?: 'div' | 'section' | 'article';
   id?: string;
-}> = ({ children, delay = 0, className, as = 'div', id }) => {
+}> = ({ children, className, as = 'div', id }) => {
   const Comp = as === 'section' ? 'section' : as === 'article' ? 'article' : 'div';
-  const style = delay > 0 ? { animationDelay: `${Math.round(delay * 1000)}ms` } : undefined;
   return (
-    <Comp id={id} style={style} className={cn('rise', className)}>
+    <Comp id={id} className={cn('rise', className)}>
       {children}
     </Comp>
   );
 };
 
 export const ReadingProgressBar: React.FC<{ className?: string }> = ({ className }) => {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 320, damping: 32, restDelta: 0.001 });
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el || CSS.supports('animation-timeline: scroll(root block)')) return;
+    // Fallback for browsers without scroll timelines. No React updates while reading.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const distance = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = distance > 0 ? Math.max(0, Math.min(1, window.scrollY / distance)) : 0;
+      el.style.transform = `scaleX(${ratio})`;
+    };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const changes = new ResizeObserver(queue);
+    changes.observe(document.body);
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    update();
+    return () => {
+      changes.disconnect();
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   return (
     <div
       aria-hidden="true"
       className={cn('pointer-events-none fixed left-0 right-0 top-0 z-50 h-[2px] bg-transparent', className)}
     >
-      <motion.div
-        style={{ scaleX, transformOrigin: '0% 50%' }}
-        className="h-full w-full bg-[var(--ink)]"
-      />
+      <div ref={bar} className="reading-progress h-full w-full bg-[var(--ink)]" />
     </div>
   );
 };
@@ -46,11 +63,8 @@ export const AnimatedBar: React.FC<{
   const clamped = Math.max(4, Math.min(100, percent));
   return (
     <div className={cn('bar-track h-2 w-full overflow-hidden rounded-full bg-[#F4F4F1]', className)}>
-      <motion.div
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: clamped / 100 }}
-        style={{ transformOrigin: '0% 50%' }}
-        transition={{ type: 'spring', stiffness: 280, damping: 30 }}
+      <div
+        style={{ transform: `scaleX(${clamped / 100})`, transformOrigin: '0% 50%' }}
         className={cn(
           'bar-fill h-full w-full rounded-full',
           tone === 'ink' && 'bg-[var(--ink)]',

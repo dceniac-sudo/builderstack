@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
-import { motion } from 'framer-motion';
+import Link, { DirectoryLink } from './SiteLink';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { DirectoryIntro } from './DirectoryIntro';
 import { CategoryComparison } from './CategoryComparison';
@@ -44,6 +43,160 @@ const COLS = 'md:grid-cols-[minmax(0,2.2fr)_repeat(4,minmax(0,1fr))_36px] lg:gri
 const FACT_ROW = 'grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1 py-2.5 md:grid-cols-[140px_116px_minmax(0,1fr)]';
 const TEXT_LINK = 'py-1 underline decoration-[#CFCFCA] underline-offset-[3px] transition-colors hover:decoration-[var(--ink)]';
 
+type ProjectRowProps = {
+  project: OssProjectView;
+  isOpen: boolean;
+  isHome: boolean;
+  divided: boolean;
+  scenario?: string;
+  onToggle: (id: string) => void;
+};
+
+// Keep the open state across searches, but only redraw rows that actually changed.
+const ProjectRow = React.memo(function ProjectRow({
+  project: p, isOpen, isHome, divided, scenario, onToggle,
+}: ProjectRowProps) {
+  const { lang, t } = useI18n();
+  const o = t.oss;
+  const toggle = () => onToggle(p.id);
+  const verdict = (key: (typeof ROW_FACTS)[number]) => (
+    <span className="inline-flex max-w-full items-start gap-[7px] text-sm font-medium [&>.dot-status]:mt-1.5">
+      <Dot verdict={p.facts[key].verdict} />
+      <span className="min-w-0 [overflow-wrap:anywhere]">{p.facts[key].short ?? o.short[key][p.facts[key].verdict]}</span>
+    </span>
+  );
+  return (
+    <div className={divided ? 'border-t border-[var(--line)]' : undefined}>
+      <div
+        onClick={toggle}
+        className={cn(
+          'relative grid w-full cursor-pointer grid-cols-2 items-start gap-x-3.5 gap-y-2.5 p-3.5 text-left transition-colors duration-150 hover:bg-[var(--wash)]',
+          'md:min-h-[68px] md:items-center md:gap-3 md:px-[18px] md:py-3',
+          COLS,
+          isOpen && 'bg-[var(--wash)]'
+        )}
+      >
+        <span className={cn('col-span-2 flex min-w-0 items-center gap-3 pr-8 md:pr-0', isOpen ? 'md:col-span-5' : 'md:col-span-1')}>
+          <OssLogo project={p} />
+          <span className="min-w-0">
+            <span className="flex flex-wrap items-center gap-1.5 text-[15.5px] font-semibold leading-[1.3]">
+              <DirectoryLink href={p.href} onClick={(e) => e.stopPropagation()} className="underline-offset-[3px] hover:underline">
+                {p.name}
+              </DirectoryLink>
+              {p.handsOn && (
+                <Badge variant="good" className="px-1.5 py-px text-[11px]">
+                  {o.handsOn}
+                </Badge>
+              )}
+              {(() => {
+                const pairs =
+                  p.comparePairs && p.comparePairs.length > 0
+                    ? p.comparePairs
+                    : p.compareHref && p.compareLabel
+                      ? [{ href: p.compareHref, label: p.compareLabel, tag: o.compareTag }]
+                      : [];
+                return pairs.map((pair) => (
+                  <DirectoryLink
+                    key={pair.href}
+                    href={pair.href}
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex min-h-[24px] items-center gap-0.5 rounded-md border border-[var(--control-border)] bg-[var(--wash)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--sub)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                  >
+                    <span>{pairs.length > 1 ? pair.tag : o.compareTag}</span>
+                    <span className="sr-only"> — {pairs.length > 1 ? pair.label : p.name}</span>
+                    <ArrowRight aria-hidden="true" className="h-2.5 w-2.5" />
+                  </DirectoryLink>
+                ));
+              })()}
+              {!p.confirmed && <span className="text-xs font-normal text-[var(--sub)]">{o.draft}</span>}
+            </span>
+            <span className={cn('block text-[13px] text-[var(--sub)]', !isOpen && (isHome ? 'truncate' : styles.excerpt))}>{scenario ?? p.what}</span>
+            {scenario && isOpen && <span className="mt-0.5 block text-[13px] text-[var(--sub)]">{p.what}</span>}
+          </span>
+        </span>
+        {!isOpen &&
+          ROW_FACTS.map((key) => (
+            <span key={key} className="min-w-0">
+              <span className="block text-xs text-[var(--sub)] md:hidden">{o.cols[key]}</span>
+              {verdict(key)}
+            </span>
+          ))}
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? `project-panel-${p.id}` : undefined}
+          aria-label={lang === 'zh' ? `展开 / 收起 ${p.name} 审计摘要` : `Toggle ${p.name} audit summary`}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggle();
+          }}
+          className="absolute right-1 top-[9px] grid min-h-[36px] min-w-[36px] place-items-center rounded-md text-[var(--sub)] transition-colors hover:text-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ink)] md:static"
+        >
+          <ChevronDown
+            aria-hidden="true"
+            className={cn('h-[18px] w-[18px] transition-transform duration-[180ms]', isOpen && 'rotate-180')}
+          />
+        </button>
+      </div>
+
+      {isOpen && (
+        <div id={`project-panel-${p.id}`} className="swap-in bg-[var(--wash)] px-3.5 pb-[18px] pt-1 md:pl-16 md:pr-[18px]">
+          <dl>
+            {ROW_FACTS.map((key, n) => (
+              <div key={key} className={cn(FACT_ROW, n > 0 && 'border-t border-[var(--line)]')}>
+                <dt className="text-[13px] text-[var(--sub)]">{o.cols[key]}</dt>
+                <dd>{verdict(key)}</dd>
+                <dd className="col-span-full text-[14.5px] md:col-span-1">{p.facts[key].detail ?? p.facts[key].label}</dd>
+              </div>
+            ))}
+            {p.needs && (
+              <div className={cn(FACT_ROW, 'border-t border-[var(--line)]')}>
+                <dt className="col-span-full text-[13px] text-[var(--sub)] md:col-span-1">{o.needs}</dt>
+                <dd className="col-span-full text-[14.5px] md:col-[2/-1]">{p.needs.detail ?? p.needs.label}</dd>
+              </div>
+            )}
+            {p.facts.caveats.verdict !== 'pending' && (
+              <div className={cn(FACT_ROW, 'border-t border-[var(--line)]')}>
+                <dt className="col-span-full text-[13px] font-semibold text-[var(--warn-text)] md:col-span-1">
+                  {o.questions.caveats}
+                </dt>
+                <dd className="col-span-full text-[14.5px] md:col-[2/-1]">{p.facts.caveats.detail ?? p.facts.caveats.label}</dd>
+              </div>
+            )}
+          </dl>
+          <div className="flex flex-wrap gap-x-[18px] gap-y-1 border-t border-[var(--line)] pt-2 text-[13.5px]">
+            <DirectoryLink href={p.href} className={TEXT_LINK}>
+              {o.seeSources}
+              <span className="sr-only"> — {p.name}</span>
+            </DirectoryLink>
+            {(p.comparePairs && p.comparePairs.length > 0
+              ? p.comparePairs
+              : p.compareHref && p.compareLabel
+                ? [{ href: p.compareHref, label: p.compareLabel, tag: o.compareTag }]
+                : []
+            ).map((pair) => (
+              <DirectoryLink key={pair.href} href={pair.href} className={TEXT_LINK}>
+                {pair.label}
+              </DirectoryLink>
+            ))}
+            {p.homepage && (
+              <a
+                href={p.homepage}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={TEXT_LINK}
+              >
+                {o.site}
+                <span className="sr-only"> — {p.name}</span>
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+});
+
 export const OssDirectory: React.FC<OssDirectoryProps> = ({
   title,
   homeHref,
@@ -66,7 +219,9 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
   const [onlyCommercial, setOnlyCommercial] = useState(false);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<Record<string, boolean>>({});
-  const [touched, setTouched] = useState(false);
+  const toggleRow = React.useCallback((id: string) => {
+    setOpen(previous => ({ ...previous, [id]: !previous[id] }));
+  }, []);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -90,7 +245,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
   const pick = (id: string) => {
     setQuery('');
     if (industry === 'all') return;
-    change(() => setUse(id));
+    setUse(id);
     const url = new URL(window.location.href);
     if (id === 'all') url.searchParams.delete('use');
     else url.searchParams.set('use', id);
@@ -195,11 +350,6 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
       .filter((g) => g.items.length > 0);
   }, [grouped, allUses, shown]);
 
-  function change(fn: () => void) {
-    setTouched(true);
-    fn();
-  }
-
   const directoryTable = (
         <div className={isHome ? "mt-5 rounded-xl border border-[var(--card-border)] bg-white shadow-[0_2px_6px_rgba(20,20,20,0.06)] [overflow:clip] md:mt-6" : styles.directory}>
           {isHome && (
@@ -208,7 +358,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                 const isSelected = i.id === industry;
                 const href = i.id === 'all' ? homeHref : 'href' in i ? i.href : homeHref;
                 return (
-                  <Link
+                  <DirectoryLink
                     key={i.id}
                     href={href}
                     aria-current={isSelected ? 'page' : undefined}
@@ -220,14 +370,12 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                     {i.label}
                     {i.count > 0 && <span className="text-[12.5px] font-normal tabular-nums text-[var(--sub)]">{i.count}</span>}
                     {isSelected && (
-                      <motion.span
-                        layoutId="dir-industry-underline"
-                        transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      <span
                         aria-hidden="true"
                         className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--accent)]"
                       />
                     )}
-                  </Link>
+                  </DirectoryLink>
                 );
               })}
             </div>
@@ -262,7 +410,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
               <Switch
                 id="only-commercial-switch"
                 checked={onlyCommercial}
-                onCheckedChange={(checked) => change(() => setOnlyCommercial(checked))}
+                onCheckedChange={setOnlyCommercial}
                 aria-label={o.only}
               />
             </div>
@@ -287,167 +435,23 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
             <React.Fragment key={g.id || 'rows'}>
               {g.id && (
                 <div className={cn('flex items-baseline gap-2 px-3.5 pb-2 pt-4 md:px-[18px]', gi > 0 && 'border-t border-[var(--line)]')}>
-                  <Link href={g.href} className="text-[13.5px] font-semibold underline-offset-[3px] hover:underline">
+                  <DirectoryLink href={g.href} className="text-[13.5px] font-semibold underline-offset-[3px] hover:underline">
                     {g.label}
-                  </Link>
+                  </DirectoryLink>
                   <span className="text-[12.5px] text-[var(--sub)]">{g.items.length}</span>
                 </div>
               )}
-              {g.items.map((p, j) => {
-                const i = groups.slice(0, gi).reduce((n, x) => n + x.items.length, 0) + j;
-                const isOpen = !!open[p.id];
-                const toggle = () => setOpen((prev) => ({ ...prev, [p.id]: !isOpen }));
-                const scenario = !query.trim() ? p.scenarios.find((s) => s.id === industry)?.text : undefined;
-                const verdict = (key: (typeof ROW_FACTS)[number]) => (
-                  <span className="inline-flex max-w-full items-start gap-[7px] text-sm font-medium [&>.dot-status]:mt-1.5">
-                    <Dot verdict={p.facts[key].verdict} />
-                    <span className="min-w-0 [overflow-wrap:anywhere]">{p.facts[key].short ?? o.short[key][p.facts[key].verdict]}</span>
-                  </span>
-                );
-                return (
-                  <div
-                    key={p.id}
-                    className={cn(
-                      touched ? 'swap-in' : i >= 6 ? 'rise' : undefined,
-                      (grouped || i > 0) && 'border-t border-[var(--line)]'
-                    )}
-                    style={
-                      touched
-                        ? { animationDelay: `${i * 15}ms` }
-                        : i >= 6
-                          ? { animationDelay: `${Math.min(i - 6, 10) * 24}ms` }
-                          : undefined
-                    }
-                  >
-                    <div
-                      onClick={toggle}
-                      className={cn(
-                        'relative grid w-full cursor-pointer grid-cols-2 items-start gap-x-3.5 gap-y-2.5 p-3.5 text-left transition-colors duration-150 hover:bg-[var(--wash)]',
-                        'md:min-h-[68px] md:items-center md:gap-3 md:px-[18px] md:py-3',
-                        COLS,
-                        isOpen && 'bg-[var(--wash)]'
-                      )}
-                    >
-                      <span className={cn('col-span-2 flex min-w-0 items-center gap-3 pr-8 md:pr-0', isOpen ? 'md:col-span-5' : 'md:col-span-1')}>
-                        <OssLogo project={p} />
-                        <span className="min-w-0">
-                          <span className="flex flex-wrap items-center gap-1.5 text-[15.5px] font-semibold leading-[1.3]">
-                            <Link href={p.href} onClick={(e) => e.stopPropagation()} className="underline-offset-[3px] hover:underline">
-                              {p.name}
-                            </Link>
-                            {p.handsOn && (
-                              <Badge variant="good" className="px-1.5 py-px text-[11px]">
-                                {o.handsOn}
-                              </Badge>
-                            )}
-                            {(() => {
-                              const pairs =
-                                p.comparePairs && p.comparePairs.length > 0
-                                  ? p.comparePairs
-                                  : p.compareHref && p.compareLabel
-                                    ? [{ href: p.compareHref, label: p.compareLabel, tag: o.compareTag }]
-                                    : [];
-                              return pairs.map((pair) => (
-                                <Link
-                                  key={pair.href}
-                                  href={pair.href}
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="inline-flex min-h-[24px] items-center gap-0.5 rounded-md border border-[var(--control-border)] bg-[var(--wash)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--sub)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
-                                >
-                                  <span>{pairs.length > 1 ? pair.tag : o.compareTag}</span>
-                                  <span className="sr-only"> — {pairs.length > 1 ? pair.label : p.name}</span>
-                                  <ArrowRight aria-hidden="true" className="h-2.5 w-2.5" />
-                                </Link>
-                              ));
-                            })()}
-                            {!p.confirmed && <span className="text-xs font-normal text-[var(--sub)]">{o.draft}</span>}
-                          </span>
-                          <span className={cn('block text-[13px] text-[var(--sub)]', !isOpen && (isHome ? 'truncate' : styles.excerpt))}>{scenario ?? p.what}</span>
-                          {scenario && isOpen && <span className="mt-0.5 block text-[13px] text-[var(--sub)]">{p.what}</span>}
-                        </span>
-                      </span>
-                      {!isOpen &&
-                        ROW_FACTS.map((key) => (
-                          <span key={key} className="min-w-0">
-                            <span className="block text-xs text-[var(--sub)] md:hidden">{o.cols[key]}</span>
-                            {verdict(key)}
-                          </span>
-                        ))}
-                      <button
-                        type="button"
-                        aria-expanded={isOpen}
-                        aria-controls={isOpen ? `project-panel-${p.id}` : undefined}
-                        aria-label={lang === 'zh' ? `展开 / 收起 ${p.name} 审计摘要` : `Toggle ${p.name} audit summary`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggle();
-                        }}
-                        className="absolute right-1 top-[9px] grid min-h-[36px] min-w-[36px] place-items-center rounded-md text-[var(--sub)] transition-colors hover:text-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ink)] md:static"
-                      >
-                        <ChevronDown
-                          aria-hidden="true"
-                          className={cn('h-[18px] w-[18px] transition-transform duration-[250ms]', isOpen && 'rotate-180')}
-                        />
-                      </button>
-                    </div>
-
-                    {isOpen && (
-                      <div id={`project-panel-${p.id}`} className="bg-[var(--wash)] px-3.5 pb-[18px] pt-1 md:pl-16 md:pr-[18px]">
-                        <dl>
-                          {ROW_FACTS.map((key, n) => (
-                            <div key={key} className={cn(FACT_ROW, n > 0 && 'border-t border-[var(--line)]')}>
-                              <dt className="text-[13px] text-[var(--sub)]">{o.cols[key]}</dt>
-                              <dd>{verdict(key)}</dd>
-                              <dd className="col-span-full text-[14.5px] md:col-span-1">{p.facts[key].detail ?? p.facts[key].label}</dd>
-                            </div>
-                          ))}
-                          {p.needs && (
-                            <div className={cn(FACT_ROW, 'border-t border-[var(--line)]')}>
-                              <dt className="col-span-full text-[13px] text-[var(--sub)] md:col-span-1">{o.needs}</dt>
-                              <dd className="col-span-full text-[14.5px] md:col-[2/-1]">{p.needs.detail ?? p.needs.label}</dd>
-                            </div>
-                          )}
-                          {p.facts.caveats.verdict !== 'pending' && (
-                            <div className={cn(FACT_ROW, 'border-t border-[var(--line)]')}>
-                              <dt className="col-span-full text-[13px] font-semibold text-[var(--warn-text)] md:col-span-1">
-                                {o.questions.caveats}
-                              </dt>
-                              <dd className="col-span-full text-[14.5px] md:col-[2/-1]">{p.facts.caveats.detail ?? p.facts.caveats.label}</dd>
-                            </div>
-                          )}
-                        </dl>
-                        <div className="flex flex-wrap gap-x-[18px] gap-y-1 border-t border-[var(--line)] pt-2 text-[13.5px]">
-                          <Link href={p.href} className={TEXT_LINK}>
-                            {o.seeSources}
-                            <span className="sr-only"> — {p.name}</span>
-                          </Link>
-                          {(p.comparePairs && p.comparePairs.length > 0
-                            ? p.comparePairs
-                            : p.compareHref && p.compareLabel
-                              ? [{ href: p.compareHref, label: p.compareLabel, tag: o.compareTag }]
-                              : []
-                          ).map((pair) => (
-                            <Link key={pair.href} href={pair.href} className={TEXT_LINK}>
-                              {pair.label}
-                            </Link>
-                          ))}
-                          {p.homepage && (
-                            <a
-                              href={p.homepage}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={TEXT_LINK}
-                            >
-                              {o.site}
-                              <span className="sr-only"> — {p.name}</span>
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+              {g.items.map((project, index) => (
+                <ProjectRow
+                  key={project.id}
+                  project={project}
+                  isOpen={!!open[project.id]}
+                  isHome={isHome}
+                  divided={grouped || index > 0}
+                  scenario={query.trim() ? undefined : project.scenarios.find(s => s.id === industry)?.text}
+                  onToggle={toggleRow}
+                />
+              ))}
             </React.Fragment>
           ))}
 
@@ -478,7 +482,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
         {isHome ? (
           <>
             <HomeHero title={title} sub={sub} projects={projects} categoryCount={uses.length}
-              searchRef={searchRef} query={query} onSearch={(value) => change(() => setQuery(value))} />
+              searchRef={searchRef} query={query} onSearch={setQuery} />
             {query.trim() && (
               <section id="projects" tabIndex={-1} className="bs-shell pb-10" aria-label={lang === 'zh' ? '搜索结果' : 'Search results'}>
                 <div className="flex items-center justify-between gap-4">
@@ -509,7 +513,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                     </h2>
                     <LibrarySearch id="oss-directory-search" inputRef={searchRef} shortcut value={query}
                       placeholder={zh ? `搜索全站 ${projects.length} 个项目` : `Search all ${projects.length} projects`}
-                      onChange={value => change(() => setQuery(value))} />
+                      onChange={setQuery} />
                   </div>
                   {directoryTable}
                 </section>

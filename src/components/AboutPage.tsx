@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import Link from './SiteLink';
 import {
   ArrowDown, ArrowRight, BookOpen, Columns2, ExternalLink, Handshake, Layers, ListChecks,
   Mail, MessageSquare, Scale,

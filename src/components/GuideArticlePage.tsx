@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import Link, { DirectoryLink } from './SiteLink';
 import {
   Activity, AlertTriangle, ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Calculator, ChevronDown,
   CircleHelp, Columns2, ExternalLink, Layers, ListChecks, Server, Wallet, type LucideIcon,
@@ -192,9 +192,9 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                     {filteredRows.map(row => (
                       <tr key={row.id}>
                         <th scope="row">
-                          <Link className={styles.projectName} href={localePath(lang, row.projectHref)}>
+                          <DirectoryLink className={styles.projectName} href={localePath(lang, row.projectHref)}>
                             <Dot verdict={row.verdict} />{row.projectName}
-                          </Link>
+                          </DirectoryLink>
                           {row.microBadge && <Badge variant={row.microBadge.tone}>{row.microBadge.text}</Badge>}
                           <small>{row.category}</small>
                         </th>
@@ -212,9 +212,9 @@ export const GuideArticlePage: React.FC<GuideArticlePageProps> = ({ guide, peers
                         </td>
                         <td data-label={matrix.columns[5]}>
                           <div className={reading.sources}>
-                            <Link href={localePath(lang, row.projectHref)}>{g.inspectRow}
+                            <DirectoryLink href={localePath(lang, row.projectHref)}>{g.inspectRow}
                               <span className="sr-only"> {row.projectName}</span><ArrowRight size={15} aria-hidden />
-                            </Link>
+                            </DirectoryLink>
                             <a href={row.sourceUrl} target="_blank" rel="noopener noreferrer">
                               {row.sourceLabel}<ExternalLink size={14} aria-hidden />
                             </a>

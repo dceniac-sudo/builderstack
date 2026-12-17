@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import Link from './SiteLink';
 import { Activity, ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Calculator, Columns2 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';

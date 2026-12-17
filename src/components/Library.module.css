@@ -130,7 +130,7 @@
 }
 .chips button span { margin-left: 8px; font-variant-numeric: tabular-nums; font-size: 13px; }
 .chips button:hover { border-color: var(--control-border); }
-.chips button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; color: var(--ink); }
+.chips button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
 .directory button[aria-expanded] { min-height: 44px; min-width: 44px; }
 .excerpt { font-size: 14px; line-height: 1.55; margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .directory a span { font-family: var(--font-sans); }

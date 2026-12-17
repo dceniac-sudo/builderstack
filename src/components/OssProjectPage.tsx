@@ -2,7 +2,7 @@
 
 import React from 'react';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import Link from './SiteLink';
 import { Activity, ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Calculator, ChevronRight,
   Columns2, ExternalLink, GitBranch, Globe, ListChecks, Scale, Server, Users, Wallet } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
@@ -290,7 +290,7 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
 
         <div className={`bs-shell ${styles.article}`}>
           {fit && (
-            <FadeUp as="section" id="fit" delay={0.1}>
+            <FadeUp as="section" id="fit">
               <h2 className={H2}>
                 {o.fitTitle}
                 {!fit.confirmed && draftTag}
@@ -310,7 +310,7 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
           )}
 
           {p.scenarios.length > 0 && (
-            <FadeUp as="section" delay={0.12}>
+            <FadeUp as="section">
               <h2 className={H2}>{o.inIndustries}</h2>
               <dl className="mt-3 border-y border-[var(--line)]">
                 {p.scenarios.map((s, i) => (
@@ -328,7 +328,7 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
           )}
 
           {shot && (
-            <FadeUp delay={0.14}>
+            <FadeUp>
               <figure className="mt-8">
                 <img
                   src={shot.src}

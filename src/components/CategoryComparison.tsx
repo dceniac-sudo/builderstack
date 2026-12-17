@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from './SiteLink';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import type { CategoryMatrixView } from '@/data/category-matrices';
 import { localePath, useI18n } from '@/lib/i18n';

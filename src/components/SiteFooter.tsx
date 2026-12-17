@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import Link from './SiteLink';
 import { usePathname } from 'next/navigation';
 import { translatedLocation } from '@/lib/i18n-path';
 import { Logo } from '@/components/Logo';

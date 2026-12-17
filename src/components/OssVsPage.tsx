@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from './SiteLink';
 import {
   AlertTriangle, ArrowDown, ArrowRight, ArrowUpRight, Calculator, Check, ChevronDown, CircleHelp,
   Columns2, Copy, ListChecks, ShieldAlert,
@@ -168,7 +168,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
     const cost = index === 0 ? left.monthlyUsd : right.monthlyUsd;
     return (
       <div aria-hidden className={styles.track}>
-        <span data-lower={cost < max} style={{ width: (100 * cost / max) + '%' }} />
+        <span data-lower={cost < max} style={{ transform: `scaleX(${cost / max})` }} />
       </div>
     );
   };

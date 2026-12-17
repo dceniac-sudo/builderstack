@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode, RefObject } from 'react';
-import Link from 'next/link';
+import Link from './SiteLink';
 import { ArrowRight, ArrowUpRight, ChevronUp, Search } from 'lucide-react';
 import { OssLogo, type OssProjectView } from '@/components/OssParts';
 import { localePath, useI18n } from '@/lib/i18n';

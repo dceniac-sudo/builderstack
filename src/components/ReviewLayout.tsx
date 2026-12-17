@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from './SiteLink';
+import { useTabIndicator } from './motion/useTabIndicator';
 import { ArrowUpRight, BadgeCheck, ChevronRight, type LucideIcon } from 'lucide-react';
 import { localePath, useI18n } from '@/lib/i18n';
 import styles from './Review.module.css';
@@ -37,6 +38,7 @@ export function ReviewNav({ links, children }: { links: Jump[]; children?: React
   const { lang } = useI18n();
   const nav = useRef<HTMLElement>(null);
   const [selected, setSelected] = useState('');
+  const tabList = useTabIndicator(selected);
   const ids = links.map((link) => link.id).join(' ');
 
   useEffect(() => {
@@ -63,20 +65,20 @@ export function ReviewNav({ links, children }: { links: Jump[]; children?: React
   }, [ids]);
 
   useEffect(() => {
-    const list = nav.current?.querySelector('div[role="list"]');
+    const list = tabList.current;
     const target = list?.querySelector<HTMLElement>('[aria-current]');
     if (!list || !target) return;
     const offset = target.getBoundingClientRect().left - list.getBoundingClientRect().left;
     if (offset < 0 || offset + target.offsetWidth > list.clientWidth) {
       list.scrollLeft += offset - (list.clientWidth - target.offsetWidth) / 2;
     }
-  }, [selected]);
+  }, [selected, tabList]);
 
   if (!links.length) return null;
   return (
     <nav ref={nav} className={styles.nav} aria-label={lang === 'zh' ? '本页内容' : 'On this page'}>
       <div className={`bs-shell ${styles.navInner}`}>
-        <div className={styles.tabs} role="list">
+        <div className={`bs-tabs ${styles.tabs}`} role="list" ref={tabList}>
           {links.map(({ id, label, compact, icon: Icon }) => (
             <div role="listitem" key={id}>
               <a href={'#' + id} aria-current={(selected || links[0].id) === id ? 'location' : undefined}>

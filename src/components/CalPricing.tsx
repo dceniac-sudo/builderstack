@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from './SiteLink';
 import { ArrowRight } from 'lucide-react';
 import { calQuote, calRates, type CalPlan } from '@/lib/cal-pricing';
 import { localePath } from '@/lib/i18n';

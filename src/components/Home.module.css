@@ -128,6 +128,7 @@
 
 .tabs button {
   display: flex;
+  font-weight: 520;
   justify-content: center;
   align-items: center;
   gap: 0.9em;
@@ -136,14 +137,12 @@
   min-height: 55px;
   padding: 4px 14px 0;
   border-bottom: 4px solid transparent;
-  transition: border-color 150ms, color 150ms;
 }
 
 .tabs button:hover { color: var(--ink); border-color: var(--card-border); }
 .tabs button[aria-pressed="true"] {
   color: var(--ink);
-  font-weight: var(--weight-label);
-  border-color: var(--accent);
+  border-color: var(--active-border, var(--accent));
 }
 
 .tabs svg { color: var(--ink); flex-shrink: 0; }
@@ -203,7 +202,7 @@
 }
 
 .stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
-.stepper button:enabled:hover, .segment button:hover { background: var(--wash); }
+.stepper button:enabled:hover, .segment button[aria-pressed="false"]:hover { background: var(--wash); }
 .stepper label {
   display: flex;
   align-items: center;
@@ -233,13 +232,23 @@
 }
 
 .segment button {
+  position: relative;
   flex: 1;
+  min-width: 0;
   color: var(--sub);
   white-space: nowrap;
   border-radius: calc(var(--radius-control) - 2px);
 }
 
-.segment button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); font-weight: 550; }
+.segment::before {
+  content: "";
+  position: absolute;
+  inset: 0 50% 0 0;
+  background: var(--accent-soft);
+  border-radius: calc(var(--radius-control) - 2px);
+}
+.segment[data-second="true"]::before { transform: translateX(100%); }
+.segment button[aria-pressed="true"] { color: var(--ink); font-weight: 550; }
 .toggle {
   display: flex;
   justify-content: space-between;
@@ -256,6 +265,7 @@
 .switch[data-state="checked"] > span { transform: translateX(26px); }
 
 .estimate {
+  container-type: inline-size;
   padding: 21px 26px 25px;
   border-radius: var(--radius-card);
   border: 1px solid var(--line);
@@ -285,11 +295,13 @@
 .line strong { margin-left: auto; font-size: clamp(21px, 2.55vw, 26px); font-weight: 625; font-variant-numeric: tabular-nums; letter-spacing: -0.035em; }
 .line small { font-size: 0.7em; color: var(--sub); }
 .track { height: 16px; margin-top: 7px; border-radius: 99px; }
-.track span { display: block; height: 100%; border-radius: inherit; background: #d4d7de; }
+.track span { display: block; height: 100%; border-radius: inherit; background: #d4d7de; transform-origin: left; }
 .track span[data-lower="true"] { background: var(--accent); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .track span { transition: width 240ms ease; }
+  .track span, .segment::before {
+    transition: transform var(--motion-slide) var(--ease-out), background-color var(--motion-short);
+  }
 }
 
 .total {
@@ -300,6 +312,8 @@
   color: var(--sub);
 }
 
+/* Keep the comparison button in place when a total becomes a quote or wraps. */
+.total > div { min-height: max(3lh, calc(clamp(35px, 4.35vw, 45px) * 1.05 + 1lh + 2px)); }
 .total strong {
   color: var(--saving);
   display: block;
@@ -311,6 +325,12 @@
 }
 
 .total .full { font-size: 1.06em; min-height: 48px; padding: 10px clamp(16px, 2.65vw, 28px); }
+
+@container (max-width: 424px) {
+  .total { flex-direction: column; align-items: stretch; }
+  .total .full { width: 100%; }
+}
+
 .directory { padding-bottom: 0; }
 .projectTable { width: 100%; text-align: left; margin-top: 23px; color: var(--sub); }
 .projectTable th, .projectTable td { font-weight: 400; padding: 14px 13px; }
@@ -361,7 +381,7 @@
   .costs { padding-bottom: 34px; }
   .sectionHead { gap: 6px 12px; }
   .sectionHead > :last-child { min-height: 36px; font-size: 14px; }
-  .tabs { justify-content: space-between; margin-top: 14px; gap: 0; }
+  .tabs { --tab-thickness: 3px; justify-content: space-between; margin-top: 14px; gap: 0; }
   .tabs button { font-size: 14px; padding-inline: 5px; gap: 7px; border-bottom-width: 3px; }
   .tabs button svg { width: 19px; height: 19px; }
   .workspace { grid-template-columns: minmax(0, 1fr); margin-top: 23px; gap: 24px; }
@@ -371,7 +391,7 @@
   .stepper, .segment { font-size: 15px; }
   .stepper button { width: 38px; }
   .toggle { margin-top: 23px; }
-  .toggle small { font-size: 14px; }
+  .toggle small { font-size: 14px; min-height: 2lh; }
   .projectTable { margin-top: 12px; }
   .projectTable th, .projectTable td { padding-inline: 6px; }
   .projectName { gap: 10px; font-size: 17px; }

@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from './SiteLink';
 import { ArrowRight, ArrowUpRight, Calendar, ChevronDown, Database, Minus, Plus, Video, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { useTabIndicator } from './motion/useTabIndicator';
 import { localePath, useI18n } from '@/lib/i18n';
 import { evaluateVsCalculator } from '@/lib/vs-calculator';
 import { saveComparisonInputs } from '@/lib/comparison-inputs';
@@ -59,6 +60,7 @@ export function HomeCostCalculator({ examples }: { examples: CostExample[] }) {
   const { lang } = useI18n();
   const zh = lang === 'zh';
   const [index, setIndex] = useState(0);
+  const tabList = useTabIndicator(index);
   const [inputs, setInputs] = useState(() => examples.map(({ value, flags }) => ({ value, flags })));
   const pair = examples[index];
   const { value, flags } = inputs[index];
@@ -87,7 +89,7 @@ export function HomeCostCalculator({ examples }: { examples: CostExample[] }) {
             {zh ? '全部计算器' : 'All calculators'} <ArrowUpRight size={19} aria-hidden />
           </Link>
         </div>
-        <div className={styles.tabs} role="group" aria-label={zh ? '软件分类' : 'Software category'}>
+        <div ref={tabList} className={`bs-tabs ${styles.tabs}`} role="group" aria-label={zh ? '软件分类' : 'Software category'}>
           {examples.map(({ kind }, i) => {
             const { icon: Icon, ...tab } = tabs[kind];
             return (
@@ -141,7 +143,7 @@ export function HomeCostCalculator({ examples }: { examples: CostExample[] }) {
               </div>
               <div className={styles.field} role="group" aria-label={copy.mode}>
                 {copy.mode}
-                <div className={styles.segment}>
+                <div className={styles.segment} data-second={flags[pair.mode]}>
                   {copy.choices.map((name, i) => (
                     <button type="button" key={name} aria-pressed={flags[pair.mode] === !!i}
                       onClick={() => setFlag(pair.mode, !!i)}>{name}</button>
@@ -168,7 +170,7 @@ export function HomeCostCalculator({ examples }: { examples: CostExample[] }) {
                 <span>USD</span>
               </div>
               {costs.map((cost, i) => (
-                <div key={pair.logos[i]} className={styles.line}>
+                <div key={i} className={styles.line}>
                   <div>
                     <img src={`/oss/logos/${pair.logos[i]}.png`} alt="" width={40} height={40} />
                     <span>{pair.names[i]}</span>
@@ -177,7 +179,7 @@ export function HomeCostCalculator({ examples }: { examples: CostExample[] }) {
                     </strong>
                   </div>
                   <div className={styles.track} aria-hidden>
-                    <span style={{ width: cost && max ? (cost / max) * 100 + '%' : '0' }} data-lower={i === lower} />
+                    <span style={{ transform: `scaleX(${cost && max ? cost / max : 0})` }} data-lower={i === lower} />
                   </div>
                 </div>
               ))}

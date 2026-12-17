@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import Link from 'next/link';
+import Link, { DirectoryLink } from './SiteLink';
 import { ArrowDown, ArrowRight, ChevronRight, Factory, GraduationCap, Layers, ShoppingBag, Utensils, type LucideIcon } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -68,12 +68,12 @@ export const OssIndustriesPage: React.FC<CategoriesProps> = ({ industries, categ
                 const Icon = industryIcons[item.id] ?? Layers;
                 return (
                   <li key={item.id}>
-                    <Link href={item.href}>
+                    <DirectoryLink href={item.href}>
                       <Icon size={20} aria-hidden />
                       <span>{item.label}</span>
                       <small>{o.projectCount(item.count)}</small>
                       <ChevronRight size={17} aria-hidden />
-                    </Link>
+                    </DirectoryLink>
                   </li>
                 );
               })}
@@ -102,13 +102,13 @@ export const OssIndustriesPage: React.FC<CategoriesProps> = ({ industries, categ
               <ul className={styles.categories}>
                 {results.map(({ id, label, href, projects }) => (
                   <li key={id}>
-                    <Link href={href}>
+                    <DirectoryLink href={href}>
                       <span className={styles.logos}>
                         {projects.slice(0, 2).map(project => <OssLogo key={project.name} project={project} size={34} />)}
                       </span>
                       <span>{label}<small>{projects.map(project => project.name).join(', ')}</small></span>
                       <ArrowRight size={18} aria-hidden />
-                    </Link>
+                    </DirectoryLink>
                   </li>
                 ))}
               </ul>

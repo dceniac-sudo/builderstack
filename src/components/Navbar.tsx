@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import Link from './SiteLink';
 import { ArrowUpRight, Menu, Rss, X } from 'lucide-react';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { Logo } from '@/components/Logo';
@@ -49,11 +49,19 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
     };
     const desktop = window.matchMedia('(min-width: 900px)');
     const close = () => setOpen(false);
+    const header = menuButton.current?.closest('header');
+    const closeOutside = (event: Event) => {
+      if (event.target instanceof Node && !header?.contains(event.target)) close();
+    };
     desktop.addEventListener('change', close);
     window.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
     return () => {
       desktop.removeEventListener('change', close);
       window.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
     };
   }, [open]);
 
@@ -66,7 +74,8 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
       'aria-current': selected ? 'location' as const : undefined,
       className: cn(
         'flex items-center whitespace-nowrap transition-colors hover:text-[var(--ink)]',
-        selected ? 'font-semibold text-[var(--ink)]' : 'text-[var(--sub)]',
+        selected ? 'text-[var(--ink)]' : 'text-[var(--sub)]',
+        mobile ? selected && 'font-semibold' : 'font-[520]',
         mobile ? 'min-h-12 justify-between' : 'h-full gap-1 border-b-4 pt-1',
         !mobile && (selected ? 'border-[var(--accent)]' : 'border-transparent')
       ),
@@ -76,9 +85,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
       {item.count !== undefined && <span className={mobile ? 'text-sm text-[var(--muted)]' : 'sr-only'}> ({item.count})</span>}
       {about && <ArrowUpRight size={17} aria-hidden />}
     </>;
-    return item.id === 'costs'
-      ? <a key={item.id} {...props}>{content}</a>
-      : <Link key={item.id} {...props}>{content}</Link>;
+    return <Link key={item.id} {...props}>{content}</Link>;
   };
 
   return (
@@ -92,7 +99,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
           {items.slice(0, -1).map((item) => link(item))}
         </nav>
         <div className="flex h-full items-center gap-1 min-[900px]:gap-[clamp(16px,2.4vw,30px)]">
-          <LanguageToggle />
+          <LanguageToggle onOpen={() => setOpen(false)} />
           <div className="hidden h-7 border-l border-[var(--card-border)] min-[900px]:block" />
           <div className="hidden h-full min-[900px]:flex">{link(items[items.length - 1])}</div>
           <button
@@ -106,7 +113,7 @@ export const Navbar: React.FC<NavbarProps> = ({ active }) => {
         </div>
       </div>
       <nav id="mobile-nav-panel" hidden={!open} aria-label={zh ? '移动端导航' : 'Mobile'}
-        className="bs-shell max-h-[calc(100dvh-var(--header-height))] divide-y divide-[var(--line)] overflow-y-auto border-t border-[var(--line)] min-[900px]:hidden">
+        className="bs-shell swap-in absolute inset-x-0 top-full max-h-[calc(100dvh-var(--header-height))] divide-y divide-[var(--line)] overflow-y-auto border-y border-[var(--line)] bg-white shadow-lg min-[900px]:hidden">
         {items.map((item) => link(item, true))}
         <div className="flex gap-6 py-3 text-sm">
           <a href="/rss.xml" className="inline-flex items-center gap-2"><Rss size={16} aria-hidden /> RSS</a>

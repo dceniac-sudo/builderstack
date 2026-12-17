@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link, { DirectoryLink } from './SiteLink';
+import { useTabIndicator } from './motion/useTabIndicator';
 import { useRouter } from 'next/navigation';
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Search } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
@@ -338,6 +339,7 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
   const latestChecked = pairs.map((p) => p.checkedAt).sort().pop() ?? '2026-12-02';
 
   const [activeSpotIdx, setActiveSpotIdx] = useState(0);
+  const tabList = useTabIndicator(activeSpotIdx);
   const [selectedCat, setSelectedCat] = useState<string>('all');
   const [query, setQuery] = useState('');
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -438,7 +440,7 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
               </div>
             </div>
             <div className={`${styles.summary} ${styles.spotlight}`}>
-              <div role="tablist" aria-label={isZh ? '成本示例' : 'Cost examples'} className={styles.spotTabs}>
+              <div ref={tabList} role="tablist" aria-label={isZh ? '成本示例' : 'Cost examples'} className={`bs-tabs ${styles.spotTabs}`}>
                 {SPOTLIGHTS.map((item, idx) => {
                   const selected = idx === activeSpotIdx;
                   return (
@@ -459,7 +461,7 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
                 })}
               </div>
               <div id="spotlight-tabpanel" role="tabpanel" tabIndex={0} aria-labelledby={`spotlight-tab-${activeSpot.slug}`}>
-                <h2 className={styles.spotTitle}>
+                <h2 key={activeSpot.slug} className={`swap-in ${styles.spotTitle}`}>
                   <PairLogos left={leftIcon} right={rightIcon} eager />
                   {activeSpot.title}
                 </h2>
@@ -468,11 +470,11 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
                   const { monthlyUsd, costLabel } = bars[idx];
                   const price = monthlyUsd == null ? costLabel : usd(monthlyUsd) + (isZh ? '/月' : '/mo');
                   return (
-                    <div key={label} className={styles.spotRow}>
+                    <div key={idx} className={styles.spotRow}>
                       <div><span>{label}</span><strong>{price}</strong></div>
                       {maxCost > 0 && monthlyUsd != null && (
                         <div className={styles.track} aria-hidden>
-                          <span data-lower={monthlyUsd < maxCost} style={{ width: (100 * monthlyUsd / maxCost) + '%' }} />
+                          <span data-lower={monthlyUsd < maxCost} style={{ transform: `scaleX(${monthlyUsd / maxCost})` }} />
                         </div>
                       )}
                     </div>
@@ -540,10 +542,10 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
                         if (!(e.target as Element).closest('a,button')) router.push(p.href);
                       }}>
                         <th scope="row">
-                          <Link href={p.href} className={styles.hubName}>
+                          <DirectoryLink href={p.href} className={styles.hubName}>
                             <PairLogos left={v.leftIcon} right={v.rightIcon} />
                             <span>{p.title}<small>{p.categoryLabel} · {p.checkedAt}</small></span>
-                          </Link>
+                          </DirectoryLink>
                         </th>
                         <td className="vs-verdict-cell">
                           <strong>{v.verdictPill[lang]}</strong>
@@ -555,9 +557,9 @@ export const OssVsHubPage: React.FC<OssVsHubPageProps> = ({ pairs }) => {
                           <p>{v.trapNote[lang]} · {v.deltaBadge[lang]}</p>
                         </td>
                         <td className="vs-action-cell">
-                          <Link href={p.href} aria-label={o.compareTag + ' ' + p.title}>
+                          <DirectoryLink href={p.href} aria-label={o.compareTag + ' ' + p.title}>
                             <ArrowRight size={20} aria-hidden />
-                          </Link>
+                          </DirectoryLink>
                         </td>
                       </tr>
                     );

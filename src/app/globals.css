@@ -63,6 +63,9 @@
   --weight-label: 600;
   --space-edge: clamp(20px, 4.06vw, 48px);
   --header-height: 76px;
+  --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --motion-short: 150ms;
+  --motion-slide: 210ms;
   accent-color: var(--accent);
 }
 
@@ -73,6 +76,7 @@
 @layer base {
   html {
     scroll-padding-top: calc(var(--header-height) + 8px);
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -98,6 +102,10 @@
 
   :where(a, button, input, select, summary) {
     -webkit-tap-highlight-color: rgb(255 163 0 / 18%);
+  }
+
+  :where(a, button, summary) {
+    touch-action: manipulation;
   }
 }
 
@@ -311,26 +319,87 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* 折下内容依次浮现；筛选时轻轻换入。静止状态就是最终状态，动画没跑也不会缺内容。 */
-    .rise {
-      animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-    }
-    .swap-in {
-      animation: swap-in 0.22s ease-out backwards;
+    .rise, .swap-in {
+      animation: swap-in var(--motion-short) var(--ease-out);
     }
   }
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
 @keyframes swap-in {
   from {
-    opacity: 0;
-    transform: translateY(4px);
+    opacity: 0.72;
+    transform: translateY(3px);
+  }
+}
+
+/* Preserve the selected border before hydration and in forced-colors mode. */
+.bs-tabs { position: relative; }
+@media (forced-colors: none) {
+  .bs-tabs[data-indicator] { --active-border: transparent; }
+  .bs-tabs[data-indicator]::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    left: 0;
+    top: calc(-1 * var(--tab-thickness, 4px));
+    height: var(--tab-thickness, 4px);
+    width: 1px;
+    background: var(--accent);
+    transform-origin: left;
+    transform: var(--tab-transform);
+  }
+}
+
+.reading-progress { transform-origin: left; transform: scaleX(0); }
+@keyframes read-page { to { transform: scaleX(1); } }
+@supports (animation-timeline: scroll(root block)) {
+  .reading-progress {
+    animation: read-page linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+/* Instant navigations never flash a loading state. */
+.route-pending {
+  pointer-events: none;
+  position: fixed;
+  z-index: 60;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
+  opacity: 0;
+  animation: show-pending 1ms 110ms forwards;
+}
+@keyframes show-pending { to { opacity: 1; } }
+@keyframes pending-route {
+  from { transform: scaleX(0.08); opacity: 1; }
+  to { transform: scaleX(0.92); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-scroll-behavior="smooth"] { scroll-behavior: smooth; }
+  .route-pending { animation: pending-route 2s var(--ease-out) 110ms forwards; }
+  .bs-tabs[data-indicator]::after, .bar-fill {
+    transition: transform var(--motion-slide) var(--ease-out);
+  }
+  :is(button:enabled, a.bs-button, a.bs-link, header a[href], summary):not([aria-disabled="true"]) {
+    transition-property: scale, color, background-color, border-color, text-decoration-color, box-shadow;
+    transition-timing-function: var(--ease-out);
+    transition-duration: var(--motion-short);
+  }
+  :is(button:enabled, a.bs-button, a.bs-link, header a[href]):not([aria-disabled="true"], [role="switch"]):active {
+    scale: 0.975;
+    transition-duration: 55ms;
+  }
+  summary svg { transition: transform var(--motion-short) var(--ease-out); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    scroll-behavior: auto !important;
   }
 }
 

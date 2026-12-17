@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from './SiteLink';
 import { ArrowDown, ArrowRight, ChevronRight, Columns2, List } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { Button } from './ui/button';
