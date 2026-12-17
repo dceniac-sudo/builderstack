@@ -1,21 +1,26 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { ExternalLink } from 'lucide-react';
+import {
+  ArrowDown, ArrowRight, BookOpen, Columns2, ExternalLink, Handshake, Layers, ListChecks,
+  Mail, MessageSquare, Scale,
+} from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Dot, OssCta } from '@/components/OssParts';
 import { ReadingProgressBar } from '@/components/motion/MotionPrimitives';
-import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from '@/components/ui/table';
+import { Button } from './ui/button';
+import { LibraryIntro } from './LibraryLayout';
+import { ReviewNav } from './ReviewLayout';
+import styles from './Library.module.css';
+import review from './Review.module.css';
+import reading from './Reading.module.css';
 import { localePath, SPONSOR_EMAIL, useI18n, X_HANDLE, type Language } from '@/lib/i18n';
 import { OFFICIAL_CHANNELS, ORG_ID, pageGraph, SITE_URL, webPageNode } from '@/lib/schema';
 import type { OssVerdict } from '@/types/oss';
-import { cn } from '@/lib/utils';
 
-const SPEC_UPDATED = '2026-12-14';
+const SPEC_UPDATED = '2026-12-17';
 
 export interface AboutCounts {
   projects: number;
@@ -59,13 +64,9 @@ interface ProofExample {
 
 interface AboutCopy {
   crumb: string;
-  kicker: string;
   h1: string;
   abstract: string;
-  railMeta: { doc: string; updated: string; status: string };
-  railNavTitle: string;
-  quickCardTitle: string;
-  sections: { id: string; nav: string; tag: string; heading: string }[];
+  sections: { id: string; nav: string; heading: string }[];
   sec1Intro: string;
   sec1Cols: [string, string, string];
   sec1Rows: ComparisonRow[];
@@ -88,44 +89,14 @@ interface AboutCopy {
 
 const EN_COPY: AboutCopy = {
   crumb: 'Methodology & Disclosure',
-  kicker: 'Technical Specification · Verification & Commercial Disclosure',
   h1: 'How BuilderStack Audits Software & Discloses Revenue',
-  abstract:
-    'BuilderStack (dceniac.com) is an independent open-source software audit directory operated under a strict primary-source specification. Every verdict across our {projects} evaluated projects, {guides} flagship guides and {vs} head-to-head TCO calculators is grounded in repository files and official docs—never vendor marketing copy—and any commercial link stays isolated from editorial ratings.',
-  railMeta: { doc: 'EDITORIAL-SPEC', updated: SPEC_UPDATED, status: 'NORMATIVE' },
-  railNavTitle: 'Specification',
-  quickCardTitle: 'Entity Quick-Card',
+  abstract: 'We check licenses, commit history, deployment instructions and pricing against original sources. We disclose commercial relationships and keep them separate from our recommendations.',
   sections: [
-    {
-      id: 'sec-01',
-      nav: '§01 Mandate',
-      tag: '§01 / MANDATE',
-      heading: 'Primary-Source Standard vs. Generic Directories',
-    },
-    {
-      id: 'sec-02',
-      nav: '§02 Five Primary Checks',
-      tag: '§02 / VERIFICATION PROTOCOL',
-      heading: 'Five Primary Checks Per Project',
-    },
-    {
-      id: 'sec-03',
-      nav: '§03 Verdict & AI Boundary',
-      tag: '§03 / PROVENANCE & AI BOUNDARY',
-      heading: 'Four-State Verdicts, Hands-On Proof & AI Boundary',
-    },
-    {
-      id: 'sec-04',
-      nav: '§04 Affiliate Firewall',
-      tag: '§04 / COMMERCIAL FIREWALL',
-      heading: 'Affiliate Disclosure & Published Independence Proof',
-    },
-    {
-      id: 'sec-05',
-      nav: '§05 Corrections & Entity',
-      tag: '§05 / GOVERNANCE & ENTITY',
-      heading: 'Corrections SLA & Official Verified Channels',
-    },
+    { id: 'sec-01', nav: 'Sources', heading: 'What we verify at the source' },
+    { id: 'sec-02', nav: 'Five checks', heading: 'Five checks for every project' },
+    { id: 'sec-03', nav: 'Verdicts', heading: 'How to read our verdicts' },
+    { id: 'sec-04', nav: 'Revenue', heading: 'How BuilderStack earns revenue' },
+    { id: 'sec-05', nav: 'Corrections', heading: 'Report an error and find our official channels' },
   ],
   sec1Intro:
     'Small-team operators evaluating open-source business tools face hidden traps: source-available repos marketed as "free", multi-container RAM floors omitted from quickstarts, and SSO walls gated to Enterprise plans. The baseline below defines how BuilderStack differs from generic software directories.',
@@ -215,7 +186,7 @@ const EN_COPY: AboutCopy = {
       meaning: 'Upstream documentation is missing or ambiguous at audit time; BuilderStack leaves the field marked Unverified rather than guessing.',
     },
   ],
-  sec3BoxTitle: 'Who / How / Why Governance & AI Boundary',
+  sec3BoxTitle: 'Editorial responsibility and the role of AI',
   sec3Rules: [
     {
       label: 'Who (Publication Entity)',
@@ -236,7 +207,7 @@ const EN_COPY: AboutCopy = {
   ],
   sec4Intro:
     'BuilderStack keeps all technical evaluations and cost calculators free without intrusive tracking ads. As of December 5, 2026 no paid or affiliate link is live on the site; any future revenue may only come from the two transparent channels below, walled off from editorial ratings.',
-  sec4FirewallTitle: 'Revenue Channels & Editorial Firewall',
+  sec4FirewallTitle: 'How we keep editorial decisions independent',
   sec4FirewallPoints: [
     {
       label: 'Managed-Cloud Partner Programs (none live today)',
@@ -261,7 +232,7 @@ const EN_COPY: AboutCopy = {
       verdict: 'caution',
       verdictLabel: 'Caution',
       publishedCaveat:
-        'Flags Sustainable Use License limits prohibiting multi-tenant SaaS embedding or external user credentials without a commercial license, plus €667/mo Business tier jumps.',
+        'Clients may connect accounts to agency-managed workflows. Letting clients configure those workflows requires a commercial license.',
     },
     {
       project: 'Chatwoot',
@@ -270,7 +241,7 @@ const EN_COPY: AboutCopy = {
       verdict: 'caution',
       verdictLabel: 'Caution',
       publishedCaveat:
-        'Highlights the proprietary enterprise/ directory boundary, $19–$99/agent self-hosted Enterprise tiers, and 4 GB RAM Sidekiq + Postgres minimum.',
+        'Covers the proprietary enterprise/ directory and self-hosted plans per agent per month. Premium Support costs $19 and Enterprise costs $99.',
     },
     {
       project: 'Cal.com',
@@ -291,44 +262,14 @@ const EN_COPY: AboutCopy = {
 
 const ZH_COPY: AboutCopy = {
   crumb: '核验口径与商业披露',
-  kicker: '技术编辑规范 · 一手核验口径与商业披露',
   h1: 'BuilderStack 如何核验开源软件与披露商业关系',
-  abstract:
-    'BuilderStack（dceniac.com）是由独立工程编辑实体维护的开源商业软件核验目录。全站 {projects} 个已核验项目、{guides} 篇旗舰指南与 {vs} 组开源与商业云算账台均直接对照仓库许可证原文、提交记录与官方部署文档撰写——拒绝搬运厂商宣传页，任何商业链接都与内容裁决物理隔离。',
-  railMeta: { doc: 'EDITORIAL-SPEC', updated: SPEC_UPDATED, status: '现行规范' },
-  railNavTitle: '规范目录',
-  quickCardTitle: '发布主体联络',
+  abstract: '我们对照许可证原文、代码提交记录、部署文档和官方价格表核验项目。商业合作会单独披露，不参与选型判断。',
   sections: [
-    {
-      id: 'sec-01',
-      nav: '§01 核验定位',
-      tag: '§01 / 核验定位',
-      heading: '一手仓库核验标准对比普通软件目录',
-    },
-    {
-      id: 'sec-02',
-      nav: '§02 五项核查协议',
-      tag: '§02 / 核验协议',
-      heading: '每个项目的五项一手核查',
-    },
-    {
-      id: 'sec-03',
-      nav: '§03 裁决与 AI 边界',
-      tag: '§03 / 实测溯源与 AI 边界',
-      heading: '四态裁决、实测徽标与 AI 辅助边界',
-    },
-    {
-      id: 'sec-04',
-      nav: '§04 返佣防火墙与实证',
-      tag: '§04 / 商业利益防火墙',
-      heading: '官方返佣披露与站内独立实证',
-    },
-    {
-      id: 'sec-05',
-      nav: '§05 纠错与官方阵地',
-      tag: '§05 / 纠错与认证实体',
-      heading: '48 小时纠错机制与官方认证渠道',
-    },
+    { id: 'sec-01', nav: '信息来源', heading: '我们如何核对一手资料' },
+    { id: 'sec-02', nav: '五项核查', heading: '每个项目都核查哪五项' },
+    { id: 'sec-03', nav: '判断标准', heading: '如何读懂核验结论' },
+    { id: 'sec-04', nav: '收入披露', heading: 'BuilderStack 的收入来源与编辑独立性' },
+    { id: 'sec-05', nav: '纠错', heading: '反馈错误与核对官方渠道' },
   ],
   sec1Intro:
     '小团队在选用开源系统时常踩中隐形坑：标榜免费开源却在企业目录闭源、快速开始不提内存底线、或把团队与单点登录锁进高价企业版。下表界定了本站与普通软件榜单的核心差异。',
@@ -418,7 +359,7 @@ const ZH_COPY: AboutCopy = {
       meaning: '官方公开文档表述缺失或未给出明确数字时直接保留虚线待核对标记，绝不靠猜补全。',
     },
   ],
-  sec3BoxTitle: 'Who / How / Why 透明度与 AI 辅助边界',
+  sec3BoxTitle: '谁负责核验，AI 参与哪些工作',
   sec3Rules: [
     {
       label: 'Who（发布主体）',
@@ -439,7 +380,7 @@ const ZH_COPY: AboutCopy = {
   ],
   sec4Intro:
     '为保证所有项目核验与成本试算器免费开放且不植入广告追踪脚本，截至 2026 年 12 月 5 日站内没有任何付费或返佣链接在线；未来如有营收，只会来自以下两类透明渠道，并与内容判断彻底隔离。',
-  sec4FirewallTitle: '营收渠道与编辑独立防火墙',
+  sec4FirewallTitle: '如何保持编辑独立',
   sec4FirewallPoints: [
     {
       label: '官方托管 Cloud 合作计划（目前未上线）',
@@ -464,7 +405,7 @@ const ZH_COPY: AboutCopy = {
       verdict: 'caution',
       verdictLabel: '有条件',
       publishedCaveat:
-        '首页与对比台均明确标黄提醒 Sustainable Use License 禁止面向外部客户的多租户 SaaS 嵌入，以及 Business 档 €667/月的价格断层。',
+        '客户可以把自己的账号接入服务商管理的工作流。允许客户自行配置工作流时，服务商需要商业许可。',
     },
     {
       project: 'Chatwoot',
@@ -473,7 +414,7 @@ const ZH_COPY: AboutCopy = {
       verdict: 'caution',
       verdictLabel: '有条件',
       publishedCaveat:
-        '明确指出 enterprise/ 目录属于商业专有代码、自建企业版需按坐席支付 $19–$99/人/月，以及 Sidekiq + Postgres 至少需 4 GB 内存。',
+        '明确指出 enterprise/ 目录属于商业专有代码。自建版按每个坐席每月计费，Premium Support 为 19 美元，Enterprise 为 99 美元。',
     },
     {
       project: 'Cal.com',
@@ -491,34 +432,47 @@ const ZH_COPY: AboutCopy = {
   sec5Cols: ['平台', '定位与用途', '官方认证地址'],
 };
 
+const sectionIcons = [BookOpen, ListChecks, Scale, Handshake, MessageSquare];
+
+function EvidenceTable({ heading, columns, children }: { heading: string; columns: string[]; children: React.ReactNode }) {
+  return (
+    <div className={`${styles.tableFrame} ${reading.evidenceTable}`}>
+      <table aria-labelledby={heading}>
+        <thead>
+          <tr>{columns.map(column => <th key={column} scope="col">{column}</th>)}</tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+function Notes({ title, items }: { title: string; items: { label: string; text: string }[] }) {
+  return (
+    <div className={reading.notes}>
+      <h3>{title}</h3>
+      <dl>
+        {items.map(item => (
+          <div key={item.label}>
+            <dt>{item.label}</dt>
+            <dd>{item.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 export const AboutPage: React.FC<AboutPageProps> = ({ pageTitle, pageDescription, counts }) => {
   const { lang, t } = useI18n();
   const o = t.oss;
   const copy = lang === 'zh' ? ZH_COPY : EN_COPY;
-  const abstractText = copy.abstract
-    .replace('{projects}', String(counts.projects))
-    .replace('{guides}', String(counts.guides))
-    .replace('{vs}', String(counts.vs));
-  const [activeId, setActiveId] = useState<string>('sec-01');
-
-  useEffect(() => {
-    const ids = copy.sections.map((s) => s.id);
-    const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el));
-    if (!('IntersectionObserver' in window) || els.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting);
-        if (visible.length === 0) return;
-        visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        setActiveId(visible[0].target.id);
-      },
-      { rootMargin: '-14% 0px -64% 0px', threshold: [0, 0.25, 0.5] }
-    );
-
-    els.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [copy.sections]);
+  const zh = lang === 'zh';
+  const coverage = [
+    { href: '/oss/', icon: Layers, label: zh ? '开源项目' : 'Projects', count: counts.projects },
+    { href: '/oss/vs/', icon: Columns2, label: t.nav.comparisons, count: counts.vs },
+    { href: '/guides/', icon: BookOpen, label: t.nav.guides, count: counts.guides },
+  ];
 
   const jsonLd = pageGraph([
     {
@@ -550,321 +504,127 @@ export const AboutPage: React.FC<AboutPageProps> = ({ pageTitle, pageDescription
       <ReadingProgressBar />
       <Navbar active="about" />
 
-      <main id="main-content" className="mx-auto w-full max-w-[1060px] flex-1 px-5 pb-12 pt-10 sm:px-10 sm:pt-14">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
-          {/* Left Sticky Rail */}
-          <aside className="space-y-4 lg:sticky lg:top-24" aria-label={copy.railNavTitle}>
-            <div className="rounded-lg border border-[var(--line)] bg-[var(--wash)] px-3.5 py-3 font-mono text-[11.5px]">
-              <div className="flex items-center justify-between gap-2 py-0.5">
-                <span className="text-[#6F6F6A]">DOC</span>
-                <span className="font-medium text-[var(--ink)]">{copy.railMeta.doc}</span>
-              </div>
-              <div className="flex items-center justify-between gap-2 py-0.5">
-                <span className="text-[#6F6F6A]">UPDATED</span>
-                <span className="font-medium text-[var(--ink)]">{copy.railMeta.updated}</span>
-              </div>
-              <div className="flex items-center justify-between gap-2 py-0.5">
-                <span className="text-[#6F6F6A]">STATUS</span>
-                <span className="font-medium text-[var(--ink)]">{copy.railMeta.status}</span>
-              </div>
-            </div>
+      <main id="main-content" className={`${review.page} ${reading.page}`}>
+        <LibraryIntro current={copy.crumb} title={copy.h1} description={copy.abstract} updated={SPEC_UPDATED}
+          aside={<>
+            <h2>{zh ? '核验范围' : 'What we cover'}</h2>
+            <ul className={styles.rows}>
+              {coverage.map(({ href, label, count, icon: Icon }) => (
+                <li key={href}>
+                  <Link href={localePath(lang, href)}>
+                    <Icon size={20} aria-hidden />
+                    <span>{label}</span>
+                    <strong>{count}</strong>
+                    <ArrowRight size={17} aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>}>
+          <div className={review.actions}>
+            <Button asChild size="lg">
+              <a href="#sec-02"><ListChecks size={18} aria-hidden />
+                {zh ? '查看五项核查' : 'See our five checks'} <ArrowDown size={17} aria-hidden />
+              </a>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <a href="#sec-05">{zh ? '反馈错误' : 'Report an error'} <ArrowDown size={17} aria-hidden /></a>
+            </Button>
+          </div>
+        </LibraryIntro>
+        <ReviewNav links={copy.sections.map(({ id, nav }, i) => ({ id, label: nav, icon: sectionIcons[i] }))} />
+        <article className={`bs-shell ${reading.article}`}>
+          <section id="sec-01">
+            <h2 id="sec-01-heading">{copy.sections[0].heading}</h2>
+            <p>{copy.sec1Intro}</p>
+            <EvidenceTable columns={copy.sec1Cols} heading="sec-01-heading">
+              {copy.sec1Rows.map(row => (
+                <tr key={row.dimension}>
+                  <th scope="row">{row.dimension}</th>
+                  <td data-label={copy.sec1Cols[1]}>{row.generic}</td>
+                  <td data-label={copy.sec1Cols[2]} className={reading.evidence}>{row.builderstack}</td>
+                </tr>
+              ))}
+            </EvidenceTable>
+          </section>
 
-            <nav
-              aria-label={copy.railNavTitle}
-              className="max-lg:flex max-lg:flex-wrap max-lg:gap-1.5 max-lg:border-y max-lg:border-[var(--line)] max-lg:py-3 lg:flex lg:flex-col lg:border-l lg:border-[var(--line)]"
-            >
-              <span className="hidden px-3.5 pb-1.5 font-mono text-[11px] uppercase tracking-wider text-[#6F6F6A] lg:block">
-                {copy.railNavTitle}
-              </span>
-              {copy.sections.map((sec) => {
-                const isActive = activeId === sec.id;
-                return (
-                  <a
-                    key={sec.id}
-                    href={`#${sec.id}`}
-                    aria-current={isActive ? 'location' : undefined}
-                    onClick={() => setActiveId(sec.id)}
-                    className={cn(
-                      'text-[13px] transition-colors max-lg:rounded-md max-lg:border max-lg:px-2.5 max-lg:py-1 lg:-ml-px lg:border-l-2 lg:px-3.5 lg:py-1.5',
-                      isActive
-                        ? 'max-lg:border-[var(--ink)] max-lg:bg-[var(--ink)] max-lg:text-white lg:border-[var(--ink)] lg:font-semibold lg:text-[var(--ink)]'
-                        : 'border-transparent text-[var(--sub)] hover:text-[var(--ink)] max-lg:border-[var(--line)]'
-                    )}
-                  >
-                    {sec.nav}
-                  </a>
-                );
-              })}
-            </nav>
+          <section id="sec-02">
+            <h2>{copy.sections[1].heading}</h2>
+            <p>{copy.sec2Intro}</p>
+            <ol className={reading.checks}>
+              {copy.sec2Checks.map(chk => (
+                <li key={chk.code}>
+                  <span>{chk.code.slice(-2)}</span>
+                  <h3>{chk.title}</h3>
+                  <p>{chk.description}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
 
-            <div className="rounded-lg border border-[var(--line)] bg-white px-3.5 py-3 text-[12.5px]">
-              <div className="font-mono text-[10.5px] uppercase tracking-wider text-[#6F6F6A]">
-                {copy.quickCardTitle}
-              </div>
-              <div className="mt-2 space-y-1.5">
-                <a
-                  href={`mailto:${SPONSOR_EMAIL}`}
-                  className="block truncate font-mono text-[12px] text-[var(--ink)] underline decoration-[#CFCFCA] underline-offset-[3px] hover:decoration-[var(--ink)]"
-                >
-                  {SPONSOR_EMAIL}
-                </a>
-                <a
-                  href={`https://x.com/${X_HANDLE}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-[12px] text-[var(--sub)] hover:text-[var(--ink)]"
-                >
-                  <span>X @{X_HANDLE}</span>
-                  <ExternalLink aria-hidden="true" className="h-3 w-3 opacity-70" />
-                </a>
-              </div>
-            </div>
-          </aside>
-
-          {/* Right Specification Column */}
-          <article className="min-w-0 space-y-11">
-            <header className="border-b border-[var(--line)] pb-7">
-              <nav
-                aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'}
-                className="mb-3 text-sm text-[var(--sub)]"
-              >
-                <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
-                  {o.crumb}
-                </Link>
-                {' / '}
-                <span aria-current="page">{copy.crumb}</span>
-              </nav>
-              <p className="font-mono text-[11.5px] uppercase tracking-wider text-[#6F6F6A]">{copy.kicker}</p>
-              <h1 className="mt-2 text-[clamp(26px,3.8vw,38px)] font-semibold leading-[1.16] tracking-[-0.02em] text-[var(--ink)]">
-                {copy.h1}
-              </h1>
-              <p className="mt-3.5 text-[16px] leading-[1.65] text-[var(--sub)]">{abstractText}</p>
-            </header>
-
-            {/* §01 Mandate */}
-            <section id="sec-01" className="scroll-mt-24 space-y-4">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#6F6F6A]">
-                {copy.sections[0].tag}
-              </div>
-              <h2 id="sec-01-heading" className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                {copy.sections[0].heading}
-              </h2>
-              <p className="text-[15px] leading-[1.65] text-[var(--sub)]">{copy.sec1Intro}</p>
-              <Card className="overflow-hidden">
-                <Table regionLabelledBy="sec-01-heading" caption={copy.sections[0].heading}>
-                  <TableHeader className="bg-[var(--wash)]">
-                    <TableRow className="hover:bg-[var(--wash)]">
-                      {copy.sec1Cols.map((col) => (
-                        <TableHead key={col} className="whitespace-nowrap font-semibold text-[var(--ink)]">
-                          {col}
-                        </TableHead>
-                      ))}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {copy.sec1Rows.map((row) => (
-                      <TableRow key={row.dimension}>
-                        <TableRowHead className="whitespace-nowrap font-mono text-[12px] font-medium text-[var(--ink)]">
-                          {row.dimension}
-                        </TableRowHead>
-                        <TableCell className="text-[13.5px] text-[var(--sub)]">{row.generic}</TableCell>
-                        <TableCell className="bg-[var(--wash)]/60 text-[13.5px] text-[var(--ink)]">
-                          {row.builderstack}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </Card>
-            </section>
-
-            {/* §02 Five Primary Checks */}
-            <section id="sec-02" className="scroll-mt-24 space-y-4 border-t border-[var(--line)] pt-9">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#6F6F6A]">
-                {copy.sections[1].tag}
-              </div>
-              <h2 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                {copy.sections[1].heading}
-              </h2>
-              <p className="text-[15px] leading-[1.65] text-[var(--sub)]">{copy.sec2Intro}</p>
-              <Card className="overflow-hidden">
-                <ol className="divide-y divide-[var(--line)]">
-                  {copy.sec2Checks.map((chk) => (
-                    <li
-                      key={chk.code}
-                      className="grid grid-cols-1 gap-2 px-5 py-4 sm:grid-cols-[72px_minmax(0,1fr)] sm:gap-4"
-                    >
-                      <span className="font-mono text-[12px] font-semibold text-[var(--ink)] sm:pt-0.5">
-                        {chk.code}
-                      </span>
-                      <div>
-                        <h3 className="text-[15px] font-semibold text-[var(--ink)]">{chk.title}</h3>
-                        <p className="mt-1 text-[13.8px] leading-[1.6] text-[var(--sub)]">{chk.description}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </Card>
-            </section>
-
-            {/* §03 Verdict, Hands-On & AI Boundary */}
-            <section id="sec-03" className="scroll-mt-24 space-y-4 border-t border-[var(--line)] pt-9">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#6F6F6A]">
-                {copy.sections[2].tag}
-              </div>
-              <h2 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                {copy.sections[2].heading}
-              </h2>
-              <p className="text-[15px] leading-[1.65] text-[var(--sub)]">{copy.sec3Intro}</p>
-
-              <div className="divide-y divide-[var(--line)] rounded-lg border border-[var(--line)] bg-[var(--wash)]">
-                {copy.sec3Verdicts.map((v) => (
-                  <div
-                    key={v.verdict}
-                    className="grid grid-cols-1 gap-1.5 px-4 py-3.5 sm:grid-cols-[185px_minmax(0,1fr)] sm:items-start sm:gap-4"
-                  >
-                    <span className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[var(--ink)]">
-                      <Dot verdict={v.verdict} />
-                      <span>{v.label}</span>
-                    </span>
-                    <span className="text-[13.5px] text-[var(--sub)]">{v.meaning}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="rounded-lg border border-[var(--line)] bg-[var(--wash)] p-5">
-                <div className="font-mono text-[11px] uppercase tracking-wider text-[#6F6F6A]">
-                  {copy.sec3BoxTitle}
+          <section id="sec-03">
+            <h2>{copy.sections[2].heading}</h2>
+            <p>{copy.sec3Intro}</p>
+            <dl className={reading.rules}>
+              {copy.sec3Verdicts.map(v => (
+                <div key={v.verdict}>
+                  <dt><Dot verdict={v.verdict} />{v.label}</dt>
+                  <dd>{v.meaning}</dd>
                 </div>
-                <ul className="mt-3 space-y-2.5 text-[14px] leading-[1.65] text-[var(--sub)]">
-                  {copy.sec3Rules.map((rule) => (
-                    <li key={rule.label}>
-                      <strong className="font-semibold text-[var(--ink)]">{rule.label}: </strong>
-                      <span>{rule.text}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
+              ))}
+            </dl>
+            <Notes title={copy.sec3BoxTitle} items={copy.sec3Rules} />
+          </section>
 
-            {/* §04 Affiliate Firewall & Published Proof */}
-            <section id="sec-04" className="scroll-mt-24 space-y-4 border-t border-[var(--line)] pt-9">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#6F6F6A]">
-                {copy.sections[3].tag}
-              </div>
-              <h2 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                {copy.sections[3].heading}
-              </h2>
-              <p className="text-[15px] leading-[1.65] text-[var(--sub)]">{copy.sec4Intro}</p>
+          <section id="sec-04">
+            <h2>{copy.sections[3].heading}</h2>
+            <p>{copy.sec4Intro}</p>
+            <Notes title={copy.sec4FirewallTitle} items={copy.sec4FirewallPoints} />
+            <h3 id="sec-04-proof-heading" className={reading.proof}>{copy.sec4ProofTitle}</h3>
+            <EvidenceTable columns={copy.sec4ProofCols} heading="sec-04-proof-heading">
+              {copy.sec4ProofRows.map(row => (
+                <tr key={row.project}>
+                  <th scope="row">
+                    <Link className="bs-link" href={localePath(lang, row.href)}>{row.project}<ArrowRight size={15} aria-hidden /></Link>
+                  </th>
+                  <td data-label={copy.sec4ProofCols[1]}>{row.partnerStatus}</td>
+                  <td data-label={copy.sec4ProofCols[2]}>
+                    <span className={reading.verdict}><Dot verdict={row.verdict} />{row.verdictLabel}</span>
+                  </td>
+                  <td data-label={copy.sec4ProofCols[3]}>{row.publishedCaveat}</td>
+                </tr>
+              ))}
+            </EvidenceTable>
+          </section>
 
-              <div className="rounded-lg border border-[var(--line)] bg-[var(--wash)] p-5">
-                <div className="font-mono text-[11px] uppercase tracking-wider text-[#6F6F6A]">
-                  {copy.sec4FirewallTitle}
-                </div>
-                <ul className="mt-3 space-y-2.5 text-[14px] leading-[1.65] text-[var(--sub)]">
-                  {copy.sec4FirewallPoints.map((pt) => (
-                    <li key={pt.label}>
-                      <strong className="font-semibold text-[var(--ink)]">{pt.label}: </strong>
-                      <span>{pt.text}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="pt-2">
-                <h3 id="sec-04-proof-heading" className="mb-3 text-[16px] font-semibold text-[var(--ink)]">
-                  {copy.sec4ProofTitle}
-                </h3>
-                <Card className="overflow-hidden">
-                  <Table regionLabelledBy="sec-04-proof-heading" caption={copy.sec4ProofTitle}>
-                    <TableHeader className="bg-[var(--wash)]">
-                      <TableRow className="hover:bg-[var(--wash)]">
-                        {copy.sec4ProofCols.map((col) => (
-                          <TableHead key={col} className="whitespace-nowrap font-semibold text-[var(--ink)]">
-                            {col}
-                          </TableHead>
-                        ))}
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {copy.sec4ProofRows.map((row) => (
-                        <TableRow key={row.project}>
-                          <TableRowHead className="whitespace-nowrap font-semibold">
-                            <Link
-                              href={localePath(lang, row.href)}
-                              className="text-[var(--ink)] underline decoration-[#CFCFCA] underline-offset-[3px] hover:decoration-[var(--ink)]"
-                            >
-                              {row.project}
-                            </Link>
-                          </TableRowHead>
-                          <TableCell className="text-[13px] text-[var(--sub)]">{row.partnerStatus}</TableCell>
-                          <TableCell className="whitespace-nowrap">
-                            <Badge variant={row.verdict === 'caution' ? 'warn' : 'good'}>
-                              <Dot verdict={row.verdict} />
-                              <span>{row.verdictLabel}</span>
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-[13.5px] text-[var(--ink)]">{row.publishedCaveat}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </Card>
-              </div>
-            </section>
-
-            {/* §05 Corrections & Official Channels */}
-            <section id="sec-05" className="scroll-mt-24 space-y-4 border-t border-[var(--line)] pt-9">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#6F6F6A]">
-                {copy.sections[4].tag}
-              </div>
-              <h2 id="sec-05-heading" className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                {copy.sections[4].heading}
-              </h2>
-              <p className="text-[15px] leading-[1.65] text-[var(--sub)]">{copy.sec5Intro}</p>
-              <p className="text-[14.5px] leading-[1.6] text-[var(--sub)]">{copy.sec5ChannelsIntro}</p>
-
-              <Card className="overflow-hidden">
-                <Table regionLabelledBy="sec-05-heading" caption={copy.sections[4].heading}>
-                  <TableHeader className="bg-[var(--wash)]">
-                    <TableRow className="hover:bg-[var(--wash)]">
-                      {copy.sec5Cols.map((col) => (
-                        <TableHead key={col} className="whitespace-nowrap font-semibold text-[var(--ink)]">
-                          {col}
-                        </TableHead>
-                      ))}
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {OFFICIAL_CHANNELS.map((ch) => (
-                      <TableRow key={ch.url}>
-                        <TableRowHead className="whitespace-nowrap font-mono text-[12.5px] font-medium text-[var(--ink)]">
-                          {lang === 'zh' ? ch.platformZh : ch.platform}
-                        </TableRowHead>
-                        <TableCell className="text-[13.5px] text-[var(--sub)]">
-                          {lang === 'zh' ? ch.roleZh : ch.roleEn}
-                        </TableCell>
-                        <TableCell className="text-[13px]">
-                          <a
-                            href={ch.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 break-all font-mono text-[12px] text-[var(--ink)] underline decoration-[#CFCFCA] underline-offset-[3px] hover:decoration-[var(--ink)]"
-                          >
-                            <span>{ch.url}</span>
-                            <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0 opacity-70" />
-                          </a>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </Card>
-            </section>
-          </article>
-        </div>
-
-        <OssCta />
+          <section id="sec-05">
+            <h2 id="sec-05-heading">{copy.sections[4].heading}</h2>
+            <p>{copy.sec5Intro}</p>
+            <div className={reading.contact}>
+              <Button asChild size="lg">
+                <a href={`mailto:${SPONSOR_EMAIL}`}><Mail size={18} aria-hidden />{SPONSOR_EMAIL}</a>
+              </Button>
+              <a className="bs-link" href={`https://x.com/${X_HANDLE}`} target="_blank" rel="noopener noreferrer">
+                X @{X_HANDLE}<ExternalLink size={15} aria-hidden />
+              </a>
+            </div>
+            <p>{copy.sec5ChannelsIntro}</p>
+            <EvidenceTable columns={copy.sec5Cols} heading="sec-05-heading">
+              {OFFICIAL_CHANNELS.map(ch => (
+                <tr key={ch.url}>
+                  <th scope="row">{zh ? ch.platformZh : ch.platform}</th>
+                  <td data-label={copy.sec5Cols[1]}>{zh ? ch.roleZh : ch.roleEn}</td>
+                  <td data-label={copy.sec5Cols[2]}>
+                    <a className={reading.channel} href={ch.url} target="_blank" rel="noopener noreferrer">
+                      {ch.url} <ExternalLink size={14} aria-hidden />
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </EvidenceTable>
+          </section>
+          <OssCta />
+        </article>
       </main>
 
       <SiteFooter />

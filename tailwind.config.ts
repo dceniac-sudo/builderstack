@@ -17,6 +17,10 @@ const config: Config = {
           emerald: '#10b981',
         },
       },
+      fontWeight: {
+        semibold: 'var(--weight-label)',
+        bold: 'var(--weight-heading)',
+      },
       fontFamily: {
         mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
         sans: ['var(--font-sans)', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],

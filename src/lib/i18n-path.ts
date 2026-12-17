@@ -8,3 +8,13 @@ export function localePath(lang: Language, path: string) {
   const clean = path.startsWith('/') ? path : '/' + path;
   return lang === 'zh' ? '/zh' + clean : clean;
 }
+
+export function translatedLocation(lang: Language, pathname: string, search = '', hash = '') {
+  const path = pathname.replace(/^\/zh(?=\/|$)/, '').replace(/\/?$/, '/');
+  // The English pricing notes and two English-only calculators have a Chinese cost summary.
+  const useCost = lang === 'zh' && (
+    (hash === '#pricing' && /^\/oss\/[^/]+\/$/.test(path)) ||
+    (hash === '#calculator' && /^\/oss\/(chatwoot|jupyterhub)\/$/.test(path))
+  );
+  return localePath(lang, path) + search + (useCost ? '#fact-cost' : hash);
+}

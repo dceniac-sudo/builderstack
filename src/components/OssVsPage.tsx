@@ -2,33 +2,27 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
-  AlertTriangle,
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  ChevronDown,
-  Copy,
-  GitBranch,
-  ShieldAlert,
-  SlidersHorizontal,
+  AlertTriangle, ArrowDown, ArrowRight, ArrowUpRight, Calculator, Check, ChevronDown, CircleHelp,
+  Columns2, Copy, ListChecks, ShieldAlert,
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Dot, OssCta } from '@/components/OssParts';
 import { LicenseWatchSubscribe } from '@/components/LicenseWatchSubscribe';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ReviewNav, ReviewTrail } from './ReviewLayout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import styles from './Review.module.css';
 import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from '@/components/ui/table';
-import { AnimatedBar, FadeUp, ReadingProgressBar, SourceCitationPill } from '@/components/motion/MotionPrimitives';
+import { ReadingProgressBar, SourceCitationPill } from '@/components/motion/MotionPrimitives';
 import { evaluateVsCalculator, retoolBuilders, type RetoolOptions } from '@/lib/vs-calculator';
+import { takeComparisonInputs } from '@/lib/comparison-inputs';
 import { RetoolControls, RetoolEligibility } from '@/components/RetoolControls';
+import { ComparisonPrices, CrawlOutput } from '@/components/ComparisonPrices';
 import type {
   AuditGroup,
   VsComparisonSummary,
@@ -37,7 +31,11 @@ import type {
 } from '@/data/oss-vs';
 import { localePath, useI18n, type Language } from '@/lib/i18n';
 import { pageGraph, SITE_URL, webPageNode } from '@/lib/schema';
-import { cn } from '@/lib/utils';
+function ProductMark({ side }: { side: VsSideView }) {
+  return side.logo
+    ? <img className={styles.mark} src={side.logo} alt="" width={42} height={42} />
+    : <span aria-hidden className={styles.mark}>{side.monogram}</span>;
+}
 
 interface OssVsPageProps {
   data: VsComparisonView;
@@ -55,21 +53,28 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
 
   const [sliderValue, setSliderValue] = useState<number>(data.calc.defaultSlider);
   const isRetool = data.slug === 'appsmith-vs-retool';
+  const isCal = data.slug === 'cal-vs-calendly';
+  const isFirecrawl = data.slug === 'firecrawl-vs-crawl4ai';
+  const hasExamples = isCal || isFirecrawl;
   const [retool, setRetool] = useState<RetoolOptions>({});
   const [toggles, setToggles] = useState<Record<string, boolean>>(initialToggles);
   const [matrixTab, setMatrixTab] = useState<AuditGroup>('all');
   const [copied, setCopied] = useState(false);
   const [manualCopy, setManualCopy] = useState(false);
-  const [showSticky, setShowSticky] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setShowSticky(window.scrollY > 420);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    const inputs = takeComparisonInputs(data.slug, data.calc);
+    if (!inputs) return;
+    setSliderValue(inputs.value);
+    setToggles(inputs.toggles);
+  }, [data.slug, data.calc]);
 
   const calcResult = evaluateVsCalculator(data.slug, sliderValue, toggles, lang, retool);
+  const visibleToggles = data.calc.toggles.filter(({ key }) => {
+    if (isCal && (key === 'singleEvent' || key === 'vps')) return sliderValue === 1 && !toggles.sso;
+    if (isFirecrawl && toggles.selfhost) return key === 'selfhost';
+    return true;
+  });
 
   const applyPreset = (presetId: string) => {
     const p = data.calc.presets.find((x) => x.id === presetId);
@@ -142,188 +147,48 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
       : []),
   ];
 
-  const renderActionLink = (
-    label: string,
-    url: string,
-    variant: 'default' | 'outline',
-    sponsored?: boolean,
-    icon: 'external' | 'branch' = 'external',
-    fullWidth = false
-  ) => {
-    if (url.startsWith('#')) {
-      return (
-        <Button asChild variant={variant} className={cn(fullWidth ? 'w-full' : 'flex-1')}>
-          <a href={url}>
-            <span>{label}</span>
-            <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-          </a>
-        </Button>
-      );
-    }
+  const sides = [data.left, data.right];
+  const annualPreview = isCal && toggles.annual;
+  const mixedBilling = isCal && !toggles.annual && toggles.sso;
+  const displayCost = (text: string) => zh ? text.replaceAll('/mo', '/月') : text;
+  const presetId = data.calc.presets.find((p) =>
+    sliderValue === p.sliderValue &&
+    (!isFirecrawl || toggles.selfhost || (!toggles.hard && !toggles.plain)) &&
+    (!isRetool || ((!retool.deployment || retool.deployment === 'cloud') && !retool.external &&
+      retoolBuilders(sliderValue, retool.builders) === retoolBuilders(sliderValue))) &&
+    visibleToggles.every(({ key }) => Boolean(toggles[key]) === Boolean(p.toggles[key] ?? initialToggles[key]))
+  )?.id ?? '';
 
-    const isInternal = url.startsWith('/');
-    const iconNode =
-      icon === 'branch' ? (
-        <GitBranch aria-hidden="true" className="h-3.5 w-3.5" />
-      ) : (
-        <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-      );
-
-    if (isInternal) {
-      return (
-        <Button asChild variant={variant} className={cn(fullWidth ? 'w-full' : 'flex-1')}>
-          <Link href={localePath(lang, url)}>
-            <span>{label}</span>
-            <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-          </Link>
-        </Button>
-      );
-    }
-
+  // Compare only like-for-like prices. Keep quote-only plans and optional self-hosting out of the scale.
+  const [left, right] = calcResult.bars;
+  const renderBar = (index: number) => {
+    if (index > 1 || mixedBilling || calcResult.billingNote || left.monthlyUsd == null || right.monthlyUsd == null) return null;
+    const max = Math.max(left.monthlyUsd, right.monthlyUsd);
+    if (!max) return null;
+    const cost = index === 0 ? left.monthlyUsd : right.monthlyUsd;
     return (
-      <Button asChild variant={variant} className={cn(fullWidth ? 'w-full' : 'flex-1')}>
-        <a
-          href={url}
-          target="_blank"
-          rel={sponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
-        >
-          {icon === 'branch' && iconNode}
-          <span>{label}</span>
-          {icon !== 'branch' && iconNode}
-        </a>
-      </Button>
+      <div aria-hidden className={styles.track}>
+        <span data-lower={cost < max} style={{ width: (100 * cost / max) + '%' }} />
+      </div>
     );
   };
 
-  const renderSideCard = (side: VsSideView, isLeft: boolean) => (
-    <Card
-      className={cn(
-        'flex flex-col justify-between overflow-hidden transition-shadow duration-200',
-        side.highlighted
-          ? 'border-2 border-[#141414] bg-white shadow-[0_12px_28px_-10px_rgba(20,20,20,0.16)]'
-          : 'border border-[var(--card-border)] bg-[#FAFAF7] shadow-[0_1px_3px_rgba(20,20,20,0.05)]'
-      )}
-    >
-      <div>
-        <div
-          className={cn(
-            'flex items-center justify-between gap-2 border-b px-5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.05em] sm:px-6',
-            side.highlighted
-              ? 'border-[#141414] bg-[#141414] text-white'
-              : 'border-[var(--card-border)] bg-[#ECECE6] text-[#2E2E2B]'
-          )}
-        >
-          <span className="inline-flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className={cn(
-                'dot-status h-2 w-2 rounded-full',
-                side.highlighted ? 'bg-[#4ADE80]' : 'bg-[var(--muted)]'
-              )}
-            />
-            <span>{side.winnerBadge}</span>
-          </span>
-          <span className={cn('text-[10.5px]', side.highlighted ? 'text-[#D4D4CE]' : 'text-[var(--sub)]')}>
-            {isLeft ? '01' : '02'}
-          </span>
-        </div>
-
-        <CardHeader className="pb-4">
-          <div className="flex items-center gap-3">
-            {side.logo ? (
-              <img
-                src={side.logo}
-                alt=""
-                width={40}
-                height={40}
-                className="h-10 w-10 shrink-0 rounded-lg border border-[var(--card-border)] bg-white object-cover"
-              />
-            ) : (
-              <span
-                className={cn(
-                  'grid h-10 w-10 shrink-0 place-items-center rounded-lg border font-mono text-sm font-semibold',
-                  side.highlighted
-                    ? 'border-[#141414] bg-[#141414] text-white'
-                    : 'border-[var(--card-border)] bg-white text-[var(--ink)]'
-                )}
-              >
-                {side.monogram}
-              </span>
-            )}
-            <div className="min-w-0">
-              <CardTitle as="h2" className="text-[19px] font-bold">
-                {side.name}
-              </CardTitle>
-              <p className="mt-0.5 text-[12.5px] text-[var(--sub)]">{side.tagline}</p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5 pt-3">
-            {side.pricePills.map((pill) => (
-              <Badge
-                key={pill}
-                variant="mono"
-                className={
-                  side.highlighted
-                    ? 'border-[#141414]/25 bg-[#F2F2EC] font-semibold text-[#141414]'
-                    : 'bg-white text-[var(--sub)]'
-                }
-              >
-                {pill}
-              </Badge>
-            ))}
-          </div>
-        </CardHeader>
-
-        <CardContent className="space-y-4">
-          <Separator />
-          <div className="space-y-2.5 text-[13.5px]">
-            <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--ink)]">
-              {o.chooseIfPrefix(side.name)}
-            </div>
-            {side.chooseIf.map((point) => (
-              <div key={point} className="flex items-start gap-2 text-[var(--ink)]">
-                <Check aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--good)]" strokeWidth={2.5} />
-                <span>{point}</span>
-              </div>
-            ))}
-
-            <div className="pt-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--warn-text)]">
-              {o.watchOutPrefix}
-            </div>
-            {side.watchOut.map((warnText) => (
-              <div key={warnText} className="flex items-start gap-2 text-[var(--sub)]">
-                <AlertTriangle aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--warn)]" />
-                <span>{warnText}</span>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </div>
-
-      <CardFooter className={cn('flex-col items-stretch gap-2 pt-4', side.highlighted ? 'bg-[#FAFAF8]' : 'bg-white/70')}>
-        <div className="flex flex-wrap gap-2">
-          {renderActionLink(
-            side.ctaLabel,
-            side.ctaUrl,
-            side.highlighted ? 'default' : 'outline',
-            side.ctaSponsored,
-            'external',
-            false
-          )}
-          {renderActionLink(
-            side.secondaryLabel,
-            side.secondaryUrl,
-            'outline',
-            false,
-            side.secondaryUrl.includes('github.com') ? 'branch' : 'external',
-            false
-          )}
-        </div>
-        <p className="text-[11.5px] text-[var(--muted)]">{side.disclosure}</p>
-      </CardFooter>
-    </Card>
-  );
+  const renderActionLink = (label: string, url: string, variant: 'default' | 'outline', sponsored?: boolean) => {
+    const local = url.startsWith('/');
+    return (
+      <Button asChild variant={variant}>
+        {local ? (
+          <Link href={localePath(lang, url)}>{label}<ArrowRight size={16} aria-hidden /></Link>
+        ) : url.startsWith('#') ? (
+          <a href={url}>{label}<ArrowDown size={16} aria-hidden /></a>
+        ) : (
+          <a href={url} target="_blank" rel={sponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}>
+            {label}<ArrowUpRight size={16} aria-hidden />
+          </a>
+        )}
+      </Button>
+    );
+  };
 
   return (
     <div className="flex flex-1 flex-col text-[15px] leading-[1.6]">
@@ -334,183 +199,156 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
       <ReadingProgressBar />
       <Navbar active="comparisons" />
 
-      {/* Scroll-linked compact sticky VS bar */}
-      <AnimatePresence>
-        {showSticky && (
-          <motion.div
-            initial={{ y: -16, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -16, opacity: 0 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed left-0 right-0 top-16 z-30 border-b border-[var(--line)] bg-white/95 shadow-[0_2px_8px_rgba(20,20,20,0.06)] backdrop-blur-xl"
-          >
-            <div className="mx-auto flex h-12 max-w-[1040px] items-center justify-between gap-3 px-5 sm:px-10">
-              <div className="flex min-w-0 items-center gap-2.5 text-sm">
-                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--line)] bg-[var(--wash)] font-mono text-[11px] font-semibold">
-                  {data.left.monogram}
-                </span>
-                <span className="truncate font-semibold tracking-tight text-[var(--ink)]">{data.title}</span>
-                <Badge variant="good" className="hidden sm:inline-flex">
-                  {data.stickyWinnerBadge}
-                </Badge>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
-                  <a href="#tco-section">{o.jumpToCalc}</a>
+      <main id="main-content" className={styles.page}>
+        <div className="bs-shell">
+          <ReviewTrail
+            parents={[
+              { label: data.categoryLabel, href: localePath(lang, `/oss/${data.categoryId}/`) },
+              { label: t.nav.comparisons, href: localePath(lang, '/oss/vs/') },
+            ]}
+            current={data.title}
+            checked={data.checkedAt}
+          />
+          <header className={`${styles.lead} ${styles.comparisonLead}`}>
+            <div className={styles.copy}>
+              <h1 className={styles.title}>{data.title}</h1>
+              <p className={styles.description}>{data.subtitle}</p>
+              <div className={styles.actions}>
+                <Button asChild size="lg">
+                  <a href="#tco-section">
+                    <Calculator size={18} aria-hidden />{zh ? '试算成本' : 'Calculate costs'} <ArrowDown size={17} aria-hidden />
+                  </a>
                 </Button>
-                {data.stickyCtaUrl.startsWith('/') ? (
-                  <Button asChild size="sm">
-                    <Link href={localePath(lang, data.stickyCtaUrl)}>
-                      <span>{data.stickyCtaLabel}</span>
-                      <ArrowRight aria-hidden="true" className="h-3 w-3" />
-                    </Link>
-                  </Button>
-                ) : (
-                  <Button asChild size="sm">
-                    <a
-                      href={data.stickyCtaUrl}
-                      target="_blank"
-                      rel={data.stickyCtaSponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}
-                    >
-                      <span>{data.stickyCtaLabel}</span>
-                      <ArrowUpRight aria-hidden="true" className="h-3 w-3" />
-                    </a>
-                  </Button>
-                )}
+                <Button asChild size="lg" variant="outline">
+                  <a href="#spec-matrix">{zh ? '对比功能' : 'Compare features'} <ArrowDown size={17} aria-hidden /></a>
+                </Button>
               </div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <main id="main-content" className="flex-1 pb-16">
-        {/* Hero */}
-        <section className="dot-fade relative border-b border-[var(--card-border)] bg-white">
-          <div className="relative mx-auto w-full max-w-[1040px] px-5 pb-7 pt-7 sm:px-10 sm:pb-8 sm:pt-9">
-            <nav
-              aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'}
-              className="relative flex flex-wrap items-center gap-2 text-[13px] text-[var(--sub)]"
-            >
-              <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
-                {o.crumb}
-              </Link>
-              <span>/</span>
-              <Link href={localePath(lang, `/oss/${data.categoryId}/`)} className="hover:text-[var(--ink)]">
-                {data.categoryLabel}
-              </Link>
-              <span>/</span>
-              <Link href={localePath(lang, '/oss/vs/')} className="hover:text-[var(--ink)]">
-                {t.nav.comparisons}
-              </Link>
-              <span>/</span>
-              <span aria-current="page" className="text-[var(--ink)]">
-                {data.title}
-              </span>
-            </nav>
-
-            <div className="relative mt-3.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="outline" className="font-mono text-[11px] text-[var(--ink)]">
-                  <span aria-hidden="true" className="dot-status h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
-                  {o.checkedPrefix} {data.checkedAt} · {o.primarySourcesLabel}
-                </Badge>
-                <Badge variant="mono" className="max-w-full whitespace-normal break-words text-[var(--ink)]">
-                  {data.starsBadge}
-                </Badge>
-                <Link
-                  href={localePath(lang, '/about/')}
-                  className="text-[12px] text-[var(--sub)] underline decoration-[#CFCFCA] underline-offset-[3px] transition-colors hover:text-[var(--ink)] hover:decoration-[var(--ink)]"
-                >
-                  {o.howWeVerifyLink}
-                </Link>
+            <aside className={styles.summary} aria-labelledby="cost-preview">
+              <div className={styles.previewHead}>
+                <h2 id="cost-preview">{annualPreview ? (zh ? '年度成本' : 'Annual cost') : (zh ? '每月成本估算' : 'Monthly estimate')}</h2>
+                <label>
+                  <select aria-label={zh ? '选择试算场景' : 'Cost scenario'} value={presetId} onChange={e => applyPreset(e.target.value)}>
+                    {!presetId && <option value="" disabled>{zh ? '自定义条件' : 'Custom inputs'}</option>}
+                    {data.calc.presets.map((preset) => <option value={preset.id} key={preset.id}>{preset.label}</option>)}
+                  </select>
+                  <ChevronDown size={16} aria-hidden />
+                </label>
               </div>
-              <h1 className="mt-3 text-[clamp(28px,4vw,42px)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--ink)]">
-                {data.title}
-              </h1>
-              <p className="mt-2 max-w-[46rem] text-[15.5px] leading-[1.6] text-[var(--sub)]">{data.subtitle}</p>
-            </div>
-          </div>
-        </section>
+              <div aria-live="polite" aria-atomic="true">
+                {sides.map((side, i) => {
+                  const bar = calcResult.bars[i];
+                  const price = mixedBilling && i === 1 ? (zh ? '仅限年付' : 'Annual only')
+                    : annualPreview ? bar.yearlyLabel : displayCost(bar.costLabel);
+                  return (
+                    <div key={side.id} className={styles.previewRow}>
+                      <div>
+                        <span><ProductMark side={side} />{side.name}</span>
+                        <strong data-long={(price?.length ?? 0) > 13}>{price}</strong>
+                      </div>
+                      {renderBar(i)}
+                    </div>
+                  );
+                })}
+              </div>
+              {calcResult.billingNote && <p className="mt-3 text-sm text-[var(--sub)]">{calcResult.billingNote}</p>}
+              <div className={styles.previewFoot}>
+                <span>{calcResult.sliderFormatted}</span>
+                <a className="bs-link" href="#tco-section">{zh ? '自定义条件' : 'Adjust inputs'} <ArrowDown size={15} aria-hidden /></a>
+              </div>
+            </aside>
+          </header>
+        </div>
 
-        <div className="mx-auto mt-7 w-full max-w-[1040px] space-y-6 px-5 sm:px-10">
-          {isRetool && (
-            <RetoolEligibility zh={zh} select={deployment => {
-              setRetool(prev => ({ ...prev, deployment }));
-              setToggles(prev => ({ ...prev, selfhost: true }));
-            }} />
+        <ReviewNav links={[
+          { id: 'overview', label: zh ? '选型建议' : 'Overview', icon: Columns2 },
+          { id: 'tco-section', label: zh ? '成本计算器' : 'Cost calculator', compact: 'Calculator', icon: Calculator },
+          { id: 'spec-matrix', label: zh ? '功能与许可' : 'Features & licensing', compact: 'Features', icon: ListChecks },
+          { id: 'faq-section', label: zh ? '常见问题' : 'FAQ', icon: CircleHelp },
+        ]}>
+          {data.stickyCtaUrl.startsWith('/') ? (
+            <Link href={localePath(lang, data.stickyCtaUrl)}>{data.stickyCtaLabel}<ArrowRight size={16} aria-hidden /></Link>
+          ) : (
+            <a href={data.stickyCtaUrl} target="_blank"
+              rel={data.stickyCtaSponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer'}>
+              {data.stickyCtaLabel}<ArrowUpRight size={16} aria-hidden />
+            </a>
           )}
-          {/* Option A Split Verdict Cards */}
-          <FadeUp as="section" delay={0.08} className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {renderSideCard(data.left, true)}
-            {renderSideCard(data.right, false)}
-          </FadeUp>
+        </ReviewNav>
 
-          {/* Pitfall Alert Banner */}
-          <FadeUp delay={0.12}>
-            <Alert variant="warn">
-              <div className="flex items-start gap-3">
-                <div className="mt-0.5 rounded-lg border border-[#c2700a]/20 bg-white p-2 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-                  <ShieldAlert aria-hidden="true" className="h-4 w-4 text-[var(--warn)]" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <AlertTitle as="h2">{data.trap.title}</AlertTitle>
-                    <SourceCitationPill citation={data.trap.citation} lang={lang} />
-                  </div>
-                  <AlertDescription>{data.trap.body}</AlertDescription>
-                </div>
-              </div>
-            </Alert>
-          </FadeUp>
-
-          {/* Interactive Seat / Cost Calculator */}
-          <FadeUp as="section" id="tco-section" delay={0.14} className="scroll-mt-32">
-            <Card className="[overflow:clip]">
-              <CardHeader className="border-b border-[var(--line)] bg-[var(--wash)] py-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <SlidersHorizontal aria-hidden="true" className="h-4 w-4 text-[var(--ink)]" />
+        <div id="overview" className={styles.band}>
+          <div className={`bs-shell ${styles.overview}`}>
+            {hasExamples && <ComparisonPrices data={data} lang={lang} choose={applyPreset} />}
+            {isRetool && (
+              <RetoolEligibility zh={zh} select={deployment => {
+                setRetool(prev => ({ ...prev, deployment }));
+                setToggles(prev => ({ ...prev, selfhost: true }));
+              }} />
+            )}
+            <div className={styles.sides}>
+              {sides.map((side) => (
+                <section className={styles.option} key={side.id}>
+                  <div className={styles.brand}>
+                    <ProductMark side={side} />
                     <div>
-                      <CardTitle as="h2" className="text-[16px]">{data.calc.title}</CardTitle>
-                      <p className="mt-0.5 text-[12.5px] text-[var(--sub)]">{data.calc.subtitle}</p>
+                      <h2>{side.name}</h2>
+                      <p>{side.winnerBadge}</p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {data.calc.presets.map((p) => {
-                      const active =
-                        sliderValue === p.sliderValue &&
-                        (!isRetool || ((!retool.deployment || retool.deployment === 'cloud') && !retool.external &&
-                          retoolBuilders(sliderValue, retool.builders) === retoolBuilders(sliderValue))) &&
-                        data.calc.toggles.every((tg) => Boolean(toggles[tg.key]) === Boolean(p.toggles[tg.key]));
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          onClick={() => applyPreset(p.id)}
-                          aria-pressed={active}
-                          className={cn(
-                            'inline-flex min-h-[36px] items-center rounded-md border px-2.5 py-1 font-mono text-[11.5px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]',
-                            active
-                              ? 'border-[var(--ink)] bg-[var(--ink)] text-white forced-colors:border-[Highlight]'
-                              : 'border-[var(--control-border)] bg-white text-[var(--sub)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
-                          )}
-                        >
-                          {p.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <p>{side.tagline}</p>
+                  <ul className={styles.planLabels}>
+                    {side.pricePills.map((pill) => <li key={pill}>{pill}</li>)}
+                  </ul>
+                  <h3>{o.chooseIfPrefix(side.name)}</h3>
+                  <ul className={styles.pros}>
+                    {side.chooseIf.map(point => <li key={point}><Check size={17} aria-hidden />{point}</li>)}
+                  </ul>
+                  <h3>{o.watchOutPrefix}</h3>
+                  <ul className={styles.cons}>
+                    {side.watchOut.map(point => <li key={point}><AlertTriangle size={16} aria-hidden />{point}</li>)}
+                  </ul>
+                  <footer>
+                    <div>
+                      {renderActionLink(side.ctaLabel, side.ctaUrl, 'default', side.ctaSponsored)}
+                      {renderActionLink(side.secondaryLabel, side.secondaryUrl, 'outline')}
+                    </div>
+                    <p>{side.disclosure}</p>
+                  </footer>
+                </section>
+              ))}
+            </div>
+            <aside className={styles.warning}>
+              <ShieldAlert size={22} aria-hidden />
+              <div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <h2>{data.trap.title}</h2>
+                  <SourceCitationPill citation={data.trap.citation} lang={lang} />
                 </div>
-              </CardHeader>
+                <p>{data.trap.body}</p>
+              </div>
+            </aside>
+          </div>
+        </div>
 
-              <CardContent className="grid grid-cols-1 gap-6 pt-5 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-                <div className="space-y-5">
+        <div className={`bs-shell ${styles.comparisonArticle}`}>
+            <section id="tco-section">
+              <h2 className={styles.heading}>{data.calc.title}</h2>
+              <p className={styles.supporting}>{data.calc.subtitle}</p>
+              <div role="group" aria-label={zh ? '试算示例' : 'Scenarios'} className={styles.presets}>
+                {data.calc.presets.map((p) => (
+                  <button key={p.id} type="button" onClick={() => applyPreset(p.id)} aria-pressed={presetId === p.id}>
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              <div className={styles.workbench}>
+                <div className={styles.controls}>
                   <div>
                     <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
                       <label
                         id={`tco-slider-label-${data.slug}`}
                         htmlFor={`tco-slider-${data.slug}`}
-                        className="text-[13px] font-medium text-[var(--ink)]"
+                        className="text-base font-semibold text-[var(--ink)]"
                       >
                         {data.calc.sliderLabel}
                       </label>
@@ -545,8 +383,17 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                     setSliderValue(staff);
                     setRetool(choice);
                   }} />}
-                  <div className="space-y-3 rounded-xl border border-[var(--line)] bg-[var(--wash)] p-3.5">
-                    {data.calc.toggles.map((tg, idx) => {
+                  <div className="space-y-4">
+                    {visibleToggles.map((tg, idx) => {
+                      if (isFirecrawl && tg.key === 'jsonExtract') {
+                        return (
+                          <React.Fragment key={tg.key}>
+                            {idx > 0 && <Separator />}
+                            <CrawlOutput zh={zh} toggles={toggles}
+                              choose={value => setToggles(prev => ({ ...prev, ...value }))} />
+                          </React.Fragment>
+                        );
+                      }
                       const toggleId = `tco-toggle-${data.slug}-${tg.key}`;
                       const hintId = `${toggleId}-hint`;
                       return (
@@ -556,11 +403,11 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                             <div className="min-w-0">
                               <label
                                 htmlFor={toggleId}
-                                className="block cursor-pointer text-[13.5px] font-medium text-[var(--ink)]"
+                                className="block cursor-pointer text-[15px] font-semibold text-[var(--ink)]"
                               >
                                 {tg.label}
                               </label>
-                              <div id={hintId} className="text-[12px] text-[var(--sub)]">
+                              <div id={hintId} className="mt-1 text-sm text-[var(--sub)]">
                                 {tg.hint}
                               </div>
                             </div>
@@ -583,50 +430,38 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                     })}
                   </div>
                 </div>
-
-                <div className={cn('flex flex-col space-y-4', isRetool ? 'lg:sticky lg:top-32 lg:self-start' : 'justify-between')}>
-                  <div className="space-y-3" aria-live={isRetool ? 'polite' : undefined}>
-                    {calcResult.bars.map((bar) => (
-                      <div
-                        key={bar.id}
-                        className={cn(
-                          'rounded-xl border border-[var(--line)] p-3.5',
-                          bar.mutedCard ? 'bg-[var(--wash)]' : 'bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]'
-                        )}
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Dot verdict={bar.dot} />
-                            <span className="text-[13.5px] font-semibold text-[var(--ink)]">{bar.name}</span>
-                            <Badge variant="mono" className={isRetool ? 'max-w-full whitespace-normal break-words' : undefined}>{bar.planBadge}</Badge>
-                            {bar.statusBadge && (
-                              <Badge variant={bar.statusBadge.variant}>
-                                {bar.statusBadge.text}
-                              </Badge>
-                            )}
-                          </div>
-                          <div className="font-mono text-[15.5px] font-semibold tabular-nums text-[var(--ink)]">
-                            {bar.costLabel}
-                          </div>
+                <div className={styles.estimate}>
+                  <div>
+                    {calcResult.bars.map((bar, i) => (
+                      <div key={bar.id} className={styles.bill} data-muted={bar.mutedCard}>
+                        <div className={styles.billLine}>
+                          <h3>{i < 2 ? <ProductMark side={sides[i]} /> : <Dot verdict={bar.dot} />}{bar.name}</h3>
+                          <strong>
+                            {displayCost(bar.costLabel)}
+                            {bar.yearlyLabel && <small>{bar.yearlyLabel}{zh ? ' / 12 个月' : ' / 12 mo'}</small>}
+                          </strong>
                         </div>
-                        {bar.percent > 0 && (
-                          <div className="mt-2.5">
-                            <AnimatedBar percent={bar.percent} tone={bar.tone} />
-                          </div>
-                        )}
-                        <p className="mt-2 text-[12.5px] text-[var(--sub)]">{bar.note}</p>
+                        {renderBar(i)}
+                        <div className="flex flex-wrap items-center gap-2 font-medium">
+                          <Dot verdict={bar.dot} />
+                          <span>{bar.planBadge}</span>
+                          {bar.statusBadge && <Badge variant={bar.statusBadge.variant}>{bar.statusBadge.text}</Badge>}
+                        </div>
+                        <p>{bar.note}</p>
                       </div>
                     ))}
+                    {calcResult.upgradeNote && (
+                      <div className="pb-4 text-sm leading-relaxed">
+                        <h3 className="font-semibold">{zh ? 'Firecrawl 何时升到 Standard 更省？' : 'When is Firecrawl Standard cheaper?'}</h3>
+                        <p className="mt-1 text-[var(--sub)]">{calcResult.upgradeNote}</p>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--wash)] px-4 py-2.5">
-                    <div className="text-[13px] font-medium text-[var(--ink)]">{calcResult.deltaText}</div>
-                    <Button type="button" variant="outline" size="sm" onClick={handleCopy}>
-                      {copied ? (
-                        <Check aria-hidden="true" className="h-3.5 w-3.5 text-[var(--good)]" />
-                      ) : (
-                        <Copy aria-hidden="true" className="h-3.5 w-3.5" />
-                      )}
+                  <div className={styles.conclusion}>
+                    <p>{calcResult.billingNote ?? calcResult.deltaText}</p>
+                    <Button type="button" onClick={handleCopy}>
+                      {copied ? <Check size={17} aria-hidden /> : <Copy size={17} aria-hidden />}
                       <span>{copied ? o.copiedEstimate : o.copyEstimate}</span>
                     </Button>
                     {manualCopy && (
@@ -634,128 +469,75 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                         {zh ? '浏览器无法自动复制，请手动复制以下报价。' : 'Clipboard unavailable. Select and copy the estimate below.'}
                         <textarea readOnly rows={5} value={calcResult.copyText}
                           onFocus={event => event.currentTarget.select()}
-                          className="mt-1 block w-full rounded-lg border border-[var(--control-border)] bg-white p-2 text-base text-[var(--ink)]" />
+                          className="mt-2 block w-full rounded-lg border border-[var(--control-border)] bg-white p-2 text-base text-[var(--ink)]" />
                       </label>
                     )}
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          </FadeUp>
+              </div>
+            </section>
 
-          {/* Filterable 6-Dimension Audit Matrix */}
-          <FadeUp as="section" id="spec-matrix" delay={0.16} className="scroll-mt-32">
-            <Card className="[overflow:clip]">
-              <CardHeader className="border-b border-[var(--line)] bg-[var(--wash)] py-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <CardTitle id="spec-matrix-heading" as="h2" className="text-[17px]">
-                      {o.matrixTitle}
-                    </CardTitle>
-                    <p className="mt-0.5 text-[12.5px] text-[var(--sub)]">{o.matrixSub}</p>
-                  </div>
-                  <div
-                    role="group"
-                    aria-label={lang === 'zh' ? '按评估维度筛选对比表' : 'Filter audit matrix by dimension'}
-                    className="inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-lg border border-[var(--control-border)] bg-[#F5F5F2] p-0.5"
-                  >
-                    {(
-                      [
-                        { id: 'all', label: o.tabAllDimensions },
-                        { id: 'license', label: o.tabLicenseSelfHost },
-                        { id: 'pricing', label: o.tabPricingEnterprise },
-                      ] as { id: AuditGroup; label: string }[]
-                    ).map((item) => {
-                      const active = matrixTab === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => setMatrixTab(item.id)}
-                          className={cn(
-                            'inline-flex min-h-[28px] items-center justify-center whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]',
-                            active
-                              ? 'border border-[var(--control-border)] bg-white text-[var(--ink)] shadow-[0_1px_2px_rgba(0,0,0,0.05)] forced-colors:border-[Highlight]'
-                              : 'border border-transparent text-[var(--sub)] hover:text-[var(--ink)]'
-                          )}
-                        >
-                          {item.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </CardHeader>
-
-              <Table
-                regionLabelledBy="spec-matrix-heading"
-                caption={o.matrixTitle}
-                className="min-w-[680px]"
-              >
+            <section id="spec-matrix" className={styles.matrix}>
+              <h2 id="spec-matrix-heading" className={styles.heading}>{zh ? '功能与许可对比' : 'Features and licensing'}</h2>
+              <p>{zh ? '点开来源可核对原文和对应链接。' : 'Select a source to read the original wording and check the details.'}</p>
+              <div className={styles.filters} role="group" aria-label={zh ? '按评估维度筛选对比表' : 'Filter audit matrix by dimension'}>
+                {([
+                  { id: 'all', label: zh ? '全部' : 'All' },
+                  { id: 'license', label: o.tabLicenseSelfHost },
+                  { id: 'pricing', label: o.tabPricingEnterprise },
+                ] as const).map((item) => (
+                  <button type="button" key={item.id} aria-pressed={matrixTab === item.id} onClick={() => setMatrixTab(item.id)}>
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <Table regionLabelledBy="spec-matrix-heading" caption={o.matrixTitle}>
                 <TableHeader>
-                  <TableRow className="bg-white hover:bg-white">
-                    <TableHead className="w-[24%]">{o.matrixColDimension}</TableHead>
-                    <TableHead className="w-[38%] text-[var(--ink)]">{data.left.name}</TableHead>
-                    <TableHead className="w-[38%] text-[var(--ink)]">{data.right.name}</TableHead>
+                  <TableRow>
+                    <TableHead>{o.matrixColDimension}</TableHead>
+                    {sides.map((side) => <TableHead key={side.id}>{side.name}</TableHead>)}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredRows.map((row) => (
                     <TableRow key={row.dimension}>
-                      <TableRowHead className="font-normal">
-                        <div className="font-medium text-[var(--ink)]">{row.dimension}</div>
+                      <TableRowHead>
+                        <span>{row.dimension}</span>
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {row.citations.map((cit) => (
                             <SourceCitationPill key={cit.label + cit.url} citation={cit} lang={lang} />
                           ))}
                         </div>
                       </TableRowHead>
-                      <TableCell>
-                        <div className="flex items-center gap-2 font-medium text-[var(--ink)]">
-                          <Dot verdict={row.leftVerdict} />
-                          <span>{row.leftHeadline}</span>
-                        </div>
-                        <p className="mt-1 text-[13px] leading-[1.55] text-[var(--sub)]">{row.leftDetail}</p>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2 font-medium text-[var(--ink)]">
-                          <Dot verdict={row.rightVerdict} />
-                          <span>{row.rightHeadline}</span>
-                        </div>
-                        <p className="mt-1 text-[13px] leading-[1.55] text-[var(--sub)]">{row.rightDetail}</p>
-                      </TableCell>
+                      {sides.map((side, i) => (
+                        <TableCell key={side.id}>
+                          <span className={styles.mobileLabel} aria-hidden>{side.name}</span>
+                          <div className="flex items-center gap-2 font-semibold">
+                            <Dot verdict={i === 0 ? row.leftVerdict : row.rightVerdict} />
+                            <span>{i === 0 ? row.leftHeadline : row.rightHeadline}</span>
+                          </div>
+                          <p>{i === 0 ? row.leftDetail : row.rightDetail}</p>
+                        </TableCell>
+                      ))}
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
-            </Card>
-          </FadeUp>
+            </section>
 
-          <FadeUp as="section" id="faq-section" delay={0.18}>
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle as="h2" className="text-[17px]">{o.faqTitle}</CardTitle>
-                <p className="text-[12.5px] text-[var(--sub)]">{o.faqSub}</p>
-              </CardHeader>
-              <CardContent>
-                <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
-                  {data.faqs.map((item, idx) => (
-                    <details key={item.q} className="group py-3.5" open={idx === 0}>
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[14.5px] font-medium text-[var(--ink)] marker:hidden [&::-webkit-details-marker]:hidden">
-                        {item.q}
-                        <ChevronDown
-                          aria-hidden="true"
-                          className="h-4 w-4 shrink-0 text-[var(--sub)] transition-transform duration-200 group-open:rotate-180"
-                        />
-                      </summary>
-                      <p className="mt-2.5 pr-6 text-[13.5px] leading-[1.65] text-[var(--sub)]">{item.a}</p>
-                    </details>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </FadeUp>
+            <section id="faq-section" className={styles.faq}>
+              <h2 className={styles.heading}>{o.faqTitle}</h2>
+              {data.faqs.map((item, idx) => (
+                <details key={item.q} open={idx === 0}>
+                  <summary>{item.q}<ChevronDown size={18} aria-hidden /></summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+              <div className={styles.meta}>
+                <span>{data.starsBadge}</span>
+                <Link className="bs-link" href={localePath(lang, '/about/')}>{o.howWeVerifyLink}<ArrowUpRight size={16} aria-hidden /></Link>
+              </div>
+            </section>
 
           {/* Reciprocal flagship guide links (GEO 2.0 cluster) */}
           <section aria-labelledby={`guide-links-${data.slug}`} className="rounded-xl border border-[var(--line)] bg-[var(--wash)] px-4 py-3.5">
@@ -785,9 +567,9 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
 
           {/* Peer comparisons */}
           {peers.length > 0 && (
-            <section className="pt-4">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-[var(--ink)]">
+            <section className="pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-[23px] font-semibold tracking-tight">
                   {o.moreComparisonsTitle}
                 </h2>
                 <Link
@@ -798,7 +580,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                   <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
                 </Link>
               </div>
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {peers.map((peer) => (
                   <Link
                     key={peer.slug}
@@ -814,7 +596,7 @@ export const OssVsPage: React.FC<OssVsPageProps> = ({ data, peers }) => {
                         />
                       </div>
                       <div className="mt-2 font-semibold text-[var(--ink)]">{peer.title}</div>
-                      <p className="mt-1 text-[12.5px] text-[var(--sub)]">{peer.pricingHighlight}</p>
+                      <p className="mt-1 text-sm text-[var(--sub)]">{peer.pricingHighlight}</p>
                     </div>
                   </Link>
                 ))}

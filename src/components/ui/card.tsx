@@ -6,7 +6,7 @@ export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
     <div
       ref={ref}
       className={cn(
-        'rounded-xl border border-[var(--card-border)] bg-white text-[var(--ink)] shadow-[0_1px_3px_rgba(20,20,20,0.06)]',
+        'rounded-[var(--radius-card)] border border-[var(--card-border)] bg-white text-[var(--ink)] [box-shadow:var(--shadow-card)]',
         className
       )}
       {...props}
@@ -36,7 +36,7 @@ export const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
     return (
       <Comp
         ref={ref}
-        className={cn('text-[16.5px] font-semibold leading-tight tracking-[-0.015em]', className)}
+        className={cn('text-[17px] font-semibold leading-tight tracking-[-0.02em]', className)}
         {...props}
       />
     );

@@ -1,9 +1,24 @@
-import type { Language } from '@/lib/i18n-path';
+import { localePath, type Language } from '@/lib/i18n-path';
 
 export const SITE_URL = 'https://dceniac.com';
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const PRINCIPLES_URL = `${SITE_URL}/about/`;
+
+// Keep directory navigation and its structured data on the same three levels.
+export function directoryTrail(lang: Language, homeLabel: string, categoriesLabel: string, topic: { label: string; href: string }) {
+  const parent = { label: categoriesLabel, href: localePath(lang, '/oss/') };
+  const parts = [{ label: homeLabel, href: localePath(lang, '/') }, parent, topic];
+  return {
+    parent,
+    jsonLd: {
+      '@type': 'BreadcrumbList',
+      itemListElement: parts.map(({ label, href }, i) => ({
+        '@type': 'ListItem', position: i + 1, name: label, item: SITE_URL + href,
+      })),
+    },
+  };
+}
 
 export interface OfficialChannel {
   platform: string;

@@ -1631,8 +1631,8 @@ const ALL_PROJECTS: OssProject[] = [
     logo: '/oss/logos/cal-com.png',
     use: 'scheduling',
     industries: [],
-    what: '面向个人和团队的预约与日程排期平台。主商业仓库已闭源，公开 MIT 仓库 cal.diy 仅建议个人非生产使用；Teams 托管版年付每用户每月 12 美元。',
-    whatEn: 'Appointment scheduling for solo operators and teams. Main commercial codebase moved closed-source; public MIT repo cal.diy is strictly recommended for personal use while Cal.com Cloud Teams lists at $12/user/mo.',
+    what: '一个人可以免费创建多种预约并同步多个日历。让同事轮流接单需要 Teams，年付折合每人每月 12 美元。需要 SAML 单点登录时，Organizations 年付折合每人每月 28 美元。',
+    whatEn: 'One host can offer unlimited appointment types and connect multiple calendars for free. Upgrade to Teams to distribute bookings among colleagues.',
     repoUrl: `${GH}calcom/cal.diy`,
     homepage: 'https://cal.com/',
     facts: {
@@ -1667,8 +1667,8 @@ const ALL_PROJECTS: OssProject[] = [
         labelEn: 'Free solo Cloud plan; Teams $12/user/month billed annually',
         short: '个人免费',
         shortEn: '$0 solo',
-        detail: '自建 cal.diy 软件免费（仅付 VPS 与数据库成本）。2026 年 12 月 Cal.com Cloud 官网标价：Individuals 个人版 0 美元/月（不限预约类型、多日历与 Stripe 收款）；Teams 按年付每用户每月 12 美元（月付 16 美元）；Organizations 按年付每用户每月 28 美元（月付 37 美元，含 SAML SSO 与 SCIM）。',
-        detailEn: 'Self-hosting cal.diy has zero license fees beyond your Linux VPS and Postgres database. Cal.com Cloud pricing (checked December 14, 2026): Individuals $0/month (unlimited event types, multiple calendars, Stripe), Teams $12/user/month billed annually ($16 monthly), and Organizations $28/user/month billed annually ($37 monthly, adding SAML SSO and SCIM).',
+        detail: '个人版免费。Teams 年付每位主持人每月 12 美元，月付 16 美元。需要 SAML 单点登录或 SCIM 账号管理时，Organizations 年付每人每月 28 美元，月付 37 美元。自建 cal.diy 的软件许可免费，另计服务器、数据库和维护时间。',
+        detailEn: 'Individuals is free. Teams costs $12 per host per month billed annually or $16 monthly. Organizations adds SAML SSO and SCIM at $28 per host per month billed annually or $37 monthly. For cal.diy, budget for a server, PostgreSQL and maintenance.',
         sources: [
           src('官方定价', 'Pricing', 'https://cal.com/pricing'),
           readme('calcom/cal.diy'),
@@ -1686,7 +1686,7 @@ const ALL_PROJECTS: OssProject[] = [
         ],
       },
     },
-    checkedAt: '2026-12-14',
+    checkedAt: '2026-12-16',
     confirmed: true,
   },
   {

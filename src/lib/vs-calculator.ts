@@ -1,3 +1,4 @@
+import { calQuote } from '@/lib/cal-pricing';
 import type { OssVerdict } from '@/types/oss';
 import type { Language } from '@/lib/i18n-path';
 
@@ -21,6 +22,10 @@ export interface VsCalcBarView {
   name: string;
   planBadge: string;
   costLabel: string;
+  /** Numeric USD for comparable plans. A quote has no known price. */
+  monthlyUsd: number | null;
+  yearlyLabel?: string;
+  creditLabel?: string;
   note: string;
   percent: number;
   dot: OssVerdict;
@@ -32,6 +37,9 @@ export interface VsCalcBarView {
 export interface VsCalcResult {
   sliderFormatted: string;
   bars: VsCalcBarView[];
+  /** Replaces the savings headline for plans on different billing cycles. */
+  billingNote?: string;
+  upgradeNote?: string;
   deltaText: string;
   copyText: string;
 }
@@ -102,39 +110,33 @@ export function evaluateVsCalculator(
     const seats = sliderValue;
     const annual = toggles.annual ?? true;
     const sso = toggles.sso ?? false;
-    const vps = toggles.vps ?? false;
-
-    let calCost = 0;
-    let calPlan = '';
-    let calNote = '';
-    if (sso) {
-      const rate = annual ? 28 : 37;
-      calCost = seats * rate;
-      calPlan = zh ? `Organizations ($${rate}/人)` : `Organizations ($${rate}/u)`;
-      calNote = zh ? '含 SAML SSO、SCIM、子团队管理与去品牌。' : 'Includes SAML SSO, SCIM provisioning & custom subdomain.';
-    } else if (seats === 1) {
-      calCost = 0;
-      calPlan = zh ? 'Individuals 个人免费' : 'Individuals Free';
-      calNote = zh ? '1 人不限预约类型、多日历同步与 Stripe。' : 'Unlimited event types, multiple calendars & Stripe at $0.';
-    } else {
-      const rate = annual ? 12 : 16;
-      calCost = seats * rate;
-      calPlan = zh ? `Teams ($${rate}/人)` : `Teams ($${rate}/u)`;
-      calNote = zh ? '含多人轮询排班、联合预约与路由表单。' : 'Round-robin assignments, collective events & routing forms.';
-    }
+    const singleEvent = seats === 1 && !sso && !!toggles.singleEvent;
+    const vps = seats === 1 && !sso && !!toggles.vps;
+    const plan = sso ? 'Organizations' : seats === 1 ? 'Individuals' : 'Teams';
+    const { monthly: calCost, rate, yearly } = calQuote(plan, seats, annual);
+    const calPlan = plan === 'Individuals'
+      ? (zh ? 'Individuals 个人免费' : 'Individuals Free')
+      : `${plan} ($${rate}/${zh ? '人' : 'host'})`;
+    const calNote = sso
+      ? (zh ? '含 SAML 单点登录、SCIM 和子团队管理。' : 'Includes SAML SSO, SCIM provisioning and subteams.')
+      : seats === 1
+        ? (zh ? '一个人可以免费使用多种预约类型和多个日历。' : 'One host can use multiple event types and calendars for free.')
+        : (zh ? 'Teams 含轮流分配预约、联合预约和路由表单。' : 'Teams includes round-robin scheduling, collective events and routing forms.');
 
     // Calendly documents the SSO add-on for annual Teams only.
     const mixedBilling = sso && !annual;
     const solo = seats === 1 && !sso;
     const clyCost = solo
-      ? (annual ? 10 : 12)
+      ? (singleEvent ? 0 : annual ? 10 : 12)
       : calendlyTeamsMonthly(seats, annual || sso) + (sso ? seats * 3 : 0);
     const clyPlan = sso
       ? (zh ? 'Teams 年付 + SSO' : 'Annual Teams + SSO')
-      : solo ? 'Standard' : 'Teams';
+      : solo ? (singleEvent ? 'Free' : 'Standard') : 'Teams';
     const clyNote = sso
       ? (zh ? '年付 Teams 加购 SAML SSO，每席每月加 3 美元。此处未计企业版。'
           : 'Annual Teams plus $3/seat/month for SAML SSO. Enterprise pricing excluded.')
+      : singleEvent
+        ? (zh ? '免费版含一种预约类型和一个日历。' : 'Free covers one event type and one connected calendar.')
       : solo
         ? (zh ? '免费版仅含一种预约类型。多种类型按 Standard 估算。'
             : 'Free allows one event type. Standard is modeled for multiple event types.')
@@ -151,13 +153,15 @@ export function evaluateVsCalculator(
 
     const cheaper = diff > 0 ? 'Cal.com' : 'Calendly';
     const deltaText = mixedBilling
-      ? (zh ? 'Cal.com 按月付，Calendly 的 SSO 报价需年付。切换到年付可比较差额。'
-          : 'Cal.com is monthly. Calendly SSO requires annual Teams. Select annual billing to compare savings.')
+      ? (zh ? 'Calendly 的 SSO 加购仅限年付。请切换为年付后比较差额。'
+          : 'The Calendly SSO add-on requires annual billing. Select annual billing for a comparable total.')
       : diff === 0
-        ? (zh ? '两套方案月费相同' : 'Monthly costs are equal')
+        ? (zh ? '一种预约类型、一个日历，两家都免费。' : 'One event type and one calendar are free on both plans.')
         : zh
-          ? `${cheaper} 每月省 ${formatUsd(Math.abs(diff))}，12 个月省 ${formatUsd(Math.abs(diff) * 12)}`
-          : `${cheaper} saves ${formatUsd(Math.abs(diff))}/mo (${formatUsd(Math.abs(diff) * 12)} over 12 months)`;
+          ? `${cheaper} 每月省 ${formatUsd(Math.abs(diff))}，12 个月省 ${formatUsd(Math.abs(diff) * 12)}。迁移费用低于这个数，第一年就能省钱。`
+          : `${cheaper} saves ${formatUsd(Math.abs(diff))}/mo. Switching pays off in year one if migration costs less than the ${formatUsd(Math.abs(diff) * 12)} annual saving.`;
+    const calYear = formatUsd(yearly);
+    const clyYear = formatUsd(clyCost * 12);
 
     return {
       sliderFormatted: zh ? `${seats} 席位` : `${seats} ${seats === 1 ? 'seat' : 'seats'}`,
@@ -166,7 +170,9 @@ export function evaluateVsCalculator(
           id: 'cal',
           name: 'Cal.com Cloud',
           planBadge: calPlan,
-          costLabel: `$${calCost.toLocaleString()}/mo`,
+          costLabel: `${formatUsd(calCost)}/mo`,
+          monthlyUsd: calCost,
+          yearlyLabel: calYear,
           note: calNote,
           percent: Math.max(6, (calCost / maxVal) * 100),
           dot: mixedBilling || diff < 0 ? 'caution' : 'good',
@@ -177,6 +183,8 @@ export function evaluateVsCalculator(
           name: 'Calendly SaaS',
           planBadge: clyPlan,
           costLabel: `${formatUsd(clyCost)}/mo`,
+          monthlyUsd: clyCost,
+          yearlyLabel: clyYear,
           note: clyNote,
           percent: Math.max(6, (clyCost / maxVal) * 100),
           dot: mixedBilling || diff > 0 ? 'caution' : 'good',
@@ -187,6 +195,7 @@ export function evaluateVsCalculator(
           name: zh ? 'cal.diy MIT 自建' : 'cal.diy MIT Self-Host',
           planBadge: diyViable ? (zh ? '建议个人测试' : 'Personal testing advised') : zh ? '不支持团队/SSO' : 'Omitted for teams',
           costLabel: diyViable ? `$${diyCost}/mo` : zh ? '不可行' : 'Not viable',
+          monthlyUsd: diyViable ? diyCost : null,
           note: diyViable
             ? zh
               ? '个人单用免授权费，仅计入 Linux VPS 成本；正式生产请谨慎评估维护。'
@@ -206,8 +215,8 @@ export function evaluateVsCalculator(
       ],
       deltaText,
       copyText: zh
-        ? `${seats} 席，Cal.com ${calPlan}（${annual ? '年付' : '月付'}）${formatUsd(calCost)}/月，Calendly ${clyPlan}${sso ? '' : annual ? '（年付）' : '（月付）'}${formatUsd(clyCost)}/月。${deltaText} https://dceniac.com/zh/oss/vs/cal-vs-calendly/`
-        : `${seats} ${seats === 1 ? 'seat' : 'seats'}. Cal.com ${calPlan} (${annual ? 'annual' : 'monthly'}) ${formatUsd(calCost)}/mo. Calendly ${clyPlan}${sso ? '' : annual ? ' (annual)' : ' (monthly)'} ${formatUsd(clyCost)}/mo. ${deltaText} https://dceniac.com/oss/vs/cal-vs-calendly/`,
+        ? `${seats} 席，Cal.com ${calPlan}（${annual ? '年付' : '月付'}）${formatUsd(calCost)}/月，12 个月 ${calYear}。Calendly ${clyPlan}（${annual || sso ? '年付' : '月付'}）${formatUsd(clyCost)}/月，12 个月 ${clyYear}。${deltaText} https://dceniac.com/zh/oss/vs/cal-vs-calendly/`
+        : `${seats} ${seats === 1 ? 'seat' : 'seats'}. Cal.com ${calPlan} (${annual ? 'annual' : 'monthly'}) ${formatUsd(calCost)}/mo, ${calYear} over 12 months. Calendly ${clyPlan} (${annual || sso ? 'annual' : 'monthly'}) ${formatUsd(clyCost)}/mo, ${clyYear} over 12 months. ${deltaText} https://dceniac.com/oss/vs/cal-vs-calendly/`,
     };
   }
 
@@ -348,12 +357,17 @@ export function evaluateVsCalculator(
 
     return {
       sliderFormatted: zh ? `${users} 名成员` : `${users} ${users === 1 ? 'user' : 'users'}`,
+      billingNote: n8nCost !== null && !apOver25 && (!selfhost || sharing)
+        ? (zh ? 'n8n 按年付折算为每月美元费用，Activepieces 按月付计价。'
+            : 'n8n is billed annually and converted to USD per month. Activepieces is billed monthly.')
+        : undefined,
       bars: [
         {
           id: 'n8n',
           name: 'n8n',
           planBadge: n8nPlan,
           costLabel: n8nCostLabel,
+          monthlyUsd: n8nCost,
           note: n8nNote,
           percent: n8nCost === null ? 0 : Math.max(6, (n8nCost / maxVal) * 100),
           dot: sharing ? 'caution' : 'good',
@@ -364,6 +378,7 @@ export function evaluateVsCalculator(
           name: 'Activepieces',
           planBadge: apPlan,
           costLabel: apCostLabel,
+          monthlyUsd: apOver25 ? null : apCost,
           note: apNote,
           percent: Math.max(6, (apCost / maxVal) * 100),
           dot: apOver25 ? 'caution' : 'good',
@@ -462,6 +477,7 @@ export function evaluateVsCalculator(
           name: 'Papermark Cloud',
           planBadge: pmPlan,
           costLabel: pmEur === 0 ? '€0/mo ($0)' : `€${pmEur}/mo (~$${pmUsd})`,
+          monthlyUsd: pmUsd,
           note: vdr
             ? zh
               ? '含无限资料室、NDA、动态水印及精细文件权限（按年计费口径）。'
@@ -482,6 +498,7 @@ export function evaluateVsCalculator(
           name: 'DocSend (Annual)',
           planBadge: dsPlan,
           costLabel: `$${dsUsd}/mo`,
+          monthlyUsd: dsUsd,
           note: vdr
             ? zh
               ? '含 3 人基础配额，超额席位按人月加收，支持 M&A 自动编号。'
@@ -498,6 +515,7 @@ export function evaluateVsCalculator(
           name: zh ? 'Papermark AGPL 自建' : 'Papermark AGPL Self-Host',
           planBadge: zh ? '多云组件基础成本' : 'External cloud stack',
           costLabel: `~$${selfInfraUsd}/mo`,
+          monthlyUsd: selfInfraUsd,
           note: zh
             ? '需自配 Postgres、S3/Blob、Resend 邮件与 Tinybird 数据分析（ee/ 目录仍闭源）。'
             : 'Requires Postgres, AWS S3/Vercel Blob, Resend email & Tinybird CLI.',
@@ -617,6 +635,7 @@ export function evaluateVsCalculator(
           name: external ? (zh ? 'Appsmith（仅内部）' : 'Appsmith (staff only)') : 'Appsmith',
           planBadge: asPlan,
           costLabel: asCostLabel,
+          monthlyUsd: external ? null : asCost,
           note: sso
             ? zh
               ? 'SAML/OIDC SSO 与 SCIM 只开放给每月 2,500 美元（含 100 人）的企业版。'
@@ -645,6 +664,7 @@ export function evaluateVsCalculator(
           name: deployment === 'cloud' ? 'Retool Cloud' : (zh ? 'Retool 自建' : 'Retool self-hosted'),
           planBadge: rtPlan,
           costLabel: rtCostLabel,
+          monthlyUsd: external ? null : rtCost,
           note: deployment === 'existing'
             ? zh ? '先核对现有合同的续费、授权人数和功能范围。新增部署需单独确认。' : 'Check your renewal, seat limits and feature entitlements. Confirm new deployments separately.'
             : deployment === 'new'
@@ -743,6 +763,7 @@ export function evaluateVsCalculator(
           name: 'Uptime Kuma',
           planBadge: ukPlan,
           costLabel: ukCostLabel,
+          monthlyUsd: ukCost,
           note: ukNote,
           percent: Math.max(6, (ukCost / maxVal) * 100),
           dot: 'good',
@@ -753,6 +774,7 @@ export function evaluateVsCalculator(
           name: zh ? 'Better Stack (年付)' : 'Better Stack (Annual)',
           planBadge: bsPlan,
           costLabel: bsCostLabel,
+          monthlyUsd: bsCost,
           note: bsNote,
           percent: Math.max(6, (bsCost / maxVal) * 100),
           dot: 'caution',
@@ -881,6 +903,7 @@ export function evaluateVsCalculator(
           name: 'Windmill',
           planBadge: wmPlan,
           costLabel: wmCostLabel,
+          monthlyUsd: wmCost,
           note: wmNote,
           percent: Math.max(6, (wmCost / maxVal) * 100),
           dot: wmNeedsEe ? 'caution' : 'good',
@@ -891,6 +914,7 @@ export function evaluateVsCalculator(
           name: 'n8n',
           planBadge: n8nPlan,
           costLabel: n8nCostLabel,
+          monthlyUsd: n8nCost,
           note: n8nNote,
           percent: n8nCost === null ? 0 : Math.max(6, (n8nCost / maxVal) * 100),
           dot: n8nCost === null || (sharing && !wmNeedsEe) ? 'bad' : n8nWins ? 'good' : 'caution',
@@ -1081,6 +1105,7 @@ export function evaluateVsCalculator(
           name: 'NocoDB',
           planBadge: ncPlan,
           costLabel: ncCostLabel,
+          monthlyUsd: ncCost,
           note: ncNote,
           percent: Math.max(6, (ncCost / maxVal) * 100),
           dot: rlsAudit ? 'caution' : 'good',
@@ -1091,6 +1116,7 @@ export function evaluateVsCalculator(
           name: 'Baserow',
           planBadge: brPlan,
           costLabel: brCostLabel,
+          monthlyUsd: brCost,
           note: brNote,
           percent: Math.max(6, (brCost / maxVal) * 100),
           dot: brNeedPrem && !brNeedAdv && selfhost ? 'caution' : 'good',
@@ -1260,6 +1286,7 @@ export function evaluateVsCalculator(
           name: 'n8n',
           planBadge: n8nPlan,
           costLabel: n8nCostLabel,
+          monthlyUsd: n8nCost,
           note: n8nNote,
           percent: n8nCost === null ? 0 : Math.max(6, (n8nCost / maxVal) * 100),
           dot: n8nCost === null || (n8nCost > zpCost) ? 'caution' : 'good',
@@ -1270,6 +1297,7 @@ export function evaluateVsCalculator(
           name: zh ? 'Zapier (年付阶梯)' : 'Zapier (Annual)',
           planBadge: zpPlan,
           costLabel: zpCostLabel,
+          monthlyUsd: zpCost,
           note: zpNote,
           percent: Math.max(6, (zpCost / maxVal) * 100),
           dot: n8nCost !== null && zpCost > n8nCost ? 'caution' : 'good',
@@ -1289,18 +1317,29 @@ export function evaluateVsCalculator(
   if (slug === 'firecrawl-vs-crawl4ai') {
     const pagesK = sliderValue;
     const selfhost = toggles.selfhost ?? false;
-    const jsonExtract = toggles.jsonExtract ?? false;
+    const jsonExtract = !selfhost && !!toggles.jsonExtract;
+    const hard = !selfhost && !jsonExtract && !!toggles.hard;
+    const plain = !selfhost && !jsonExtract && !hard && !!toggles.plain;
     const annual = toggles.annual ?? true;
-    const enterpriseSso = toggles.enterpriseSso ?? false;
+    const enterpriseSso = !selfhost && !!toggles.enterpriseSso;
 
     const pages = pagesK * 1000;
-    const fcCredits = pages * (jsonExtract ? 5 : 1);
-    const c4Credits = Math.round(pages * (jsonExtract ? 3 : 0.8));
+    // /scrape with JSON adds four Firecrawl credits. Crawl4AI extract is a
+    // standalone call including 5,000 model tokens, independent of rendering.
+    const fcRate = jsonExtract ? 5 : 1;
+    const fcCredits = pages * fcRate;
+    const c4Rate = jsonExtract || hard ? 3 : plain ? 0.1 : 0.8;
+    const c4Credits = Math.round(pages * c4Rate);
+    const credits = (n: number) => n.toLocaleString('en-US') + (zh ? ' 积分' : ' credits');
+    const workload = jsonExtract ? (zh ? 'JSON 提取' : 'JSON extraction')
+      : hard ? (zh ? '高难度页面' : 'Hard pages')
+      : plain ? (zh ? '静态 HTML' : 'Static HTML') : (zh ? '浏览器渲染' : 'Browser rendering');
 
     let fcCost: number | null;
     let fcPlan: string;
     let fcCostLabel: string;
     let fcNote: string;
+    let upgradeNote: string | undefined;
 
     let c4Cost: number | null;
     let c4Plan: string;
@@ -1329,9 +1368,8 @@ export function evaluateVsCalculator(
       fcCost = null;
       fcPlan = zh ? 'Cloud Enterprise（SSO/零留存询价）' : 'Cloud Enterprise (SSO quote)';
       fcCostLabel = zh ? 'Enterprise（联系销售报价）' : 'Enterprise (Custom quote)';
-      fcNote = zh
-        ? 'Firecrawl Cloud 仅在定制 Enterprise 档开放企业 SSO 与零数据留存（Zero-data retention）。'
-        : 'Firecrawl Cloud locks enterprise SSO and zero-data retention behind custom Enterprise quotes.';
+      fcNote = zh ? '向 Firecrawl 确认企业单点登录、数据保留和用量条款。'
+        : 'Ask Firecrawl to confirm SSO, retention terms and usage allowances.';
 
       c4Cost = null;
       c4Plan = zh ? 'Crawl4AI Enterprise（定制询价）' : 'Crawl4AI Enterprise (Custom quote)';
@@ -1341,26 +1379,44 @@ export function evaluateVsCalculator(
         : 'Crawl4AI Cloud Enterprise security/SSO uses custom quotes; alternatively self-host Apache-2.0 behind your internal auth gateway.';
     } else {
       const cycleLabel = annual ? (zh ? '年付' : 'annual') : (zh ? '月付' : 'monthly');
+      let fcBreakdown = '';
+      let c4Breakdown = '';
+      const packPrice = 5;
+      const fcTiers = [
+        { name: 'Hobby', base: annual ? 16 : 19, included: 5000, packCr: 1000 },
+        { name: 'Standard', base: annual ? 83 : 99, included: 100000, packCr: 2000 },
+        { name: 'Growth', base: annual ? 333 : 399, included: 500000, packCr: 2500 },
+        { name: 'Scale', base: annual ? 599 : 749, included: 1000000, packCr: 5000 },
+      ];
+      const [hobby, standard] = fcTiers;
+      // A tie is still affordable on Hobby. Show the first page that makes it cost more.
+      const packs = Math.floor((standard.base - hobby.base) / packPrice);
+      const limit = Math.floor((hobby.included + packs * hobby.packCr) / fcRate);
+      const nextHobby = formatUsd(hobby.base + (packs + 1) * packPrice);
+      const nextPage = (limit + 1).toLocaleString('en-US');
+      const output = jsonExtract ? 'JSON' : 'Markdown';
+      upgradeNote = zh
+        ? `按${annual ? '年付月均价' : '月付价'}，第 ${nextPage} 页 ${output} 会让 Hobby 多买一包积分，合计 ${nextHobby}。同样用量选 Standard 只需 ${formatUsd(standard.base)}。`
+        : `At ${annual ? 'annual' : 'monthly'} rates, ${nextPage} ${output} pages trigger another credit pack on Hobby. That brings the month to ${nextHobby}, compared with ${formatUsd(standard.base)} on Standard.`;
       if (fcCredits <= 1000) {
         fcCost = 0;
         fcPlan = zh ? 'Free ($0 · 1千积分)' : 'Free ($0 · 1k credits)';
         fcCostLabel = zh ? '$0/月' : '$0/mo';
       } else {
-        const fcTiers = [
-          { name: 'Hobby', base: annual ? 16 : 19, included: 5000, packCr: 1000 },
-          { name: 'Standard', base: annual ? 83 : 99, included: 100000, packCr: 2000 },
-          { name: 'Growth', base: annual ? 333 : 399, included: 500000, packCr: 2500 },
-          { name: 'Scale', base: annual ? 599 : 749, included: 1000000, packCr: 5000 },
-        ];
         let bestFc = { name: 'Scale', cost: Number.POSITIVE_INFINITY, extraPacks: 0, included: 1000000 };
         for (const tier of fcTiers) {
           const extraPacks = fcCredits > tier.included ? Math.ceil((fcCredits - tier.included) / tier.packCr) : 0;
-          const total = tier.base + extraPacks * 5;
+          const total = tier.base + extraPacks * packPrice;
           if (total <= bestFc.cost) {
             bestFc = { name: tier.name, cost: total, extraPacks, included: tier.included };
           }
         }
         fcCost = bestFc.cost;
+        if (bestFc.extraPacks) {
+          const base = formatUsd(bestFc.cost - bestFc.extraPacks * packPrice);
+          fcBreakdown = zh ? ` 基础费 ${base} + ${bestFc.extraPacks} 包 × ${formatUsd(packPrice)}。`
+            : ` ${base} base + ${bestFc.extraPacks} packs × ${formatUsd(packPrice)}.`;
+        }
         fcPlan =
           bestFc.extraPacks > 0
             ? zh
@@ -1371,13 +1427,9 @@ export function evaluateVsCalculator(
               : `${bestFc.name} (${cycleLabel} · ${(bestFc.included / 1000).toLocaleString()}k cr)`;
         fcCostLabel = zh ? `${formatUsd(fcCost)}/月` : `${formatUsd(fcCost)}/mo`;
       }
-      fcNote = jsonExtract
-        ? zh
-          ? `${fmtZhCount(pages)}页 × 5 积分（基础 1 + JSON/结构化抽取 +4）= ${fmtZhCount(fcCredits)}积分/月（403/404 错页亦扣 1 积分）。`
-          : `${pagesK}k pages × 5 credits (1 base + 4 JSON/Question add-on) = ${(fcCredits / 1000).toLocaleString()}k credits/mo (403/404 still bill 1 cr).`
-        : zh
-          ? `${fmtZhCount(pages)}页 Markdown 抓取 = ${fmtZhCount(fcCredits)}积分/月（含云端 Browser/增强代理，403/404 错页亦扣 1 积分）。`
-          : `${pagesK}k standard pages = ${(fcCredits / 1000).toLocaleString()}k credits/mo (includes managed proxies; 403/404 errors still cost 1 cr).`;
+      fcNote = (zh
+        ? `${pages.toLocaleString('en-US')} 页 × ${jsonExtract ? '5（基础 1 + JSON 4）' : '1'} = ${credits(fcCredits)}。`
+        : `${pages.toLocaleString('en-US')} pages × ${jsonExtract ? '5 (1 base + 4 JSON)' : '1'} = ${credits(fcCredits)}.`) + fcBreakdown;
 
       if (c4Credits <= 1000) {
         c4Cost = 0;
@@ -1389,17 +1441,20 @@ export function evaluateVsCalculator(
           { name: 'Builder', base: annual ? 82.5 : 99, included: 125000, extraPerK: 0.79 },
           { name: 'Scale', base: annual ? 415.83 : 499, included: 750000, extraPerK: 0.67 },
         ];
-        let bestC4 = { name: 'Scale', cost: Number.POSITIVE_INFINITY, extraK: 0, included: 750000 };
-        for (const tier of c4Tiers) {
-          const extraK = c4Credits > tier.included ? Math.ceil((c4Credits - tier.included) / 1000) : 0;
-          const total = roundCents(tier.base + extraK * tier.extraPerK);
-          if (total <= bestC4.cost) {
-            bestC4 = { name: tier.name, cost: total, extraK, included: tier.included };
-          }
-        }
+        // Budget for a fresh balance. Top-ups start at $10 and unused extras carry forward.
+        // https://crawl4ai.com/docs/credits
+        const bestC4 = c4Tiers.map(tier => {
+          const extra = Math.max(0, c4Credits - tier.included);
+          const topUp = extra ? Math.max(10, Math.ceil(extra * Math.round(tier.extraPerK * 100) / 1000) / 100) : 0;
+          return { ...tier, cost: roundCents(tier.base + topUp), topUp };
+        }).reduce((a, b) => a.cost < b.cost ? a : b);
         c4Cost = bestC4.cost;
+        if (bestC4.topUp) {
+          c4Breakdown = zh ? ` 基础费 ${formatUsd(bestC4.base)} + 加购 ${formatUsd(bestC4.topUp)}（最低 $10，余额可结转）。`
+            : ` ${formatUsd(bestC4.base)} base + ${formatUsd(bestC4.topUp)} top-up ($10 minimum, unused extras roll over).`;
+        }
         c4Plan =
-          bestC4.extraK > 0
+          bestC4.topUp > 0
             ? zh
               ? `${bestC4.name} + 加购 (${cycleLabel} · ${fmtZhCount(c4Credits)}积分)`
               : `${bestC4.name} + PAYG (${cycleLabel} · ${(c4Credits / 1000).toLocaleString()}k cr)`
@@ -1408,52 +1463,42 @@ export function evaluateVsCalculator(
               : `${bestC4.name} (${cycleLabel} · ${(bestC4.included / 1000).toLocaleString()}k cr)`;
         c4CostLabel = zh ? `${formatUsd(c4Cost)}/月` : `${formatUsd(c4Cost)}/mo`;
       }
-      c4Note = jsonExtract
-        ? zh
-          ? `按难站反爬 3 积分/页折算 ${fmtZhCount(c4Credits)}积分/月（官网标注调用失败不扣费）。`
-          : `${pagesK}k hard anti-bot pages × 3 credits = ${(c4Credits / 1000).toLocaleString()}k credits/mo (failed calls are free).`
-        : zh
-          ? `按真实浏览器渲染 0.8 积分/页折算 ${fmtZhCount(c4Credits)}积分/月（纯静态 HTML 仅 0.1 积分/页）。`
-          : `${pagesK}k real-browser pages × 0.8 credit = ${(c4Credits / 1000).toLocaleString()}k credits/mo (plain pages cost 0.1 cr).`;
+      c4Note = (zh
+        ? `${workload}，${pages.toLocaleString('en-US')} 页 × ${c4Rate} = ${credits(c4Credits)}。`
+        : `${workload} · ${pages.toLocaleString('en-US')} pages × ${c4Rate} = ${credits(c4Credits)}.`) + c4Breakdown;
     }
 
     const maxVal = Math.max(fcCost ?? 0, c4Cost ?? 0, 120);
     let deltaText: string;
     if (fcCost === null || c4Cost === null) {
-      deltaText = zh
-        ? `企业 SSO / 零数据留存均需各自 ${fcCostLabel}（或改用单容器 Apache-2.0 Crawl4AI 自建前置内网网关）`
-        : `Both managed Clouds require ${fcCostLabel} for Enterprise SSO/retention (or self-host Crawl4AI behind your VPC gateway)`;
+      deltaText = zh ? '两家企业单点登录的费用都需询价，请按相同用量索取报价。'
+        : 'Ask both providers for SSO quotes covering the same usage.';
     } else if (selfhost) {
       const save = roundCents(fcCost - c4Cost);
       deltaText = zh
-        ? `自托管模式下 Crawl4AI 单容器比 Firecrawl 七服务栈每月省约 ${formatUsd(save)} 服务器成本，且无 AGPL 传染与多服务运维负担`
-        : `Self-hosting Crawl4AI saves ~${formatUsd(save)}/mo in baseline VPS infra vs Firecrawl’s 7-service stack (Apache-2.0 vs AGPL-3.0)`;
-    } else if (fcCost < c4Cost) {
-      const save = roundCents(c4Cost - fcCost);
-      const yrSave = roundCents(save * 12);
+        ? `按示例主机预算，Crawl4AI 每月少花约 ${formatUsd(save)}。请另计运维、代理和模型用量。`
+        : `Crawl4AI costs about ${formatUsd(save)} less per month on these example servers. Budget separately for upkeep, proxies and models.`;
+    } else if (fcCost !== c4Cost) {
+      const lower = fcCost < c4Cost ? 'Firecrawl' : 'Crawl4AI';
+      const save = formatUsd(Math.abs(fcCost - c4Cost));
       deltaText = zh
-        ? `当前云端用量下 Firecrawl（${fcCostLabel}）较 Crawl4AI Cloud（${c4CostLabel}）每月少花 ${formatUsd(save)}（年省 ${formatUsd(yrSave)}）`
-        : `On Cloud at ${pagesK}k pages/mo: Firecrawl (${fcCostLabel}) saves ${formatUsd(save)}/mo (${formatUsd(yrSave)}/yr) vs Crawl4AI (${c4CostLabel})`;
-    } else if (c4Cost < fcCost) {
-      const save = roundCents(fcCost - c4Cost);
-      const yrSave = roundCents(save * 12);
-      deltaText = zh
-        ? `当前云端用量下 Crawl4AI Cloud（${c4CostLabel}）较 Firecrawl（${fcCostLabel}）每月少花 ${formatUsd(save)}（年省 ${formatUsd(yrSave)}）`
-        : `On Cloud at ${pagesK}k pages/mo: Crawl4AI (${c4CostLabel}) saves ${formatUsd(save)}/mo (${formatUsd(yrSave)}/yr) vs Firecrawl (${fcCostLabel})`;
+        ? `按${annual ? '年付月均价' : '月付价'}和零初始余额估算，${lower} 这个月少花 ${save}。`
+        : `${lower} costs ${save} less this month at ${annual ? 'annual rates' : 'monthly rates'}, starting with no spare credits.`;
     } else {
-      deltaText = zh
-        ? `当前用量下两家云端月费持平（均为 ${fcCostLabel}）；注意 Firecrawl 按页数扣 403/404 错页，Crawl4AI 失败不扣费`
-        : `At ${pagesK}k pages/mo, both Clouds break even at ${fcCostLabel} (Crawl4AI skips failed calls; Firecrawl bills 403/404)`;
+      deltaText = zh ? `两家本月估算相同，均为 ${fcCostLabel}。` : `Both estimates come to ${fcCostLabel}.`;
     }
 
     return {
       sliderFormatted: zh ? `每月 ${fmtZhCount(pages)}页` : `${pagesK}k pages/mo`,
+      upgradeNote,
       bars: [
         {
           id: 'firecrawl',
           name: 'Firecrawl',
           planBadge: fcPlan,
           costLabel: fcCostLabel,
+          monthlyUsd: fcCost,
+          creditLabel: selfhost || enterpriseSso ? undefined : credits(fcCredits),
           note: fcNote,
           percent: fcCost === null ? 0 : Math.max(6, (fcCost / maxVal) * 100),
           dot: fcCost === null || selfhost || jsonExtract ? 'caution' : 'good',
@@ -1464,6 +1509,8 @@ export function evaluateVsCalculator(
           name: 'Crawl4AI',
           planBadge: c4Plan,
           costLabel: c4CostLabel,
+          monthlyUsd: c4Cost,
+          creditLabel: selfhost || enterpriseSso ? undefined : credits(c4Credits),
           note: c4Note,
           percent: c4Cost === null ? 0 : Math.max(6, (c4Cost / maxVal) * 100),
           dot: 'good',
@@ -1471,9 +1518,15 @@ export function evaluateVsCalculator(
         },
       ],
       deltaText,
-      copyText: zh
-        ? `Firecrawl 对比 Crawl4AI（每月 ${fmtZhCount(pages)}页，${selfhost ? '自建' : annual ? '云端年付' : '云端月付'}${jsonExtract ? '，JSON/高反爬' : ''}${enterpriseSso ? '，企业SSO' : ''}）：Firecrawl ${fcCostLabel}（${fcPlan}）对 Crawl4AI ${c4CostLabel}（${c4Plan}）。https://dceniac.com/zh/oss/vs/firecrawl-vs-crawl4ai/`
-        : `Firecrawl vs Crawl4AI (${pagesK}k pages/mo, ${selfhost ? 'Self-Host' : annual ? 'Cloud annual' : 'Cloud monthly'}${jsonExtract ? ', JSON/Hard-site' : ''}${enterpriseSso ? ', Enterprise SSO' : ''}): Firecrawl ${fcCostLabel} (${fcPlan}) vs Crawl4AI ${c4CostLabel} (${c4Plan}). https://dceniac.com/oss/vs/firecrawl-vs-crawl4ai/`,
+      copyText: [
+        `Firecrawl vs Crawl4AI · ${zh ? fmtZhCount(pages) + '页/月' : pagesK + 'k pages/mo'} · ${selfhost
+          ? (zh ? '自建主机示例' : 'Self-hosted servers only')
+          : enterpriseSso ? 'Enterprise SSO' : workload + (annual ? (zh ? '，年付' : ', annual') : (zh ? '，月付' : ', monthly'))}`,
+        `Firecrawl ${fcCostLabel} (${fcPlan})`,
+        `Crawl4AI ${c4CostLabel} (${c4Plan})`,
+        ...(!selfhost && !enterpriseSso ? [fcNote, c4Note] : []),
+        `https://dceniac.com/${zh ? 'zh/' : ''}oss/vs/firecrawl-vs-crawl4ai/`,
+      ].join('\\n'),
     };
   }
 
@@ -1604,8 +1657,8 @@ export function evaluateVsCalculator(
       return {
         sliderFormatted: zh ? `每月 ${fmtZhCount(mins)}分钟` : `${minsK}k min/mo`,
         bars: [
-          { id: 'pipecat', name: 'Pipecat', planBadge: pcPlan, costLabel: pcCostLabel, note: pcNote, percent: 0, dot: 'caution', tone: 'muted' },
-          { id: 'livekit', name: 'LiveKit', planBadge: 'SIP', costLabel: carrier, note: detail, percent: 0, dot: 'caution', tone: 'muted' },
+          { id: 'pipecat', name: 'Pipecat', planBadge: pcPlan, costLabel: pcCostLabel, monthlyUsd: null, note: pcNote, percent: 0, dot: 'caution', tone: 'muted' },
+          { id: 'livekit', name: 'LiveKit', planBadge: 'SIP', costLabel: carrier, monthlyUsd: null, note: detail, percent: 0, dot: 'caution', tone: 'muted' },
         ],
         deltaText: detail,
         copyText: zh
@@ -1654,6 +1707,7 @@ export function evaluateVsCalculator(
           name: 'Pipecat',
           planBadge: pcPlan,
           costLabel: pcCostLabel,
+          monthlyUsd: pcCost,
           note: pcNote,
           percent: pcCost === null ? 0 : Math.max(6, (pcCost / maxVal) * 100),
           dot: pcCost === null ? 'caution' : 'good',
@@ -1664,6 +1718,7 @@ export function evaluateVsCalculator(
           name: 'LiveKit',
           planBadge: lkPlan,
           costLabel: lkCostLabel,
+          monthlyUsd: lkCost,
           note: lkNote,
           percent: Math.max(6, (lkCost / maxVal) * 100),
           dot: hipaaRbac ? 'caution' : 'good',
@@ -1733,6 +1788,7 @@ export function evaluateVsCalculator(
         name: 'Medusa',
         planBadge: medusaPlan,
         costLabel: rbac ? (zh ? 'Enterprise 议价' : 'Ent Required') : `$${medusaCost}/mo`,
+        monthlyUsd: rbac ? null : medusaCost,
         note: rbac
           ? zh
             ? 'ENTERPRISE-LICENSE.md 规定员工分级权限与 SSO 不属 MIT，须与 MedusaJS 签约。'
@@ -1754,6 +1810,7 @@ export function evaluateVsCalculator(
         name: 'Saleor',
         planBadge: saleorPlan,
         costLabel: `$${saleorCost.toLocaleString()}/mo`,
+        monthlyUsd: saleorCost,
         note: cloud
           ? zh
             ? '商业托管最低 $1,599/月含 20 万美金月成交额，超额部分抽 0.8%。'

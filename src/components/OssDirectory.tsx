@@ -3,17 +3,23 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowRight, Check, ChevronDown, Search } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
+import { DirectoryIntro } from './DirectoryIntro';
+import { CategoryComparison } from './CategoryComparison';
+import { LibrarySearch } from './LibraryLayout';
+import styles from './Library.module.css';
+import review from './Review.module.css';
 import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
+import { HomeDirectory, HomeHero } from '@/components/HomeIntro';
 import { Dot, OssCategoryView, OssCta, OssLogo, OssProjectView, ROW_FACTS } from '@/components/OssParts';
 import { LicenseWatchSubscribe } from '@/components/LicenseWatchSubscribe';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import type { CategoryMatrixView } from '@/data/category-matrices';
 import type { GuideSummary } from '@/types/guide';
-import { localePath, useI18n, type Language } from '@/lib/i18n';
-import { itemListNode, pageGraph, SITE_URL, webPageNode } from '@/lib/schema';
+import { useI18n, type Language } from '@/lib/i18n';
+import { directoryTrail, itemListNode, pageGraph, SITE_URL, webPageNode } from '@/lib/schema';
 import { cn } from '@/lib/utils';
 
 interface OssDirectoryProps {
@@ -29,6 +35,7 @@ interface OssDirectoryProps {
   active?: 'industries'; // 行业页和用途页在顶栏里高亮“分类”
   categoryMatrix?: CategoryMatrixView; // 重点多项目用途页顶部的横向裁决矩阵
   flagshipGuides?: GuideSummary[]; // 首页旗舰一手实证报告（由服务端切片传入）
+  homeCosts?: React.ReactNode;
 }
 
 // 表头和每一行共用的列。宽屏上四个结论列是固定宽度，左边都留给名字和介绍；窄一些的屏幕上按比例分。
@@ -50,10 +57,11 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
   active,
   categoryMatrix,
   flagshipGuides = [],
+  homeCosts,
 }) => {
   const { lang, t } = useI18n();
   const o = t.oss;
-  const [industry, setIndustry] = useState(initialIndustry);
+  const industry = initialIndustry;
   const [use, setUse] = useState(initialUse);
   const [onlyCommercial, setOnlyCommercial] = useState(false);
   const [query, setQuery] = useState('');
@@ -72,34 +80,21 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const pageFor = (ind: string, u: string) => {
-    const i = industries.find((x) => x.id === ind);
-    if (i) return { title: i.title, sub: i.description, href: i.href };
-    const x = allUses.find((y) => y.id === u);
-    if (x) return { title: x.title, sub: x.description, href: x.href };
-    return { title, sub, href: homeHref };
-  };
-  const current = pageFor(industry, use);
-  const heading = current.title;
-  const pick = (ind: string, u: string) => {
-    change(() => {
-      setIndustry(ind);
-      setUse(u);
-    });
-    const next = pageFor(ind, u);
-    if (ind !== 'all' && ind === industry) {
-      // 行业页内的二级用途筛选：同步到 ?use=<slug>，刷新 / 分享都能保留筛选状态
-      const params = new URLSearchParams(window.location.search);
-      if (u === 'all') params.delete('use');
-      else params.set('use', u);
-      const qs = params.toString();
-      window.history.replaceState(null, '', `${next.href}${qs ? `?${qs}` : ''}`);
-      return;
-    }
-    if (next.href !== pageFor(industry, use).href) {
-      window.history.replaceState(null, '', next.href);
-      document.title = `${next.title} — BuilderStack`;
-    }
+  const zh = lang === 'zh';
+  const topic = industries.find(i => i.id === industry) ?? allUses.find(u => u.id === initialUse);
+  const trail = topic && directoryTrail(lang, o.crumb, t.nav.industries, topic);
+  const initialPage = topic ? { title: topic.title, sub: topic.description, href: topic.href } : { title, sub, href: homeHref };
+  const isHome = initialIndustry === 'all' && initialUse === 'all';
+
+  // The selected use stays shareable on industry pages. Other pages use their existing links.
+  const pick = (id: string) => {
+    setQuery('');
+    if (industry === 'all') return;
+    change(() => setUse(id));
+    const url = new URL(window.location.href);
+    if (id === 'all') url.searchParams.delete('use');
+    else url.searchParams.set('use', id);
+    window.history.replaceState(null, '', url.pathname + url.search);
   };
 
   // 行业页挂载时读取 ?use=<slug>
@@ -127,6 +122,9 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
     const map = new Map<string, string>();
     for (const p of projects) {
       const parts: (string | undefined)[] = [p.name, p.what, p.useLabel];
+      const category = allUses.find((item) => item.id === p.use);
+      parts.push(category?.label, category?.title);
+      for (const item of industries) if (p.industries.includes(item.id)) parts.push(item.label);
       for (const s of p.scenarios) parts.push(s.label, s.text);
       for (const key of Object.keys(p.facts) as (keyof typeof p.facts)[]) {
         const f = p.facts[key];
@@ -136,41 +134,38 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
       map.set(p.id, parts.filter(Boolean).join(' \n ').toLowerCase());
     }
     return map;
-  }, [projects]);
+  }, [projects, allUses, industries]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     const pool = q ? projects : inIndustry;
-    return pool.filter(
+    const matches = pool.filter(
       (p) =>
         (q || use === 'all' || p.use === use) &&
         (!onlyCommercial || p.facts.commercial.verdict === 'good') &&
         (!q || (searchIndex.get(p.id) ?? '').includes(q))
     );
+    if (q) {
+      // Keep matches in descriptions and audit notes, but show named products first.
+      const rank = (p: OssProjectView) => p.name.toLowerCase().includes(q) ? 0 : 1;
+      matches.sort((a, b) => rank(a) - rank(b));
+    }
+    return matches;
   }, [projects, inIndustry, use, onlyCommercial, query, searchIndex]);
 
-  const checkedAt = projects.map((p) => p.checkedAt).sort().pop() ?? '';
-  const initialPage = pageFor(initialIndustry, initialUse);
-  const isHome = initialIndustry === 'all' && initialUse === 'all';
   const jsonLd = pageGraph(
-    isHome
+    !trail
       ? [
           webPageNode({
             path: homeHref,
-            name: title,
+            name: title.replace('\n', lang === 'zh' ? '' : ' '),
             description: sub,
             lang: lang as Language,
             dateModified: modifiedAt,
           }),
         ]
       : [
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: o.crumb, item: `${SITE_URL}${homeHref}` },
-              { '@type': 'ListItem', position: 2, name: initialPage.title, item: `${SITE_URL}${initialPage.href}` },
-            ],
-          },
+          trail.jsonLd,
           webPageNode({
             path: initialPage.href,
             name: initialPage.title,
@@ -191,8 +186,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
   );
 
   const tabs = [{ id: 'all', label: o.all, count: projects.length }, ...industries.filter((i) => i.count > 0)];
-  const chipUses = industry !== 'all' ? uses : uses.filter((u) => u.id === use);
-  const showUseChips = industry !== 'all' ? uses.length > 1 : use !== 'all';
+  const showUseChips = industry !== 'all' && uses.length > 1 && !query.trim();
   const grouped = industry === 'all' && use === 'all' && !query.trim();
   const groups = useMemo(() => {
     if (!grouped) return [{ id: '', label: '', href: '', items: shown }];
@@ -206,317 +200,52 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
     fn();
   }
 
-  return (
-    <div className="flex flex-1 flex-col text-[15px] leading-[1.6]">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
-      />
-      <Navbar active={active} />
-
-      <main id="main-content" className="flex-1">
-        <section className="border-b border-[var(--card-border)] bg-white">
-          <div className="dot-fade relative mx-auto max-w-[1120px] overflow-hidden px-5 pb-6 pt-7 text-center sm:px-10 sm:pb-8 sm:pt-10">
-            {!isHome && initialPage && (
-              <nav
-                aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'}
-                className="relative mb-3 flex flex-wrap justify-center gap-1.5 text-[13px] text-[var(--sub)]"
-              >
-                <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
-                  {o.crumb}
-                </Link>
-                <span>/</span>
-                <span aria-current="page" className="text-[var(--ink)]">
-                  {initialPage.title}
-                </span>
-              </nav>
-            )}
-            <div className="relative flex justify-center">
-              <Badge variant="outline" className="gap-2 px-3 py-1 font-mono text-[12px] font-medium text-[var(--ink)]">
-                <span aria-hidden="true" className="dot-status h-1.5 w-1.5 rounded-full bg-[var(--good)]" />
-                {o.homeBadge(projects.length, allUses.filter((u) => u.count > 0).length, checkedAt)}
-              </Badge>
-            </div>
-
-            <div className="relative">
-              <h1
-                className={cn(
-                  'mx-auto mt-3.5 max-w-[20em] text-balance text-[clamp(28px,3.8vw,46px)] font-bold leading-[1.14] tracking-[-0.025em]',
-                  lang === 'zh' && '[word-break:keep-all] [overflow-wrap:anywhere]'
-                )}
-              >
-                {heading}
-              </h1>
-            </div>
-
-            <div className="relative">
-              <p className="mx-auto mt-2.5 max-w-[36em] text-[clamp(14.5px,1.35vw,17px)] text-[var(--sub)]">
-                {current.sub}
-              </p>
-            </div>
-
-            <search className="relative block">
-              <label
-                htmlFor="oss-directory-search"
-                className="mx-auto mt-5 flex min-h-11 max-w-[520px] items-center gap-2.5 rounded-xl border border-[var(--control-border)] bg-white px-4 shadow-[0_2px_6px_rgba(20,20,20,0.06)] transition-[border-color,box-shadow] duration-150 focus-within:border-[var(--ink)] focus-within:shadow-[0_0_0_4px_rgba(20,20,20,0.08)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-transparent forced-colors:focus-within:outline-[Highlight]"
-              >
-                <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--muted)]" />
-                <input
-                  ref={searchRef}
-                  id="oss-directory-search"
-                  name="q"
-                  type="search"
-                  value={query}
-                  onChange={(e) => change(() => setQuery(e.target.value))}
-                  placeholder={o.searchPlaceholder}
-                  aria-label={o.searchPlaceholder}
-                  className="min-w-0 flex-1 bg-transparent text-[16px] sm:text-[15px] outline-none placeholder:text-[var(--muted)]"
-                />
-                <kbd
-                  aria-hidden="true"
-                  className="hidden rounded border border-[var(--card-border)] bg-[#F2F2EC] px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--ink)] sm:inline-block"
-                >
-                  ⌘K
-                </kbd>
-              </label>
-              {query.trim() && (industry !== 'all' || use !== 'all') && (
-                <p role="status" className="mt-3 flex justify-center">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--card-border)] bg-[#F2F2EC] px-3 py-1 font-mono text-[11.5px] text-[var(--ink)]">
-                    <Search aria-hidden="true" className="h-3 w-3" />
-                    {lang === 'zh'
-                      ? `正在全站 ${projects.length} 个项目中搜索`
-                      : `Searching all ${projects.length} projects across categories`}
-                  </span>
-                </p>
-              )}
-            </search>
-
-            <div className="relative mt-4 flex flex-wrap justify-center gap-x-6 gap-y-1.5 text-[12.5px] font-medium text-[var(--sub)]">
-              {o.basisItems.map((item) => (
-                <span key={item} className="inline-flex items-center gap-1.5">
-                  <Check aria-hidden="true" className="h-3.5 w-3.5 text-[var(--good)]" strokeWidth={2.6} />
-                  {item}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <div className="mx-auto w-full max-w-[1120px] px-5 sm:px-10">
-        {industry === 'all' && use === 'all' && !query.trim() && flagshipGuides.length > 0 && (
-          <section aria-labelledby="flagship-audits-heading" className="mt-6">
-            <h2
-              id="flagship-audits-heading"
-              className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]"
-            >
-              {lang === 'zh' ? '旗舰一手实证报告' : 'Flagship Primary-Source Audits'}
-            </h2>
-            <div className="mt-2.5 grid grid-cols-1 gap-3.5 md:grid-cols-2">
-              {flagshipGuides.map((fg) => (
-                <Link
-                  key={fg.slug}
-                  href={fg.href}
-                  className="group flex flex-col justify-between gap-2.5 rounded-xl border border-[var(--card-border)] border-l-[3px] border-l-[#141414] bg-white px-5 py-3.5 shadow-[0_1px_3px_rgba(20,20,20,0.06)] transition-[border-color,box-shadow] hover:border-[#141414] hover:shadow-[0_8px_20px_-8px_rgba(20,20,20,0.14)]"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-medium tabular-nums text-[var(--muted)]">
-                      <span>{fg.docId}</span>
-                      <time dateTime={fg.updatedAt}>{fg.updatedAt}</time>
-                    </div>
-                    <div className="mt-1 text-[15px] font-semibold leading-[1.35] text-[var(--ink)] group-hover:underline group-hover:underline-offset-4">
-                      {fg.title}
-                    </div>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--ink)]">
-                    <span>{t.guides.readReport}</span>
-                    <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-        {categoryMatrix && use === initialUse && industry === 'all' && !query.trim() && (
-          <section className="mt-8 overflow-hidden rounded-[10px] border border-[var(--line)] bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--wash)] px-5 py-4">
-              <div>
-                <div className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--muted)]">
-                  {t.categoryMatrix.kicker}
-                </div>
-                <h2 id="cat-matrix-heading" className="mt-1 text-[17px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                  {categoryMatrix.heading}
-                </h2>
-              </div>
-              {(categoryMatrix.compareHref || (categoryMatrix.extraCompares && categoryMatrix.extraCompares.length > 0)) && (
-                <ul className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-1.5 p-0">
-                  {categoryMatrix.compareHref && (
-                    <li>
-                      <Link
-                        href={localePath(lang, categoryMatrix.compareHref)}
-                        className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--ink)] underline decoration-[#CFCFC9] underline-offset-[3px] hover:decoration-[var(--ink)]"
-                      >
-                        <span>{categoryMatrix.compareLabel ?? t.categoryMatrix.compareLink}</span>
-                        <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-                      </Link>
-                    </li>
-                  )}
-                  {categoryMatrix.extraCompares?.map((extra) => (
-                    <li key={extra.href}>
-                      <Link
-                        href={localePath(lang, extra.href)}
-                        className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--ink)] underline decoration-[#CFCFC9] underline-offset-[3px] hover:decoration-[var(--ink)]"
-                      >
-                        <span>{extra.label}</span>
-                        <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <div
-              tabIndex={0}
-              role="region"
-              aria-labelledby="cat-matrix-heading"
-              className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ink)]"
-            >
-              <table className="w-full min-w-[780px] border-collapse text-left text-[13.5px]">
-                <caption className="sr-only">{categoryMatrix.heading}</caption>
-                <thead>
-                  <tr className="border-b border-[var(--line)] bg-white">
-                    {categoryMatrix.columns.map((col) => (
-                      <th
-                        key={col}
-                        scope="col"
-                        className="px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--muted)]"
-                      >
-                        {col}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--line)]">
-                  {categoryMatrix.rows.map((row) => (
-                    <tr
-                      key={row.id}
-                      className={cn(
-                        'transition-colors',
-                        row.rowTint === 'bad' && 'bg-[#FEF2F2]/50 hover:bg-[#FEF2F2]/80',
-                        row.rowTint === 'good' && 'bg-[#F0FDF4]/50 hover:bg-[#F0FDF4]/80',
-                        (!row.rowTint || row.rowTint === 'none') && 'bg-white hover:bg-[var(--wash)]'
-                      )}
-                    >
-                      <th scope="row" className="px-5 py-4 text-left align-top font-normal">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Dot verdict={row.verdict} />
-                          <Link
-                            href={row.href}
-                            className="font-semibold text-[var(--ink)] underline-offset-[3px] hover:underline"
-                          >
-                            {row.name}
-                          </Link>
-                          {row.microBadge && (
-                            <span
-                              className={cn(
-                                'rounded-[5px] border px-1.5 py-0.5 font-mono text-[10.5px] font-medium',
-                                row.microBadge.tone === 'bad' && 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]',
-                                row.microBadge.tone === 'good' && 'border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]',
-                                row.microBadge.tone === 'warn' && 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]'
-                              )}
-                            >
-                              {row.microBadge.text}
-                            </span>
-                          )}
-                        </div>
-                      </th>
-                      <td className="px-5 py-4 align-top">
-                        <div className="font-medium text-[var(--ink)]">{row.license}</div>
-                        <div className="mt-0.5 text-[12.5px] text-[var(--sub)]">{row.licenseNote}</div>
-                      </td>
-                      <td className="px-5 py-4 align-top font-mono text-[12.5px] tabular-nums text-[var(--ink)]">
-                        {row.minStack}
-                      </td>
-                      <td className="max-w-[230px] px-5 py-4 align-top text-[13.5px] leading-[1.55] text-[var(--sub)]">
-                        {row.freeCeiling}
-                      </td>
-                      <td className="px-5 py-4 align-top font-mono text-[12.5px] font-medium tabular-nums text-[var(--ink)]">
-                        {row.paidFloor}
-                      </td>
-                      <td className="max-w-[220px] px-5 py-4 align-top text-[13.5px] leading-[1.55] text-[var(--ink)]">
-                        {row.bestFor}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {categoryMatrix.guideHref && categoryMatrix.guideLabel && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] bg-[var(--wash)] px-5 py-3 text-[13px] text-[var(--sub)]">
-                <span>
-                  {t.categoryMatrix.guidePrefix}{' '}
+  const directoryTable = (
+        <div className={isHome ? "mt-5 rounded-xl border border-[var(--card-border)] bg-white shadow-[0_2px_6px_rgba(20,20,20,0.06)] [overflow:clip] md:mt-6" : styles.directory}>
+          {isHome && (
+            <div className="flex flex-wrap items-stretch gap-x-6 border-b border-[var(--line)] px-3.5 md:px-[18px]">
+              {tabs.map((i) => {
+                const isSelected = i.id === industry;
+                const href = i.id === 'all' ? homeHref : 'href' in i ? i.href : homeHref;
+                return (
                   <Link
-                    href={localePath(lang, categoryMatrix.guideHref)}
-                    className="font-medium text-[var(--ink)] underline decoration-[#CFCFC9] underline-offset-[3px] hover:decoration-[var(--ink)]"
+                    key={i.id}
+                    href={href}
+                    aria-current={isSelected ? 'page' : undefined}
+                    className={cn(
+                      'relative -mb-px inline-flex min-h-12 items-center gap-[7px] whitespace-nowrap text-[15px] transition-colors md:min-h-[52px]',
+                      isSelected ? 'font-semibold text-[var(--ink)]' : 'text-[var(--sub)] hover:text-[var(--ink)]'
+                    )}
                   >
-                    {categoryMatrix.guideLabel}
+                    {i.label}
+                    {i.count > 0 && <span className="text-[12.5px] font-normal tabular-nums text-[var(--sub)]">{i.count}</span>}
+                    {isSelected && (
+                      <motion.span
+                        layoutId="dir-industry-underline"
+                        transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                        aria-hidden="true"
+                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--accent)]"
+                      />
+                    )}
                   </Link>
-                </span>
-              </div>
-            )}
-          </section>
-        )}
+                );
+              })}
+            </div>
+          )}
 
-        <div className="mt-5 rounded-xl border border-[var(--card-border)] bg-white shadow-[0_2px_6px_rgba(20,20,20,0.06)] [overflow:clip] md:mt-6">
-          <div className="flex flex-wrap items-stretch gap-x-6 border-b border-[var(--line)] px-3.5 md:px-[18px]">
-            {tabs.map((i) => {
-              const isSelected = i.id === industry;
-              const href = i.id === 'all' ? homeHref : 'href' in i ? i.href : homeHref;
-              return (
-                <Link
-                  key={i.id}
-                  href={href}
-                  aria-current={isSelected ? 'page' : undefined}
-                  className={cn(
-                    'relative -mb-px inline-flex min-h-12 items-center gap-[7px] whitespace-nowrap text-[15px] transition-colors md:min-h-[52px]',
-                    isSelected ? 'font-semibold text-[var(--ink)]' : 'text-[var(--sub)] hover:text-[var(--ink)]'
-                  )}
-                >
-                  {i.label}
-                  {i.count > 0 && <span className="text-[12.5px] font-normal tabular-nums text-[var(--sub)]">{i.count}</span>}
-                  {isSelected && (
-                    <motion.span
-                      layoutId="dir-industry-underline"
-                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                      aria-hidden="true"
-                      className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--ink)]"
-                    />
-                  )}
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="md:flex md:items-start md:gap-2 md:px-[18px] md:py-3">
+          <div className={isHome ? 'md:flex md:items-start md:gap-2 md:px-[18px] md:py-3' : styles.filters}>
             {showUseChips && (
-              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 px-3.5 py-3 md:p-0">
+              <div className={styles.chips}>
                 <span className="mr-1 text-[13px] text-[var(--sub)] md:mr-1.5">{o.pick}</span>
-                {[{ id: 'all', label: o.all }, ...chipUses].map((u) => (
+                {[{ id: 'all', label: o.all }, ...uses].map((u) => (
                   <button
                     key={u.id}
                     type="button"
                     aria-pressed={use === u.id}
-                    onClick={() => pick(industry, u.id)}
-                    className={cn(
-                      'inline-flex min-h-10 items-center gap-[7px] whitespace-nowrap rounded-lg border px-3 text-sm transition-colors md:min-h-[34px]',
-                      use === u.id
-                        ? 'border-[var(--ink)] bg-[var(--ink)] font-medium text-white'
-                        : 'border-[var(--line)] bg-white hover:border-[var(--ink)]'
-                    )}
+                    onClick={() => pick(u.id)}
                   >
                     {u.label}
-                    <span className={cn('text-[12.5px] font-normal', use === u.id ? 'text-[#C9C9C4]' : 'text-[var(--sub)]')}>
+                    <span>
                       {u.id === 'all' ? inIndustry.length : inIndustry.filter((p) => p.use === u.id).length}
                     </span>
                   </button>
@@ -525,10 +254,7 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
             )}
 
             <div
-              className={cn(
-                'flex min-h-12 items-center justify-between gap-2.5 whitespace-nowrap px-3.5 text-sm md:ml-auto md:min-h-[34px] md:shrink-0 md:px-0',
-                showUseChips && 'max-md:border-t max-md:border-[var(--line)]'
-              )}
+              className={isHome ? 'flex min-h-12 items-center justify-between gap-2.5 whitespace-nowrap px-3.5 text-sm md:ml-auto md:min-h-[34px] md:shrink-0 md:px-0' : styles.commercial}
             >
               <label htmlFor="only-commercial-switch" className="cursor-pointer">
                 {o.only}
@@ -544,11 +270,11 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
 
           <div
             className={cn(
-              'sticky top-16 z-[2] flex min-h-9 items-center border-y border-[var(--card-border)] bg-[#ECECE6] px-3.5 text-[12.5px] font-semibold text-[#141414] md:grid md:min-h-10 md:gap-3 md:px-[18px]',
+              'sticky top-[var(--header-height)] z-[2] flex min-h-9 items-center border-y border-[var(--card-border)] bg-[var(--wash)] px-3.5 text-[12.5px] font-semibold text-[#141414] md:grid md:min-h-10 md:gap-3 md:px-[18px]',
               COLS
             )}
           >
-            <span>{o.projectCount(shown.length)}</span>
+            <span role="status" aria-live="polite">{o.projectCount(shown.length)}</span>
             {ROW_FACTS.map((key) => (
               <span key={key} className="hidden md:block">
                 {o.cols[key]}
@@ -573,9 +299,9 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                 const toggle = () => setOpen((prev) => ({ ...prev, [p.id]: !isOpen }));
                 const scenario = !query.trim() ? p.scenarios.find((s) => s.id === industry)?.text : undefined;
                 const verdict = (key: (typeof ROW_FACTS)[number]) => (
-                  <span className="inline-flex items-center gap-[7px] whitespace-nowrap text-sm font-medium">
+                  <span className="inline-flex max-w-full items-start gap-[7px] text-sm font-medium [&>.dot-status]:mt-1.5">
                     <Dot verdict={p.facts[key].verdict} />
-                    {p.facts[key].short ?? o.short[key][p.facts[key].verdict]}
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{p.facts[key].short ?? o.short[key][p.facts[key].verdict]}</span>
                   </span>
                 );
                 return (
@@ -596,13 +322,13 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                     <div
                       onClick={toggle}
                       className={cn(
-                        'relative grid w-full cursor-pointer grid-cols-2 items-center gap-x-3.5 gap-y-2.5 py-3.5 pl-3.5 pr-11 text-left transition-colors duration-150 hover:bg-[var(--wash)]',
-                        'md:min-h-[68px] md:gap-3 md:px-[18px] md:py-3',
+                        'relative grid w-full cursor-pointer grid-cols-2 items-start gap-x-3.5 gap-y-2.5 p-3.5 text-left transition-colors duration-150 hover:bg-[var(--wash)]',
+                        'md:min-h-[68px] md:items-center md:gap-3 md:px-[18px] md:py-3',
                         COLS,
                         isOpen && 'bg-[var(--wash)]'
                       )}
                     >
-                      <span className={cn('col-span-2 flex min-w-0 items-center gap-3', isOpen ? 'md:col-span-5' : 'md:col-span-1')}>
+                      <span className={cn('col-span-2 flex min-w-0 items-center gap-3 pr-8 md:pr-0', isOpen ? 'md:col-span-5' : 'md:col-span-1')}>
                         <OssLogo project={p} />
                         <span className="min-w-0">
                           <span className="flex flex-wrap items-center gap-1.5 text-[15.5px] font-semibold leading-[1.3]">
@@ -636,13 +362,13 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
                             })()}
                             {!p.confirmed && <span className="text-xs font-normal text-[var(--sub)]">{o.draft}</span>}
                           </span>
-                          <span className={cn('block text-[13px] text-[var(--sub)]', !isOpen && 'truncate')}>{scenario ?? p.what}</span>
+                          <span className={cn('block text-[13px] text-[var(--sub)]', !isOpen && (isHome ? 'truncate' : styles.excerpt))}>{scenario ?? p.what}</span>
                           {scenario && isOpen && <span className="mt-0.5 block text-[13px] text-[var(--sub)]">{p.what}</span>}
                         </span>
                       </span>
                       {!isOpen &&
                         ROW_FACTS.map((key) => (
-                          <span key={key}>
+                          <span key={key} className="min-w-0">
                             <span className="block text-xs text-[var(--sub)] md:hidden">{o.cols[key]}</span>
                             {verdict(key)}
                           </span>
@@ -726,12 +452,111 @@ export const OssDirectory: React.FC<OssDirectoryProps> = ({
           ))}
 
           {shown.length === 0 && (
-            <p className="px-[18px] py-11 text-center text-[var(--sub)]">
+            <div className={styles.empty}>
               {inIndustry.length === 0 && !query.trim() ? o.emptyCategory : o.empty}
-            </p>
+              {(onlyCommercial || query) && (
+                <button type="button" className="bs-link" onClick={() => {
+                  setOnlyCommercial(false);
+                  setQuery('');
+                  searchRef.current?.focus();
+                }}>{zh ? '重置搜索与商用筛选' : 'Clear search and commercial filter'}</button>
+              )}
+            </div>
           )}
         </div>
+  );
 
+  return (
+    <div className="flex flex-1 flex-col text-[15px] leading-[1.6]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
+      <Navbar active={active} />
+
+      <main id="main-content" className={isHome ? 'flex-1' : styles.page}>
+        {isHome ? (
+          <>
+            <HomeHero title={title} sub={sub} projects={projects} categoryCount={uses.length}
+              searchRef={searchRef} query={query} onSearch={(value) => change(() => setQuery(value))} />
+            {query.trim() && (
+              <section id="projects" tabIndex={-1} className="bs-shell pb-10" aria-label={lang === 'zh' ? '搜索结果' : 'Search results'}>
+                <div className="flex items-center justify-between gap-4">
+                  <h2 role="status" className="text-xl font-semibold">{o.projectCount(shown.length)}</h2>
+                  <button type="button" className="bs-link" onClick={() => {
+                    setQuery('');
+                    searchRef.current?.focus();
+                  }}>{lang === 'zh' ? '清空搜索' : 'Clear search'}</button>
+                </div>
+                {directoryTable}
+              </section>
+            )}
+            {homeCosts}
+            {!query.trim() && <HomeDirectory projects={projects}>{directoryTable}</HomeDirectory>}
+          </>
+        ) : (
+          topic && trail && <>
+            <DirectoryIntro topic={topic} parent={trail.parent} industry={industry !== 'all'} uses={uses}
+              projects={industry === 'all' ? projects.filter(p => p.use === initialUse) : inIndustry}
+              hasMatrix={!!categoryMatrix} onPick={id => { setOnlyCommercial(false); pick(id); }} />
+            <div className={styles.band}>
+              <div className="bs-shell">
+                {categoryMatrix && <CategoryComparison matrix={categoryMatrix} />}
+                <section id="project-list" className={styles.section} tabIndex={-1} aria-labelledby="listing-heading">
+                  <div className={styles.tools}>
+                    <h2 id="listing-heading" className={review.heading}>
+                      {query.trim() ? (zh ? '全站搜索结果' : 'Sitewide results') : (zh ? '项目列表' : 'Project directory')}
+                    </h2>
+                    <LibrarySearch id="oss-directory-search" inputRef={searchRef} shortcut value={query}
+                      placeholder={zh ? `搜索全站 ${projects.length} 个项目` : `Search all ${projects.length} projects`}
+                      onChange={value => change(() => setQuery(value))} />
+                  </div>
+                  {directoryTable}
+                </section>
+                <nav className={styles.industries} aria-label={zh ? '按行业浏览' : 'Browse by industry'}>
+                  <Link className="bs-link" href={homeHref}>{zh ? '所有项目' : 'All projects'}</Link>
+                  {industries.filter(i => i.count).map(i => (
+                    <Link key={i.id} href={i.href} aria-current={i.id === industry ? 'page' : undefined}>
+                      {i.label}<ArrowRight size={15} aria-hidden />
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            </div>
+          </>
+        )}
+
+        <div className="bs-shell">
+        {industry === 'all' && use === 'all' && !query.trim() && flagshipGuides.length > 0 && (
+          <section aria-labelledby="flagship-audits-heading" className="mt-12">
+            <h2 id="flagship-audits-heading" className="bs-title">
+              {lang === 'zh' ? '实测与指南' : 'Research and guides'}
+            </h2>
+            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+              {flagshipGuides.map((fg) => (
+                <Link
+                  key={fg.slug}
+                  href={fg.href}
+                  className="group flex flex-col justify-between gap-4 rounded-[var(--radius-card)] border border-[var(--card-border)] p-5 transition-colors hover:bg-[var(--wash)]"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-medium tabular-nums text-[var(--muted)]">
+                      <span>{fg.docId}</span>
+                      <time dateTime={fg.updatedAt}>{fg.updatedAt}</time>
+                    </div>
+                    <div className="mt-1 text-[15px] font-semibold leading-[1.35] text-[var(--ink)] group-hover:underline group-hover:underline-offset-4">
+                      {fg.title}
+                    </div>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--ink)]">
+                    <span>{t.guides.readReport}</span>
+                    <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
         <LicenseWatchSubscribe className="mt-12" />
         <OssCta />
         </div>

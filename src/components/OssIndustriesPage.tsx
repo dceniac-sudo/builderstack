@@ -1,26 +1,37 @@
 'use client';
 
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, ChevronRight, Factory, GraduationCap, Layers, ShoppingBag, Utensils, type LucideIcon } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { SiteFooter } from '@/components/SiteFooter';
-import { OssCategoryView, OssCta } from '@/components/OssParts';
-import { Badge } from '@/components/ui/badge';
-import { FadeUp } from '@/components/motion/MotionPrimitives';
+import { type OssCategoryView, OssCta, OssLogo } from '@/components/OssParts';
+import { Button } from '@/components/ui/button';
+import { LibraryIntro, LibrarySearch } from './LibraryLayout';
+import review from './Review.module.css';
+import styles from './Library.module.css';
 import { useI18n, localePath, type Language } from '@/lib/i18n';
 import { pageGraph, SITE_URL, webPageNode } from '@/lib/schema';
 
-export interface OssCategoryGroup {
-  id: string;
-  label: string;
-  href?: string;
-  items: OssCategoryView[];
+interface CategoriesProps {
+  industries: OssCategoryView[];
+  categories: (OssCategoryView & { projects: { name: string; logo?: string }[] })[];
 }
 
-export const OssIndustriesPage: React.FC<{ groups: OssCategoryGroup[] }> = ({ groups }) => {
+const industryIcons: Record<string, LucideIcon> = {
+  education: GraduationCap, ecommerce: ShoppingBag, restaurant: Utensils, manufacturing: Factory,
+};
+
+export const OssIndustriesPage: React.FC<CategoriesProps> = ({ industries, categories }) => {
   const { lang, t } = useI18n();
   const o = t.oss;
+  const zh = lang === 'zh';
+  const [query, setQuery] = useState('');
+  const search = useRef<HTMLInputElement>(null);
+  const term = query.trim().toLowerCase();
+  const total = categories.reduce((sum, item) => sum + item.count, 0);
+  const results = categories.filter(item => [item.label, item.title, ...item.projects.map(project => project.name)]
+    .some(text => text.toLowerCase().includes(term)));
   const pagePath = localePath(lang, '/oss/');
   const jsonLd = pageGraph([
     {
@@ -46,60 +57,72 @@ export const OssIndustriesPage: React.FC<{ groups: OssCategoryGroup[] }> = ({ gr
       />
       <Navbar active="industries" />
 
-      <main id="main-content" className="mx-auto w-full max-w-[1120px] flex-1 px-5 pt-10 sm:px-10 sm:pt-16">
-        <div>
-          <nav
-            aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'}
-            className="mb-4 text-sm text-[var(--sub)]"
-          >
-            <Link href={localePath(lang, '/')} className="hover:text-[var(--ink)]">
-              {o.crumb}
+      <main id="main-content" className={styles.page}>
+        <LibraryIntro current={t.nav.industries} title={o.industriesTitle}
+          description={zh ? `按用途查看 ${categories.length} 个分类中的 ${total} 个项目，或从你的行业开始选型。`
+            : `Explore ${total} software projects across ${categories.length} categories, or start with your industry.`}
+          aside={<>
+            <h2>{zh ? '按行业浏览' : 'Browse by industry'}</h2>
+            <ul className={styles.rows}>
+              {industries.map((item) => {
+                const Icon = industryIcons[item.id] ?? Layers;
+                return (
+                  <li key={item.id}>
+                    <Link href={item.href}>
+                      <Icon size={20} aria-hidden />
+                      <span>{item.label}</span>
+                      <small>{o.projectCount(item.count)}</small>
+                      <ChevronRight size={17} aria-hidden />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </>}>
+          <div className={review.actions}>
+            <Button asChild size="lg"><a href="#categories">
+              {zh ? '浏览全部分类' : 'Browse categories'} <ArrowDown size={17} aria-hidden />
+            </a></Button>
+            <Link href={localePath(lang, '/oss/vs/')} className="bs-link">
+              {t.nav.comparisons}<ArrowRight size={16} aria-hidden />
             </Link>
-            {' / '}
-            <span aria-current="page">{t.nav.industries}</span>
-          </nav>
-          <h1 className="text-[clamp(28px,4.2vw,44px)] font-semibold leading-[1.16] tracking-[-0.02em]">
-            {o.industriesTitle}
-          </h1>
-          <p className="mt-3 text-[var(--sub)]">{o.industriesSub}</p>
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {groups.map((g, gi) => (
-            <FadeUp as="section" key={g.id} delay={0.05 + gi * 0.04}>
-              <h2 className="text-[19px] font-semibold tracking-[-0.01em]">
-                {g.href ? (
-                  <Link href={g.href} className="underline-offset-4 hover:underline">
-                    {g.label}
-                  </Link>
-                ) : (
-                  g.label
-                )}
+          </div>
+        </LibraryIntro>
+        <section className={styles.band}>
+          <div className="bs-shell">
+            <div id="categories" className={styles.tools}>
+              <h2 className={review.heading} aria-live="polite" aria-atomic="true">
+                {term ? (zh ? `匹配 ${results.length} 个分类` : `${results.length} matching ${results.length === 1 ? 'category' : 'categories'}`)
+                  : (zh ? '按用途浏览' : 'Browse by use case')}
               </h2>
-              <ul className="mt-3">
-                {g.items.map((u) => (
-                  <li key={u.id}>
-                    <Link
-                      href={u.href}
-                      className="group flex min-h-9 items-center gap-3 text-[var(--sub)] transition-colors hover:text-[var(--ink)]"
-                    >
-                      <ArrowRight
-                        aria-hidden="true"
-                        className="h-3.5 w-3.5 shrink-0 text-[#B4B4AF] transition-all group-hover:translate-x-0.5 group-hover:text-[var(--ink)]"
-                      />
-                      <span className="text-[15px] text-[var(--ink)]">{u.label}</span>
-                      <Badge variant="mono" className="text-[10.5px] text-[var(--sub)]">
-                        {u.count}
-                      </Badge>
+              <LibrarySearch inputRef={search} id="category-search" value={query} onChange={setQuery}
+                placeholder={zh ? '搜索分类或项目' : 'Search categories or projects'} />
+            </div>
+            {results.length ? (
+              <ul className={styles.categories}>
+                {results.map(({ id, label, href, projects }) => (
+                  <li key={id}>
+                    <Link href={href}>
+                      <span className={styles.logos}>
+                        {projects.slice(0, 2).map(project => <OssLogo key={project.name} project={project} size={34} />)}
+                      </span>
+                      <span>{label}<small>{projects.map(project => project.name).join(', ')}</small></span>
+                      <ArrowRight size={18} aria-hidden />
                     </Link>
                   </li>
                 ))}
               </ul>
-            </FadeUp>
-          ))}
-        </div>
-
-        <OssCta />
+            ) : (
+              <div className={styles.empty}>
+                {zh ? '未找到对应的分类或项目。' : 'No matching categories or projects.'}
+                <button type="button" className="bs-link" onClick={() => { setQuery(''); search.current?.focus(); }}>
+                  {zh ? '查看全部分类' : 'Show all categories'}
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+        <div className="bs-shell"><OssCta /></div>
       </main>
 
       <SiteFooter />

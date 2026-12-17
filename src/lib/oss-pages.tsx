@@ -2,7 +2,8 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { OssDirectory } from '@/components/OssDirectory';
-import { OssIndustriesPage, type OssCategoryGroup } from '@/components/OssIndustriesPage';
+import { HomeCosts } from '@/components/HomeCosts';
+import { OssIndustriesPage } from '@/components/OssIndustriesPage';
 import { OssProjectPage } from '@/components/OssProjectPage';
 import type { OssCategoryView, OssFactView, OssProjectView } from '@/components/OssParts';
 import {
@@ -164,12 +165,12 @@ export function ossSlugMetadata(lang: Language, slug: string): Metadata {
 
 const HOME_COPY = {
   en: {
-    title: 'Can you actually use that open-source software?',
-    sub: 'Sorted by what you need and by industry. Each project answers four things first: commercial use, maintenance, setup and cost.',
+    title: 'Choose open source\nwith confidence.',
+    sub: 'Check licensing, hosting costs and setup before you commit.',
   },
   zh: {
-    title: '开源的系统，能不能直接拿来用？',
-    sub: '按要解决的事和行业整理，每个项目先告诉你四件事：让不让商用、有没有人维护、好不好装、要花多少钱。',
+    title: '选开源软件，\n心里更有底。',
+    sub: '选型前，先看清商用许可、托管成本和部署难度。',
   },
 };
 
@@ -197,6 +198,7 @@ function directory(lang: Language, industryId: string, useId: string, active?: '
       active={active}
       categoryMatrix={useId !== 'all' ? categoryMatrixForUse(useId, lang) : undefined}
       flagshipGuides={flagshipGuides}
+      homeCosts={path === '/' ? <HomeCosts lang={lang} /> : undefined}
     />
   );
 }
@@ -205,17 +207,14 @@ export function renderOssHome(lang: Language) {
   return directory(lang, 'all', 'all');
 }
 
-// 分类页：每个行业一栏，列出这个行业里出现的用途；不属于任何行业的用途放在最后一栏“各行业通用”
+// 项目按用途归类，只把目录搜索和展示需要的名字、图标传给客户端。
 export function renderOssIndustries(lang: Language) {
-  const uses = OSS_USES.map((u) => useView(u, lang)).filter((u) => u.count > 0);
-  const groups: OssCategoryGroup[] = OSS_INDUSTRIES.filter((i) => ossProjectsOfIndustry(i.id).length > 0).map((i) => {
-    const inIndustry = ossProjectsOfIndustry(i.id);
-    const view = industryView(i, lang);
-    return { id: i.id, label: view.label, href: view.href, items: uses.filter((u) => inIndustry.some((p) => p.use === u.id)) };
-  });
-  const anyIndustry = uses.filter((u) => ossProjectsOfUse(u.id).every((p) => p.industries.length === 0));
-  if (anyIndustry.length > 0) groups.push({ id: 'any', label: lang === 'en' ? 'Any industry' : '各行业通用', items: anyIndustry });
-  return <OssIndustriesPage groups={groups} />;
+  const categories = OSS_USES.map((u) => ({
+    ...useView(u, lang),
+    projects: ossProjectsOfUse(u.id).map((p) => ({ name: lang === 'en' ? p.nameEn ?? p.name : p.name, logo: p.logo })),
+  })).filter((u) => u.count > 0);
+  const industries = OSS_INDUSTRIES.map((i) => industryView(i, lang)).filter((i) => i.count > 0);
+  return <OssIndustriesPage categories={categories} industries={industries} />;
 }
 
 export function renderOssIndustry(lang: Language, industryId: string) {

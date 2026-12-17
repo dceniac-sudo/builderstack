@@ -5,7 +5,7 @@ import type { OssProject } from '@/types/oss';
 
 // /about/ is the only hand-written page without an underlying dataset date.
 // Bump this when AboutPage.tsx (methodology, channels, disclosure) changes.
-const ABOUT_UPDATED_AT = '2026-12-14';
+const ABOUT_UPDATED_AT = '2026-12-17';
 
 function latest(dates: (string | undefined)[]): string | undefined {
   return dates.filter((d): d is string => Boolean(d)).sort().pop();

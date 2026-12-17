@@ -31,6 +31,59 @@ const { pageMetadata } = await import('@/lib/site-meta');
 const { OFFICIAL_CHANNELS, ORGANIZATION_NODE, ORG_ID, WEBSITE_ID, articleNode, pageGraph, webPageNode } = await import('@/lib/schema');
 const { default: sitemap } = await import('@/app/sitemap');
 const { estimate, PRESETS } = await import('@/lib/livekit');
+const { calQuote } = await import('@/lib/cal-pricing');
+const { translatedLocation } = await import('@/lib/i18n-path');
+const { directoryTrail } = await import('@/lib/schema');
+
+test('Category and industry breadcrumbs follow the visible localized path', () => {
+  for (const lang of ['en', 'zh'] as const) {
+    const zh = lang === 'zh';
+    const root = zh ? '/zh/' : '/';
+    const label = zh ? '分类' : 'Categories';
+    const home = zh ? '开源项目' : 'Open source';
+    for (const [prefix, topics] of [['oss', OSS_USES], ['for', OSS_INDUSTRIES]] as const) {
+      for (const item of topics) {
+        const topic = { label: zh ? item.label : item.labelEn, href: root + prefix + '/' + item.id + '/' };
+        const trail = directoryTrail(lang, home, label, topic);
+        assert.deepEqual(trail.parent, { label, href: root + 'oss/' });
+        assert.deepEqual(trail.jsonLd.itemListElement.map(i => [i.position, i.name, i.item]), [
+          [1, home, 'https://dceniac.com' + root],
+          [2, label, 'https://dceniac.com' + trail.parent.href],
+          [3, topic.label, 'https://dceniac.com' + topic.href],
+        ]);
+      }
+    }
+  }
+});
+
+test('Language links are reciprocal for every route and preserve usable deep links', () => {
+  const paths = new Set(sitemap().map(({ url }) => new URL(url).pathname));
+  for (const path of paths) {
+    const zh = path.startsWith('/zh/');
+    const alternate = translatedLocation(zh ? 'en' : 'zh', path.slice(0, -1));
+    assert.ok(paths.has(alternate) && alternate !== path, path);
+    assert.equal(translatedLocation(zh ? 'zh' : 'en', alternate), path);
+  }
+  assert.equal(translatedLocation('zh', '/oss/n8n/', '', '#pricing'), '/zh/oss/n8n/#fact-cost');
+  for (const slug of ['chatwoot', 'jupyterhub']) {
+    assert.equal(translatedLocation('zh', '/oss/' + slug + '/', '', '#calculator'), '/zh/oss/' + slug + '/#fact-cost');
+  }
+  assert.equal(translatedLocation('zh', '/oss/livekit/', '', '#calculator?n=3'), '/zh/oss/livekit/#calculator?n=3');
+  assert.equal(translatedLocation('en', '/zh/for/education/', '?use=lms', '#project-list'), '/for/education/?use=lms#project-list');
+});
+
+test('Automation displays billing terms in place of savings for mixed cycles', () => {
+  for (const lang of ['en', 'zh'] as const) {
+    const note = (selfhost: boolean, sharing: boolean, users = 8) =>
+      evaluateVsCalculator('n8n-vs-activepieces', users, { selfhost, sharing }, lang).billingNote;
+    for (const description of [note(false, false), note(true, true)]) {
+      assert.match(description ?? '', lang === 'en' ? /n8n.*annually.*Activepieces.*monthly/ : /n8n.*年付.*Activepieces.*月付/);
+    }
+    assert.equal(note(true, false), undefined);
+    assert.equal(note(false, true), undefined);
+    assert.equal(note(false, false, 26), undefined);
+  }
+});
 
 test('LiveKit uses unrounded traffic for free eligibility and includes the host in webinar presets', () => {
   const audio = { mode: 'meeting', q: 'audio', rooms: 1, n: 31, hours: 2, rec: 0 } as const;
@@ -621,7 +674,7 @@ test('S2-05: llms-full.txt carries the paywall matrix, n8n telemetry and calcula
   for (const slug of ossVsSlugs()) {
     assert.ok(full.includes(`https://dceniac.com/oss/vs/${slug}/#tco-section`), `missing TCO deep link for ${slug}`);
   }
-  for (const calc of ['chatwoot', 'jupyterhub', 'livekit']) {
+  for (const calc of ['chatwoot', 'jupyterhub', 'livekit', 'cal-com', 'supabase']) {
     assert.ok(full.includes(`https://dceniac.com/oss/${calc}/#calculator`), `missing calculator deep link for ${calc}`);
   }
   assert.ok(full.includes('https://dceniac.com/rss.xml'));
@@ -943,7 +996,7 @@ test('BS-07: Batch-4 calculators (firecrawl-vs-crawl4ai, pipecat-vs-livekit) enf
     // 1) Firecrawl vs Crawl4AI
     const fcView = ossVsComparison('firecrawl-vs-crawl4ai', lang)!;
     assert.ok(fcView, 'firecrawl-vs-crawl4ai must exist');
-    assert.equal(fcView.checkedAt, '2026-12-05');
+    assert.equal(fcView.checkedAt, '2026-12-16');
     assert.equal(fcView.stickyCtaSponsored, false);
     assert.equal(fcView.left.ctaSponsored, false);
     assert.equal(fcView.right.ctaSponsored, false);
@@ -1234,6 +1287,105 @@ test('SEO-LOOP-02: Plural VS resolution links all n8n pairs, rising titles pass 
   }
   for (const id of ['flagsmith', 'supabase', 'twenty', 'jupyterhub', 'uptime-kuma', 'zammad', 'chatwoot'] as const) {
     assert.ok((targetCounts.get(id) ?? 0) >= 3, `${id} expected >=3 contextual peer comparison inlinks, got ${targetCounts.get(id) ?? 0}`);
+  }
+});
+
+test('Cal.com quotes cap Individuals at one host and agree with the comparison for paid seats', () => {
+  assert.equal(calQuote('Individuals', 5, false).seats, 1);
+  assert.equal(calQuote('Individuals', 5, true).yearly, 0);
+  assert.equal(calQuote('Teams', 5, true).annualDiscount, 240);
+  assert.equal(calQuote('Organizations', 20, false).yearly, 8880);
+  for (const annual of [true, false]) {
+    for (const sso of [true, false]) {
+      const plan = sso ? 'Organizations' : 'Teams';
+      const quote = calQuote(plan, 20, annual);
+      const cal = evaluateVsCalculator('cal-vs-calendly', 20, { annual, sso }, 'en').bars[0];
+      assert.equal(cal.yearlyLabel, '$' + quote.yearly.toLocaleString('en-US'));
+      assert.equal(cal.costLabel, '$' + quote.monthly + '/mo');
+    }
+  }
+});
+
+test('Every comparison preset supplies two chart prices or explicitly skips an unpriced or unmatched plan', () => {
+  for (const lang of ['en', 'zh'] as const) {
+    for (const slug of ossVsSlugs()) {
+      const { calc } = ossVsComparison(slug, lang)!;
+      const defaults = Object.fromEntries(calc.toggles.map(({ key, defaultValue }) => [key, defaultValue]));
+      for (const preset of calc.presets) {
+        const { bars } = evaluateVsCalculator(slug, preset.sliderValue, { ...defaults, ...preset.toggles }, lang);
+        assert.ok(bars.length >= 2);
+        for (const { monthlyUsd } of bars) {
+          assert.ok(monthlyUsd === null || (Number.isFinite(monthlyUsd) && monthlyUsd >= 0), slug + '/' + preset.id);
+        }
+      }
+    }
+    const sip = evaluateVsCalculator('pipecat-vs-livekit', 50, { outbound: true }, lang);
+    assert.deepEqual(sip.bars.map(bar => bar.monthlyUsd), [null, null]);
+    const quote = evaluateVsCalculator('appsmith-vs-retool', 25, {}, lang, { deployment: 'new' });
+    assert.equal(quote.bars[1].monthlyUsd, null);
+  }
+});
+
+test('Homepage comparisons keep numeric estimates separate from custom quotes in both languages', () => {
+  for (const lang of ['en', 'zh'] as const) {
+    const prices = (slug: string, value: number, flags: Record<string, boolean>) =>
+      evaluateVsCalculator(slug, value, flags, lang).bars.slice(0, 2).map((bar) => bar.monthlyUsd);
+    assert.deepEqual(prices('cal-vs-calendly', 20, { annual: true, sso: true }), [560, 380]);
+    assert.deepEqual(prices('cal-vs-calendly', 20, { annual: false, sso: false }), [320, 400]);
+    assert.deepEqual(prices('n8n-vs-activepieces', 26, { selfhost: false, sharing: true }), [null, null]);
+    assert.deepEqual(prices('nocodb-vs-baserow', 5, { selfhost: false, kanbanViews: true }), [60, 50]);
+    assert.deepEqual(prices('pipecat-vs-livekit', 1, { video: false }), [10, 0]);
+  }
+});
+
+test('Cal.com and Calendly examples match their 12-month totals and copied estimates', () => {
+  for (const lang of ['en', 'zh'] as const) {
+    const comparison = ossVsComparison('cal-vs-calendly', lang)!;
+    assert.equal(comparison.checkedAt, '2026-12-16');
+    for (const [id, yearly, other] of [
+      ['single', '$0', '$0'], ['solo', '$0', '$120'],
+      ['team5', '$720', '$960'], ['sso20', '$6,720', '$4,560'],
+    ]) {
+      const preset = comparison.calc.presets.find(p => p.id === id)!;
+      const result = evaluateVsCalculator(comparison.slug, preset.sliderValue, preset.toggles, lang);
+      assert.deepEqual(result.bars.slice(0, 2).map(bar => bar.yearlyLabel), [yearly, other]);
+      assert.ok(result.copyText.includes(yearly) && result.copyText.includes(other));
+      if (id === 'single') assert.doesNotMatch(result.copyText, /Standard|saves|省/);
+    }
+  }
+});
+
+test('Firecrawl and Crawl4AI price the same 10,000-page workloads and apply top-up minimums', () => {
+  for (const lang of ['en', 'zh'] as const) {
+    const suffix = lang === 'zh' ? '/月' : '/mo';
+    const calc = (toggles: Record<string, boolean>, k = 10) =>
+      evaluateVsCalculator('firecrawl-vs-crawl4ai', k, toggles, lang);
+    const examples = ossVsComparison('firecrawl-vs-crawl4ai', lang)!.calc.presets;
+    for (const [id, fc, c4, credits, other] of [
+      ['browser10', '$41', '$8.33', '10,000', '8,000'],
+      ['json10', '$83', '$28.33', '50,000', '30,000'],
+    ]) {
+      const preset = examples.find(p => p.id === id)!;
+      assert.equal(preset.sliderValue, 10);
+      const result = calc(preset.toggles);
+      assert.deepEqual(result.bars.map(b => b.costLabel), [fc + suffix, c4 + suffix]);
+      assert.ok(result.bars[0].creditLabel?.startsWith(credits));
+      assert.ok(result.bars[1].creditLabel?.startsWith(other));
+      assert.ok(result.copyText.includes(credits) && result.copyText.includes(other));
+    }
+    assert.deepEqual(calc({ plain: true }).bars.map(b => b.costLabel), ['$41' + suffix, '$0' + suffix]);
+    assert.deepEqual(calc({ hard: true }).bars.map(b => b.costLabel), ['$41' + suffix, '$28.33' + suffix]);
+    assert.deepEqual(calc({ jsonExtract: true, annual: false }).bars.map(b => b.costLabel), ['$99' + suffix, '$30' + suffix]);
+    assert.equal(calc({}, 13).bars[1].costLabel, '$18.33' + suffix);
+    assert.match(calc({}, 10).copyText, /5 .*× \$5/);
+    assert.match(calc({}).upgradeNote!, /18,001.*\$86.*\$83/);
+    assert.match(calc({ jsonExtract: true }).upgradeNote!, /3,601.*\$86.*\$83/);
+    assert.match(calc({ annual: false }).upgradeNote!, /21,001.*\$104.*\$99/);
+    assert.equal(calc({}, 18).bars[0].costLabel, '$81' + suffix);
+    assert.equal(calc({}, 19).bars[0].costLabel, '$83' + suffix);
+    assert.equal(calc({ selfhost: true }).upgradeNote, undefined);
+    assert.equal(calc({ enterpriseSso: true }).upgradeNote, undefined);
+    assert.doesNotMatch(calc({ selfhost: true, jsonExtract: true, enterpriseSso: true }).copyText, /SSO|JSON/);
   }
 });
 

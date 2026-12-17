@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext } from 'react';
 
-import { localePath, type Language } from '@/lib/i18n-path';
+import { localePath, translatedLocation, type Language } from '@/lib/i18n-path';
 
 export { localePath };
 export type { Language };
@@ -292,8 +292,7 @@ export const I18nProvider: React.FC<{
       localStorage.setItem('builderstack_lang', newLang);
     } catch {}
     const { pathname, search, hash } = window.location;
-    const base = pathname.replace(/^\/zh(?=\/|$)/, '') || '/';
-    window.location.assign(localePath(newLang, base) + search + hash);
+    window.location.assign(translatedLocation(newLang, pathname, search, hash));
   };
 
   return (

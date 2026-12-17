@@ -860,6 +860,7 @@ const SEARCH_TITLE_ZH: Partial<Record<string, string>> = {
   tastyigniter: 'TastyIgniter 餐厅点餐系统与扩展费用',
   woocommerce: 'WooCommerce 开店成本与付费扩展',
   supabase: '自建 Supabase 的主机配置和月费试算',
+  'cal-com': 'Cal.com 价格与套餐，免费版限制和团队年费',
   'uptime-kuma': 'Uptime Kuma 自建监控与状态页成本',
 };
 
@@ -869,6 +870,7 @@ const SEARCH_SUMMARY_ZH: Partial<Record<string, string>> = {
   directus: '用 Directus 给 SQL 数据库搭后台，先核对 Core 自建版的席位与表数量限制，再估算启用 SSO 或扩大团队的成本。',
   nocodb: 'NocoDB 可将现有数据库变成协作表格。对比自建与托管方案的视图、席位限制和费用，了解 SAML 单点登录与行级权限分别在哪一档开放。',
   supabase: '用两档服务器配置估算自建 Supabase 的主机、备份和维护费用。按项目数和流量与 Pro 对比，算出每月能花多少时间维护。',
+  'cal-com': 'Cal.com 一个人免费用到哪一步？调整接受预约的人数，对比轮流分配预约和单点登录的月费、年费，以及自建 cal.diy 的功能限制。',
 };
 
 export function ossSearchTitleZh(id: string, name: string): string {
@@ -902,7 +904,7 @@ const SEARCH_SUMMARY_EN: Record<string, string> = {
   n8n: 'Free to self-host for internal use. Hosting for others or letting clients configure workflows requires a commercial license. Cloud starts at €20 a month, billed annually.',
   twenty: 'Twenty CRM is $0 to self-host under AGPL-3.0 (2 GB+ RAM, unlimited users). Self-hosted SSO & row permissions cost $19/user/mo; Cloud is $9 or $39/user/mo.',
   invoiceninja: 'Free to self-host under ELv2 for core invoicing; no reselling as SaaS. A $40/yr white-label key removes client branding and enables e-invoicing.',
-  'cal-com': 'Cal.com is free for solo users. Annual Teams costs $12 per user monthly, Organizations $28 with SSO. The cal.diy repo omits team features.',
+  'cal-com': 'Cal.com pricing starts at $0 for one host. Calculate monthly and yearly costs for Teams or Organizations and see when round robin or SSO requires an upgrade.',
   appsmith: 'Appsmith Community Edition is free under Apache-2.0 with unlimited self-hosted users (needs 8 GB RAM Docker host). Business is $15/user/mo; SAML SSO is $2,500/mo.',
   papermark: 'Papermark Cloud starts at €24/mo Pro and €59–€99/mo for Business/Data Rooms. Self-hosting AGPL core requires Postgres, S3/Blob, Resend and Tinybird.',
   activepieces: 'Activepieces core is free under MIT; production self-hosting needs Postgres, Redis and S3. Team is $200/mo for 25 users + SSO, capped at 50,000 credits/mo.',
@@ -935,6 +937,7 @@ const SEARCH_TITLE_EN: Record<string, string> = {
   zammad: 'Zammad Community Edition: AGPL-3.0, $0 SAML SSO vs Hosted',
   flagsmith: 'Flagsmith pricing: BSD-3, Enterprise SSO & $40/$250 Cloud',
   supabase: 'Self-Host Supabase or Use Pro? VPS Cost Calculator',
+  'cal-com': 'Cal.com Pricing, Free Plan Limits and Team Costs',
   firecrawl: 'Firecrawl pricing & self-hosting: AGPL, Docker & Cloud',
   crawl4ai: 'Crawl4AI pricing & self-hosting: Apache-2.0 & Cloud',
   openclaw: 'OpenClaw pricing & alternatives: VPS, API costs & risks',
@@ -955,7 +958,7 @@ const PRICE_ANSWER_EN: Record<string, string> = {
   twenty: 'Self-hosting Twenty Pro is free under AGPL-3.0 for unlimited users, objects and records (up to 5 workspaces with field-level custom roles; requires 2 GB+ RAM, PostgreSQL and Redis). SAML/OIDC SSO and row-level permissions on your own server require the Organization plan at $19/user/month billed yearly ($25 monthly; Enterprise from $50,000/yr). Managed Twenty Cloud is $9/user/month (Pro) or $39/user/month (Organization) billed yearly ($12 or $51 monthly). Prices checked November 4, 2026.',
   invoiceninja: 'Self-hosting is free for core invoicing with unlimited clients and users, including built-in generic OIDC sign-in. The $40-a-year white-label LICENSE_KEY per install removes “Created by Invoice Ninja” from client PDFs and the portal and also enables e-invoicing. Hosted plans are free up to 5 clients, then $14 a month for Ninja Pro or from $18 a month for Enterprise.',
   zammad: 'Free to self-host under AGPL-3.0; you pay for the server (minimum 2 cores and 6 GB of RAM, plus 4 GB if Elasticsearch runs on the same host). Official hosted plans start at €7 per agent a month (up to 5 agents), €16 (up to 35) and €25 (unlimited), billed annually before VAT.',
-  'cal-com': 'Cal.com Cloud lists Individuals at $0/month (unlimited event types), Teams at $12/user/month billed yearly ($16 monthly), and Organizations at $28/user/month billed yearly ($37 monthly, adding SAML SSO and SCIM). The public MIT repo cal.diy omits Teams and SSO. Maintainers recommend personal, non-production use. Prices checked December 14, 2026.',
+  'cal-com': 'The Individuals plan costs $0 for one host. Five hosts sharing bookings on Teams cost $60 a month with annual billing or $80 when paying monthly. SAML single sign-on requires Organizations, starting at $28 per host per month billed annually.',
   appsmith: 'Self-hosting the Apache-2.0 Community edition (appsmith-ce) is free for unlimited users on an 8 GB+ RAM host. Appsmith Cloud Free covers up to 5 users; Business costs $15 per user a month (up to 99 users) and Enterprise starts at $2,500 a month for 100 users (required for SAML / OIDC SSO and SCIM). Prices checked November 15, 2026.',
   papermark: 'Self-hosting the AGPLv3 core has no license fee, though you pay for PostgreSQL, S3/Vercel Blob storage, Resend emails and Tinybird analytics pipelines. Official Papermark Cloud lists Free at €0/mo (1 user, 50 docs), Pro at €24/mo (1 user), Business at €59/mo (3 seats, +€20/extra seat) and Data Rooms Base Plus at €99/mo (3 seats, +€33/extra seat) billed annually. Prices checked November 15, 2026.',
   activepieces: 'Self-hosting the MIT Community edition costs $0 in software fees (production architecture requires PostgreSQL, Redis and S3 object storage). Official pricing lists Free at $0/mo (1,000 credits, up to 5 users), Plus at $20/mo (10,000 credits, up to 5 users) and Team at $200/mo on Cloud or on-prem ($166.67/mo billed annually; 25 users, unlimited projects, standard roles and SSO), capped at 50,000 credits/mo with $0.007/credit overage. Audit logs, custom RBAC, SCIM and Git Sync need Ultimate (custom quote); white-label Embed is about $36k/yr. Prices checked November 19, 2026.',

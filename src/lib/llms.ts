@@ -14,6 +14,12 @@ import type { GuideArticleView } from '@/types/guide';
 
 const CALCULATOR_PAGES: { slug: string; title: string; summary: string; controls: string }[] = [
   {
+    slug: 'cal-com',
+    title: 'Cal.com Pricing Calculator',
+    summary: 'Estimate monthly and yearly costs for Individuals, Teams and Organizations.',
+    controls: 'plan, hosts taking bookings and billing cycle',
+  },
+  {
     slug: 'chatwoot',
     title: 'Chatwoot Self-Hosted vs Cloud Seat Cost Calculator',
     summary:
@@ -29,10 +35,15 @@ const CALCULATOR_PAGES: { slug: string; title: string; summary: string; controls
   },
   {
     slug: 'livekit',
-    title: 'LiveKit WebRTC SFU Outbound Bandwidth & Egress Calculator',
-    summary:
-      'Calculate N*(N-1) WebRTC video egress bandwidth (Mbps), monthly traffic transfer, and headless Chrome Egress recording CPU requirements.',
-    controls: 'inputs for people per room, rooms, hours/month and recorded rooms; meeting vs webinar and 1080p/720p/audio toggles; 3 presets',
+    title: 'LiveKit Cost Calculator',
+    summary: 'Compare LiveKit Cloud and self-hosting costs and share a usage estimate.',
+    controls: 'room type, participants, hours, quality, recording and optional hosting costs',
+  },
+  {
+    slug: 'supabase',
+    title: 'Supabase Self-Hosting Cost Calculator',
+    summary: 'Compare hosting and maintenance costs with Supabase Pro.',
+    controls: 'projects, server, backups, egress, maintenance time and hourly rate',
   },
 ];
 
@@ -108,7 +119,7 @@ export function buildLlmsTxt(): string {
     '',
     '## Interactive Self-Hosting Cost & Sizing Calculators',
     '',
-    'All calculators run client-side in the page; every estimate can be copied as plain text and cites the pricing page it was computed from.',
+    'Calculators run in the browser. The comparison pages let you copy an estimate as plain text.',
     '',
     ...CALCULATOR_PAGES.map(
       (c) => `- [${c.title}](${SITE_URL}/oss/${c.slug}/#calculator): ${c.summary} Controls: ${c.controls}.`
