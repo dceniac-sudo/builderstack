@@ -97,7 +97,9 @@ export function Navbar() {
       href: localePath(lang, item.href),
       onNavigate: () => {
         setOpen(false);
-        if (item.id === 'costs' && path === '/') setAtCalculator(true);
+        // Prime the home section before the route commits so that the underline
+        // never targets Directory between the click and the first scroll reading.
+        if (item.id === 'costs') setAtCalculator(true);
         // Respond during the route transition, then defer to the committed URL.
         React.startTransition(() => highlight(item.id));
       },
@@ -121,7 +123,8 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[var(--card-border)] bg-white text-[15px] leading-[1.6]">
       <div ref={bar} className="bs-shell bs-tabs bs-primary flex h-[var(--header-height)] items-center justify-between gap-2 tracking-[-0.018em] min-[970px]:text-base">
-        <Link href={localePath(lang, '/')} className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
+        <Link href={localePath(lang, '/')} className="flex items-center gap-2.5"
+          onNavigate={() => { setOpen(false); setAtCalculator(false); }}>
           <Logo size={29} decorative className="shrink-0" />
           <span className="text-lg font-[670] tracking-[-0.032em] sm:text-xl">BuilderStack</span>
         </Link>
