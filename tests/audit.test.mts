@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
@@ -34,6 +34,25 @@ const { estimate, PRESETS } = await import('@/lib/livekit');
 const { calQuote } = await import('@/lib/cal-pricing');
 const { translatedLocation } = await import('@/lib/i18n-path');
 const { directoryTrail } = await import('@/lib/schema');
+
+test('Legacy redirects keep exact matches before Cloudflare wildcard rules and lead to canonical pages', () => {
+  const paths = new Set(sitemap().map(({ url }) => new URL(url).pathname));
+  const rules = readFileSync(path.join(SRC_DIR, '../public/_redirects'), 'utf8')
+    .split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+  const seen = new Set<string>();
+  let dynamic = 0;
+  for (const line of rules) {
+    const [source, target, code] = line.split(/\s+/);
+    if (/[*:]/.test(source)) dynamic++;
+    else assert.equal(dynamic, 0, 'Move exact redirect before wildcard rules: ' + source);
+    assert.equal(code, '301');
+    assert.ok(!seen.has(source) && !paths.has(source), source);
+    assert.ok(paths.has(target), target);
+    seen.add(source);
+  }
+  assert.ok(dynamic <= 100 && rules.length - dynamic <= 2000);
+  assert.ok(seen.has('/zh/oss/ai/livekit/') && seen.has('/zh/oss/ai/*'));
+});
 
 test('Category and industry breadcrumbs follow the visible localized path', () => {
   for (const lang of ['en', 'zh'] as const) {
