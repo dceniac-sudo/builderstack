@@ -27,6 +27,12 @@ const CALCULATOR_PAGES: { slug: string; title: string; summary: string; controls
     controls: 'inputs for support agents (1–500) and conversations/month; channel-mode and paid-feature toggles; 3 presets',
   },
   {
+    slug: 'directus',
+    title: 'Directus 12 License & $499/mo Cliff Checker',
+    summary: 'Check MSCL-1.0-GPL Core caps, <$5M Open Innovation Grant eligibility, and Team seat/collection costs.',
+    controls: 'Studio seats, SQL collections, SSO, Grant eligibility, telemetry and billing cycle',
+  },
+  {
     slug: 'jupyterhub',
     title: 'JupyterHub Classroom RAM, CPU & Cloud Cost Calculator',
     summary:
@@ -44,6 +50,12 @@ const CALCULATOR_PAGES: { slug: string; title: string; summary: string; controls
     title: 'Supabase Self-Hosting Cost Calculator',
     summary: 'Compare hosting and maintenance costs with Supabase Pro.',
     controls: 'projects, server, backups, egress, maintenance time and hourly rate',
+  },
+  {
+    slug: 'windmill',
+    title: 'Windmill CE Limits & Self-Hosted EE Calculator',
+    summary: 'Check CE workspace/user/OAuth caps, pure-AGPL source build rules, and $20/builder + $10/operator + $50/worker EE bills.',
+    controls: 'builders, total users, workspaces, 2 GB workers, auth mode, EE features and pure-AGPL flag',
   },
 ];
 
@@ -299,9 +311,16 @@ export function buildLlmsFullTxt(): string {
 
     lines.push(`### ${name} — ${SITE_URL}/oss/${p.id}/`);
     lines.push(`- ${useLabel} · Checked ${p.checkedAt}${p.handsOn ? ' · Hands-on' : ''} · Repo: ${p.repoUrl}`);
+    const searchSummary = ossSearchSummaryEn(p.id);
+    const citationPrice =
+      searchSummary && /[€$]\d/.test(searchSummary)
+        ? searchSummary
+        : priceAnswer
+          ? tighten(priceAnswer, 800)
+          : undefined;
     lines.push(
-      priceAnswer
-        ? `- **Price**: ${ossSearchSummaryEn(p.id) ?? tighten(priceAnswer, 240)}`
+      citationPrice
+        ? `- **Price**: ${citationPrice}`
         : `- **What**: ${tighten(p.whatEn, 135)}`
     );
     if (!priceAnswer && f.cost.detailEn) lines.push(`- **Cost & sizing**: ${tighten(f.cost.detailEn, 140)}`);

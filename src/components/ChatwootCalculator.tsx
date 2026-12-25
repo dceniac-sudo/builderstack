@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Dot } from '@/components/OssParts';
 import { FadeUp } from '@/components/motion/MotionPrimitives';
 import { Button } from '@/components/ui/button';
@@ -62,23 +62,30 @@ function estimate(s: Inputs) {
 const ROW = 'grid grid-cols-1 gap-x-8 gap-y-1.5 border-t border-[var(--line)] p-[18px] sm:grid-cols-[9rem_1fr] sm:p-5';
 const CTL = 'grid grid-cols-1 items-center gap-x-8 gap-y-2 border-t border-[var(--line)] px-[18px] py-3 sm:grid-cols-[9rem_1fr] sm:px-5';
 const Q = 'text-[13px] text-[var(--sub)] sm:pt-0.5';
-const PILL = 'rounded-lg border px-[11px] py-1 text-[13.5px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]';
-const pill = (on: boolean) => cn(PILL, on ? 'border-[var(--ink)] bg-[var(--ink)] text-white forced-colors:border-[Highlight]' : 'border-[var(--control-border)] bg-white hover:border-[var(--ink)]');
+const PILL = 'min-h-11 rounded-lg border px-3 py-2 text-[13.5px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]';
+const pill = (on: boolean) => cn(PILL, on ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--ink)] forced-colors:border-[Highlight]' : 'border-[var(--control-border)] bg-white text-[var(--ink)] hover:border-[var(--ink)]');
 const SOURCE_LINK = 'underline decoration-[#CFCFCA] underline-offset-[3px] transition-colors hover:text-[var(--ink)] hover:decoration-[var(--ink)]';
 
 export const ChatwootCalculator: React.FC = () => {
   const [s, setS] = useState<Inputs>(PRESETS[0].inputs);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const r = estimate(s);
   const set = (patch: Partial<Inputs>) => setS((prev) => ({ ...prev, ...patch }));
 
+  useEffect(() => () => {
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+  }, []);
+
   const copy = () => {
-    const line = `Chatwoot, ${plural(s.agents, 'agent')}, ${fmt(s.convs)} conversations/month: self-hosted ${r.selfPlan} = ${usd(r.selfTotal)}/month (+ Linux VM), Chatwoot Cloud ${r.cloudPlan} = ${usd(r.cloudTotal)}/month. https://dceniac.com/oss/chatwoot/#calculator`;
+    const selfBilling = r.selfRate > 0 ? ' (billed annually)' : '';
+    const line = `Chatwoot, ${plural(s.agents, 'agent')}, ${fmt(s.convs)} conversations/month: self-hosted ${r.selfPlan} = ${usd(r.selfTotal)}/month${selfBilling} (+ Linux VM), Chatwoot Cloud ${r.cloudPlan} = ${usd(r.cloudTotal)}/month. https://dceniac.com/oss/chatwoot/#calculator`;
     navigator.clipboard?.writeText(line).then(() => {
       setCopied(true);
-      setTimeout(() => setCopied(false), 1200);
-    });
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(false), 1200);
+    }).catch(() => {});
   };
 
   return (
@@ -98,8 +105,8 @@ export const ChatwootCalculator: React.FC = () => {
                 aria-pressed={on}
                 onClick={() => { setS(p.inputs); setDraft({}); }}
                 className={cn(
-                  'rounded-full border bg-white px-3 py-1 text-[13.5px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]',
-                  on ? 'border-[var(--ink)] shadow-[inset_0_0_0_1px_var(--ink)] forced-colors:border-2 forced-colors:border-[Highlight]' : 'border-[var(--control-border)] hover:border-[var(--ink)]'
+                  'min-h-10 rounded-full border bg-white px-3.5 py-1.5 text-[13.5px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]',
+                  on ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--ink)] forced-colors:border-2 forced-colors:border-[Highlight]' : 'border-[var(--control-border)] text-[var(--ink)] hover:border-[var(--ink)]'
                 )}
               >
                 {p.label}
@@ -112,7 +119,7 @@ export const ChatwootCalculator: React.FC = () => {
           <span className={Q}>Team size</span>
           <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-[18px]">
             {NUMBER_FIELDS.map((f) => (
-              <label key={f.key} className="flex flex-col gap-[3px] text-xs text-[var(--sub)]">
+              <label key={f.key} className="flex flex-col justify-end gap-[3px] text-xs text-[var(--sub)]">
                 {f.label}
                 <input
                   type="number"
@@ -129,7 +136,7 @@ export const ChatwootCalculator: React.FC = () => {
                     }
                   }}
                   onBlur={() => setDraft((d) => { const next = { ...d }; delete next[f.key]; return next; })}
-                  className="w-full rounded-lg border border-[var(--control-border)] px-[9px] py-[5px] text-[14.5px] tabular-nums text-[var(--ink)] focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[var(--ink)] sm:w-[132px]"
+                  className="h-10 w-full rounded-lg border border-[var(--control-border)] px-[9px] py-[5px] text-base tabular-nums text-[var(--ink)] focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[var(--ink)] sm:w-[132px] sm:text-[14.5px]"
                 />
               </label>
             ))}
@@ -174,7 +181,7 @@ export const ChatwootCalculator: React.FC = () => {
                 <Dot verdict={r.selfRate === 0 ? 'good' : 'caution'} />
                 {r.selfRate === 0
                   ? 'Community edition (-ce) · $0 in license fees'
-                  : `${r.selfPlan} · ${usd(r.selfTotal)} a month + your server`}
+                  : `${r.selfPlan} · ${usd(r.selfTotal)} a month (billed annually) + your server`}
               </span>
               <p className="mt-1.5 leading-[1.75] text-[#2E2E2B]">
                 {r.selfRate === 0 ? (
@@ -223,7 +230,7 @@ export const ChatwootCalculator: React.FC = () => {
                 </>
               ) : r.selfRate === 19 ? (
                 <>
-                  Once you need roles and permissions, custom branding, agent capacity or Captain AI, self-hosting is no longer free: Premium Support costs <b className="tabular-nums">{usd(r.selfTotal)}</b> a month ($19 per agent) on top of your own server. Chatwoot Cloud Startups is the same <b className="tabular-nums">{usd(s.agents * 19)}</b> a month with hosting included, while Cloud Business (with teams and automation rules) is <b className="tabular-nums">{usd(s.agents * 39)}</b> a month.
+                  Once you need roles and permissions, custom branding, agent capacity or Captain AI, self-hosting is no longer free: Premium Support costs <b className="tabular-nums">{usd(r.selfTotal)}</b> a month ($19 per agent, billed annually) on top of your own server. On Chatwoot Cloud, matching roles, custom branding, teams and automation rules requires Cloud Business at <b className="tabular-nums">{usd(s.agents * 39)}</b> a month (Cloud Startups is <b className="tabular-nums">{usd(s.agents * 19)}</b> a month with hosting included, but excludes teams, automation rules and custom roles).
                 </>
               ) : (
                 <>
@@ -243,7 +250,7 @@ export const ChatwootCalculator: React.FC = () => {
       </Card>
 
       <p className="mt-3 text-[12.5px] leading-[1.7] text-[var(--sub)]">
-        How it’s calculated: the self-hosted Community edition (<code>-ce</code> Docker tag) is free under MIT for any number of agents, but excludes the <code>enterprise/</code> directory (Captain AI, voice calls, custom branding, agent capacity, roles &amp; permissions, SSO / SAML and SLA policies). Adding roles, custom branding, capacity or Captain AI on your own server requires Premium Support ($19 per agent a month); SSO / SAML and SLAs require Enterprise ($99 per agent a month). On Chatwoot Cloud, Hacker is free up to 2 agents and 500 conversations a month (live chat only); Startups is $19 per agent a month; Business is $39 per agent a month; Enterprise is $99 per agent a month. Sources:{' '}
+        How it’s calculated: the self-hosted Community edition (<code>-ce</code> Docker tag) is free under MIT for any number of agents, but excludes the <code>enterprise/</code> directory (Captain AI, voice calls, custom branding, agent capacity, roles &amp; permissions, SSO / SAML and SLA policies). Adding roles, custom branding, capacity or Captain AI on your own server requires Premium Support ($19 per agent a month, billed annually); SSO / SAML and SLAs require Enterprise ($99 per agent a month, billed annually). On Chatwoot Cloud, Hacker is free up to 2 agents and 500 conversations a month (live chat only); Startups is $19 per agent a month; Business is $39 per agent a month; Enterprise is $99 per agent a month. Sources:{' '}
         <a href="https://www.chatwoot.com/pricing/self-hosted-plans" target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>Self-hosted plans</a> ·{' '}
         <a href="https://www.chatwoot.com/pricing" target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>Cloud pricing</a> ·{' '}
         <a href="https://developers.chatwoot.com/self-hosted" target="_blank" rel="noopener noreferrer" className={SOURCE_LINK}>Self-hosted overview</a> (checked 2026-11-09).

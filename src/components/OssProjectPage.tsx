@@ -33,6 +33,12 @@ const SupabaseBudget = dynamic(() =>
 const CalPricing = dynamic(() =>
   import('@/components/CalPricing').then((m) => m.CalPricing)
 );
+const DirectusPricing = dynamic(() =>
+  import('@/components/DirectusPricing').then((m) => m.DirectusPricing)
+);
+const WindmillPricing = dynamic(() =>
+  import('@/components/WindmillPricing').then((m) => m.WindmillPricing)
+);
 
 export interface OssFitView {
   considerIf: string;
@@ -63,6 +69,8 @@ export interface OssComparisonView {
 
 interface OssProjectPageProps {
   modifiedAt?: string;
+  metaTitle?: string;
+  metaDescription?: string;
   project: OssProjectView;
   priceAnswer?: string;
   fit?: OssFitView;
@@ -81,6 +89,8 @@ const ALT_FACTS: RowFactKey[] = ['commercial', 'deploy'];
 export const OssProjectPage: React.FC<OssProjectPageProps> = ({
   project: p,
   modifiedAt,
+  metaTitle,
+  metaDescription,
   priceAnswer,
   fit,
   shot,
@@ -91,8 +101,14 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
   const { lang, t } = useI18n();
   const o = t.oss;
   const g = t.guides;
-  const costFirst = p.id === 'livekit' || p.id === 'supabase' || p.id === 'cal-com';
-  const hasInlineCalc = costFirst || (lang === 'en' && (p.id === 'chatwoot' || p.id === 'jupyterhub'));
+  const costFirst =
+    p.id === 'livekit' ||
+    p.id === 'supabase' ||
+    p.id === 'cal-com' ||
+    p.id === 'directus' ||
+    p.id === 'windmill' ||
+    (lang === 'en' && p.id === 'chatwoot');
+  const hasInlineCalc = costFirst || (lang === 'en' && p.id === 'jupyterhub');
   // 主 CTA 优先指向本项目专属的实测报告（如 /oss/n8n/ → n8n RAM 基准），否则退回首个关联报告
   const projectGuide =
     relatedGuides.find((rg) => rg.slug.includes(p.id)) ??
@@ -135,8 +151,8 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
       },
       webPageNode({
         path: p.href,
-        name: p.name,
-        description: p.what,
+        name: metaTitle ?? p.heading ?? p.name,
+        description: metaDescription ?? p.what,
         lang: lang as Language,
         dateModified: modifiedAt ?? p.checkedAt,
       }),
@@ -179,11 +195,15 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
               <div className={styles.identity}>
                 <OssLogo project={p} size={64} lazy={false} />
                 <h1 className={styles.title}>
-                  {p.id === 'cal-com' ? (zh ? 'Cal.com 价格与套餐' : 'Cal.com pricing') : p.name}
+                  {p.heading ?? p.name}
                 </h1>
-                {p.handsOn && <Badge variant="good">{o.handsOn}</Badge>}
-                {!p.confirmed && draftTag}
               </div>
+              {(p.handsOn || !p.confirmed) && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {p.handsOn && <Badge variant="good">{o.handsOn}</Badge>}
+                  {!p.confirmed && draftTag}
+                </div>
+              )}
               <p className={styles.description}>{p.what}</p>
               <div className={styles.actions}>
                 {hasInlineCalc && (
@@ -274,11 +294,13 @@ export const OssProjectPage: React.FC<OssProjectPageProps> = ({
               {p.id === 'livekit' && <LiveKitCalculator />}
               {p.id === 'supabase' && <SupabaseBudget zh={zh} />}
               {p.id === 'cal-com' && <CalPricing zh={zh} />}
+              {p.id === 'directus' && <DirectusPricing zh={zh} />}
+              {p.id === 'windmill' && <WindmillPricing zh={zh} />}
               {!zh && p.id === 'chatwoot' && <ChatwootCalculator />}
               {!zh && p.id === 'jupyterhub' && <JupyterHubCalculator />}
               {priceAnswer && (
                 <section id="pricing" className={styles.pricing}>
-                  <h2 className={H2}>{hasInlineCalc ? 'Pricing notes' : o.priceAnswer}</h2>
+                  <h2 className={H2}>{hasInlineCalc ? (zh ? '价格说明' : 'Pricing notes') : o.priceAnswer}</h2>
                   <p>{priceAnswer}</p>
                 </section>
               )}

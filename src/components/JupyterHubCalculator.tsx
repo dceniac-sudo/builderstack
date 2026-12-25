@@ -43,8 +43,8 @@ function estimate(s: Inputs) {
 const ROW = 'grid grid-cols-1 gap-x-8 gap-y-1.5 border-t border-[var(--line)] p-[18px] sm:grid-cols-[9rem_1fr] sm:p-5';
 const CTL = 'grid grid-cols-1 items-center gap-x-8 gap-y-2 border-t border-[var(--line)] px-[18px] py-3 sm:grid-cols-[9rem_1fr] sm:px-5';
 const Q = 'text-[13px] text-[var(--sub)] sm:pt-0.5';
-const PILL = 'rounded-lg border px-[11px] py-1 text-[13.5px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]';
-const pill = (on: boolean) => cn(PILL, on ? 'border-[var(--ink)] bg-[var(--ink)] text-white forced-colors:border-[Highlight]' : 'border-[var(--control-border)] bg-white hover:border-[var(--ink)]');
+const PILL = 'min-h-11 rounded-lg border px-3 py-2 text-[13.5px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]';
+const pill = (on: boolean) => cn(PILL, on ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--ink)] forced-colors:border-[Highlight]' : 'border-[var(--control-border)] bg-white text-[var(--ink)] hover:border-[var(--ink)]');
 const SOURCE_LINK = 'underline decoration-[#CFCFCA] underline-offset-[3px] transition-colors hover:text-[var(--ink)] hover:decoration-[var(--ink)]';
 
 export const JupyterHubCalculator: React.FC = () => {
@@ -62,7 +62,7 @@ export const JupyterHubCalculator: React.FC = () => {
     navigator.clipboard?.writeText(line).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1200);
-    });
+    }).catch(() => {});
   };
 
   return (
@@ -82,8 +82,8 @@ export const JupyterHubCalculator: React.FC = () => {
                 aria-pressed={on}
                 onClick={() => { setS(p.inputs); setDraft(null); }}
                 className={cn(
-                  'rounded-full border bg-white px-3 py-1 text-[13.5px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]',
-                  on ? 'border-[var(--ink)] shadow-[inset_0_0_0_1px_var(--ink)] forced-colors:border-2 forced-colors:border-[Highlight]' : 'border-[var(--control-border)] hover:border-[var(--ink)]'
+                  'min-h-10 rounded-full border bg-white px-3.5 py-1.5 text-[13.5px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]',
+                  on ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--ink)] forced-colors:border-2 forced-colors:border-[Highlight]' : 'border-[var(--control-border)] text-[var(--ink)] hover:border-[var(--ink)]'
                 )}
               >
                 {p.label}
@@ -111,7 +111,7 @@ export const JupyterHubCalculator: React.FC = () => {
                 }
               }}
               onBlur={() => setDraft(null)}
-              className="w-full rounded-lg border border-[var(--control-border)] px-[9px] py-[5px] text-[14.5px] tabular-nums text-[var(--ink)] focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[var(--ink)] sm:w-[132px]"
+              className="h-10 w-full rounded-lg border border-[var(--control-border)] px-[9px] py-[5px] text-base tabular-nums text-[var(--ink)] focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[var(--ink)] sm:w-[132px] sm:text-[14.5px]"
             />
           </label>
         </div>

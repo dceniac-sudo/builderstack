@@ -18,7 +18,7 @@ import {
   ossProjectsOfUse,
   ossUse,
 } from '@/data/oss';
-import { ossExtras, ossPriceAnswerEn, ossSearchSummaryEn, ossSearchSummaryZh, ossSearchTitleEn, ossSearchTitleZh } from '@/data/oss-extras';
+import { ossExtras, ossPageHeading, ossPriceAnswerEn, ossSearchSummaryEn, ossSearchSummaryZh, ossSearchTitleEn, ossSearchTitleZh } from '@/data/oss-extras';
 import { ossVsPairsForProject, type VsComparisonSummary } from '@/data/oss-vs';
 import { categoryMatrixForUse } from '@/data/category-matrices';
 import { guidesForProject, guideSummaries } from '@/data/guides';
@@ -57,7 +57,8 @@ function projectView(p: OssProject, lang: Language): OssProjectView {
   });
   return {
     id: p.id,
-    name: en ? p.nameEn ?? p.name : p.name,
+    name: projectName,
+    heading: ossPageHeading(p.id, projectName, lang),
     logo: p.logo,
     what: en ? p.whatEn : p.what,
     use: p.use,
@@ -251,9 +252,14 @@ function renderOssProject(lang: Language, id: string) {
   });
   // “别的选择”：同一个用途下的其他项目
   const alternatives = ossProjectsOfUse(p.use).filter((x) => x.id !== p.id);
+  const name = en ? p.nameEn ?? p.name : p.name;
+  const metaTitle = en ? ossSearchTitleEn(p.id, name) : ossSearchTitleZh(p.id, name);
+  const metaDescription = en ? ossSearchSummaryEn(p.id) ?? p.whatEn : ossSearchSummaryZh(p.id) ?? p.what;
   return (
     <OssProjectPage
       modifiedAt={indexedPageDates.get(localePath(lang, `/oss/${p.id}/`))}
+      metaTitle={metaTitle}
+      metaDescription={metaDescription}
       project={projectView(p, lang)}
       priceAnswer={en ? ossPriceAnswerEn(p.id) : undefined}
       fit={fit && { considerIf: en ? fit.considerIfEn : fit.considerIf, lookElsewhereIf: en ? fit.lookElsewhereIfEn : fit.lookElsewhereIf, confirmed: fit.confirmed }}

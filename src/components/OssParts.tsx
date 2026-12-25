@@ -20,6 +20,7 @@ export interface OssFactView {
 export interface OssProjectView {
   id: string;
   name: string;
+  heading?: string;
   logo?: string;
   what: string;
   use: string;                 // 所属用途

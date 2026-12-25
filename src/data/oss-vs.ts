@@ -1632,7 +1632,7 @@ const ALL_VS_RAW: VsPairRaw[] = [
         q: { en: 'Does Retool Business include Git source control or SAML SSO?', zh: '买到 Retool $50+$15 的 Business 档就能用 Git 管理和 SSO 吗？' },
         a: {
           en: 'Retool lists Git source control and SAML SSO on Enterprise. Business includes audit logs and app permissions.',
-          zh: '不能。Retool 定价矩阵写明 Team 与 Business 档均不含 Git 版本同步和 SSO/SCIM/2FA，必须升到定制报价的 Enterprise。',
+          zh: '不能。Retool 定价矩阵写明 Team 与 Business 档不含 Git 版本同步和 SAML SSO，必须升到定制报价的 Enterprise；Business 含审计日志与应用权限。',
         },
       },
     ],
@@ -2651,7 +2651,7 @@ const ALL_VS_RAW: VsPairRaw[] = [
         citations: [
           {
             label: 'Windmill Docs',
-            url: 'https://www.windmill.dev/docs/enterprise/plans_details',
+            url: 'https://www.windmill.dev/docs/misc/plans_details/',
             date: '2026-11-29',
             quote: 'Windmill runs Python, TypeScript, Go, Bash & SQL directly and generates UIs; n8n provides 400+ GUI connectors and LangChain agents.',
           },

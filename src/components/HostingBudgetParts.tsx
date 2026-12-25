@@ -8,23 +8,31 @@ export const budgetLink = 'font-medium text-[var(--ink)] underline decoration-zi
 
 export function Scenario({ active, children, onClick }: { active: boolean; children: ReactNode; onClick: () => void }) {
   return (
-    <button type="button" aria-pressed={active} onClick={onClick}
-      className={cn('flex min-w-0 flex-col items-start gap-1 rounded-lg border px-4 py-3 text-left text-sm leading-relaxed transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
-        active ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-[var(--card-border)] bg-white text-[var(--ink)] hover:border-zinc-600')}>
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        'flex min-h-11 min-w-0 flex-col items-start gap-1 rounded-lg border px-4 py-3 text-left text-sm leading-relaxed transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]',
+        active
+          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]'
+          : 'border-[var(--card-border)] bg-white text-[var(--ink)] hover:border-zinc-600'
+      )}
+    >
       {children}
     </button>
   );
 }
 
-export function Bill({ name, value, zh, children }: {
-  name: string; value: number | null; zh: boolean; children: ReactNode;
+export function Bill({ name, value, zh, nullLabel, children }: {
+  name: string; value: number | null; zh: boolean; nullLabel?: string; children: ReactNode;
 }) {
   return (
     <div className="min-w-0">
       <p className="text-[13px] font-medium">{name}</p>
       <p className="mt-1 break-words font-semibold tracking-tight tabular-nums">
         {value === null
-          ? <span className="text-lg">{zh ? '需核对更高档价格' : 'Check a higher tier'}</span>
+          ? <span className="text-lg">{nullLabel ?? (zh ? '需核对更高档价格' : 'Check a higher tier')}</span>
           : <><span className="text-[clamp(21px,3vw,28px)] leading-tight">{money(value)}</span>
             <span className="ml-1 text-xs font-medium tracking-normal text-[var(--sub)]">{zh ? '/ 月' : '/ mo'}</span></>}
       </p>

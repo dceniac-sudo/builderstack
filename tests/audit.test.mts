@@ -23,7 +23,7 @@ registerHooks({
 
 const { evaluateVsCalculator, ossVsComparison, ossVsPairForProject, ossVsPairsForProject, ossVsSlugs } = await import('@/data/oss-vs');
 const { OSS_PROJECTS, OSS_USES, OSS_INDUSTRIES, ossProject } = await import('@/data/oss');
-const { ossExtras, ossPriceAnswerEn, ossSearchSummaryEn, ossSearchSummaryZh, ossSearchTitleEn, ossSearchTitleZh } = await import('@/data/oss-extras');
+const { ossExtras, ossPageHeading, ossPriceAnswerEn, ossSearchSummaryEn, ossSearchSummaryZh, ossSearchTitleEn, ossSearchTitleZh } = await import('@/data/oss-extras');
 const { guideArticle, guideSummaries } = await import('@/data/guides');
 const { buildLlmsFullTxt, buildLlmsTxt } = await import('@/lib/llms');
 const { buildRssXml } = await import('@/lib/rss');
@@ -32,6 +32,8 @@ const { OFFICIAL_CHANNELS, ORGANIZATION_NODE, ORG_ID, WEBSITE_ID, articleNode, p
 const { default: sitemap } = await import('@/app/sitemap');
 const { estimate, PRESETS } = await import('@/lib/livekit');
 const { calQuote } = await import('@/lib/cal-pricing');
+const { DIRECTUS_PRESETS, directusQuote } = await import('@/lib/directus-pricing');
+const { WINDMILL_PRESETS, windmillQuote } = await import('@/lib/windmill-pricing');
 const { translatedLocation } = await import('@/lib/i18n-path');
 const { directoryTrail } = await import('@/lib/schema');
 
@@ -1442,4 +1444,132 @@ test('Chinese project and category metadata stays within the site audit ranges',
   for (const { id, description } of [...OSS_USES, ...OSS_INDUSTRIES]) {
     assert.ok(description.length >= 22 && description.length <= 115, id);
   }
+});
+
+test('SEO-LOOP-03: Directus/Windmill cliff calculators, anti-spoiler metadata, intent H1s and llms links stay exact', () => {
+  // 1) Directus 12 cliff math (including monthly yearlySelf, Grant unlimited tables/<50 staff, NaN clamping)
+  assert.deepEqual(DIRECTUS_PRESETS.map((p) => directusQuote(p.inputs).tier), ['Core', 'Grant', 'Team']);
+
+  const dCoreAnnual = directusQuote({ seats: 3, collections: 25, sso: false, grantEligible: false, telemetryOk: true, annual: true });
+  assert.equal(dCoreAnnual.tier, 'Core');
+  assert.equal(dCoreAnnual.selfHostedMonthly, 0);
+  assert.equal(dCoreAnnual.cloudMonthly, 89);
+
+  const dCoreMonthly = directusQuote({ seats: 3, collections: 25, sso: false, grantEligible: false, telemetryOk: true, annual: false });
+  assert.equal(dCoreMonthly.cloudMonthly, 99);
+
+  // Grant org (<$5M & <50 staff) with >20 seats and >100 collections stays $0 Grant (not forced into Team caps)
+  const dGrantLarge = directusQuote({ seats: 25, collections: 120, sso: true, grantEligible: true, telemetryOk: true, annual: false });
+  assert.equal(dGrantLarge.tier, 'Grant');
+  assert.equal(dGrantLarge.selfHostedMonthly, 0);
+  assert.equal(dGrantLarge.cloudMonthly, 99);
+  assert.equal(dGrantLarge.mandatoryTelemetry, true);
+
+  // Grant with >=50 Studio seats exceeds the <50 staff rule
+  const dGrantOver50 = directusQuote({ seats: 50, collections: 40, sso: true, grantEligible: true, telemetryOk: true, annual: true });
+  assert.equal(dGrantOver50.tier, 'Enterprise');
+  assert.ok(dGrantOver50.enterpriseReasons.includes('grant_staff_cap'));
+
+  const dTeamSeatCliff = directusQuote({ seats: 4, collections: 20, sso: false, grantEligible: false, telemetryOk: true, annual: true });
+  assert.equal(dTeamSeatCliff.tier, 'Team');
+  assert.equal(dTeamSeatCliff.selfHostedMonthly, 499);
+  assert.equal(dTeamSeatCliff.cloudMonthly, 588);
+  assert.equal(dTeamSeatCliff.yearlySelf, 5988);
+  assert.deepEqual(dTeamSeatCliff.cliffTriggers, ['seats_over_3']);
+
+  const dTeamMonthly = directusQuote({ seats: 12, collections: 76, sso: true, grantEligible: false, telemetryOk: true, annual: false });
+  assert.equal(dTeamMonthly.tier, 'Team');
+  // Base $599 + 2 extra seats ($100) + 2 packs of 25 tables ($200) = $899/mo -> $10,788/yr
+  assert.equal(dTeamMonthly.selfHostedMonthly, 899);
+  assert.equal(dTeamMonthly.cloudMonthly, 998);
+  assert.equal(dTeamMonthly.yearlySelf, 899 * 12);
+  assert.equal(dTeamMonthly.extraSeats, 2);
+  assert.equal(dTeamMonthly.extraPacks, 2);
+
+  for (const bad of [
+    { seats: 3, collections: 10, sso: false, grantEligible: true, telemetryOk: false, annual: true },
+    { seats: 21, collections: 30, sso: true, grantEligible: false, telemetryOk: true, annual: true },
+    { seats: 5, collections: 101, sso: false, grantEligible: false, telemetryOk: true, annual: true },
+  ]) {
+    const ent = directusQuote(bad);
+    assert.equal(ent.tier, 'Enterprise');
+    assert.equal(ent.selfHostedMonthly, null);
+    assert.equal(ent.cloudMonthly, null);
+  }
+
+  // NaN input clamping safety
+  const dNan = directusQuote({ seats: Number.NaN, collections: Number.NaN, sso: false, grantEligible: false, telemetryOk: true, annual: true });
+  assert.equal(dNan.seats, 1);
+  assert.equal(dNan.collections, 1);
+  assert.equal(dNan.tier, 'Core');
+
+  // 2) Windmill CE limits & EE math ($20/builder + $10/operator + $50/worker with 2-worker EE floor)
+  assert.deepEqual(WINDMILL_PRESETS.map((p) => windmillQuote(p.inputs).tier), ['CE', 'EE', 'CE']);
+  assert.equal(windmillQuote(WINDMILL_PRESETS[1].inputs).licenseMonthly, 370); // 12*$20 + 3*$10 + 2*$50
+
+  const wCe1 = windmillQuote({ builders: 8, totalUsers: 10, workspaces: 3, workers: 1, authMode: 'oauth', eeExtras: false, pureAgpl: false });
+  assert.equal(wCe1.tier, 'CE');
+  assert.equal(wCe1.licenseMonthly, 0);
+  assert.equal(wCe1.recommendedRamGb, 4);
+  assert.equal(wCe1.sourceBuildRequired, false);
+
+  // Password auth with 50 users stays CE; 51 users triggers EE
+  assert.equal(windmillQuote({ builders: 5, totalUsers: 50, workspaces: 3, workers: 1, authMode: 'password', eeExtras: false, pureAgpl: false }).tier, 'CE');
+  const w51 = windmillQuote({ builders: 5, totalUsers: 51, workspaces: 3, workers: 1, authMode: 'password', eeExtras: false, pureAgpl: false });
+  assert.equal(w51.tier, 'EE');
+  assert.equal(w51.billedWorkers, 2); // EE 2-worker floor
+  assert.equal(w51.operators, 46);
+  assert.equal(w51.licenseMonthly, 5 * 20 + 46 * 10 + 2 * 50); // $660
+
+  const wPureAgpl = windmillQuote({ builders: 5, totalUsers: 5, workspaces: 1, workers: 1, authMode: 'oauth', eeExtras: false, pureAgpl: true });
+  assert.equal(wPureAgpl.tier, 'CE');
+  assert.equal(wPureAgpl.sourceBuildRequired, true);
+
+  const wEeSaml8 = windmillQuote({ builders: 8, totalUsers: 8, workspaces: 2, workers: 2, authMode: 'saml', eeExtras: false, pureAgpl: false });
+  assert.equal(wEeSaml8.tier, 'EE');
+  assert.equal(wEeSaml8.licenseMonthly, 260);
+  assert.equal(wEeSaml8.proPlanNoteEligible, true);
+  const vs8 = evaluateVsCalculator('windmill-vs-n8n', 8, { sharing: true, saml: true, externalSecrets: false, startup: false }, 'en');
+  // vs-calculator adds $24 VPS -> $260 + $24 = $284
+  assert.equal(vs8.bars[0].monthlyUsd, wEeSaml8.licenseMonthly + 24);
+
+  // Non-sharing SAML deltaText does not falsely cite 10-user OAuth cap
+  const vsSaml14 = evaluateVsCalculator('windmill-vs-n8n', 14, { sharing: false, saml: true, externalSecrets: false, startup: true }, 'en');
+  assert.doesNotMatch(vsSaml14.deltaText, /10-user OAuth cap/);
+
+  const wEeOauth11 = windmillQuote({ builders: 6, totalUsers: 11, workspaces: 2, workers: 3, authMode: 'oauth', eeExtras: false, pureAgpl: true });
+  assert.equal(wEeOauth11.tier, 'EE');
+  assert.equal(wEeOauth11.operators, 5);
+  assert.equal(wEeOauth11.licenseMonthly, 6 * 20 + 5 * 10 + 3 * 50); // $320
+  assert.equal(wEeOauth11.recommendedRamGb, 8);
+  assert.equal(wEeOauth11.pureAgplConflict, true);
+
+  // 3) Cross-language calculator hash preservation for bilingual calculators
+  for (const slug of ['directus', 'windmill', 'cal-com', 'supabase']) {
+    assert.equal(translatedLocation('zh', `/oss/${slug}/`, '', '#calculator'), `/zh/oss/${slug}/#calculator`);
+    assert.equal(translatedLocation('en', `/zh/oss/${slug}/`, '', '#calculator'), `/oss/${slug}/#calculator`);
+  }
+
+  // 4) Anti-truncation EN titles (<=60 chars), anti-spoiler summaries, intent H1s, and fact-dense llms-full.txt
+  for (const id of ['chatwoot', 'windmill', 'directus', 'zammad', 'medusa'] as const) {
+    const project = ossProject(id)!;
+    const title = ossSearchTitleEn(id, project.name);
+    const fullTitle = `${title} — BuilderStack`;
+    const summary = ossSearchSummaryEn(id)!;
+    const enH1 = ossPageHeading(id, project.name, 'en');
+    const zhH1 = ossPageHeading(id, project.name, 'zh');
+    assert.ok(fullTitle.length <= 60, `${id} fullTitle > 60 chars (${fullTitle.length}): ${fullTitle}`);
+    assert.ok(summary.length >= 55 && summary.length <= 158, `${id} summary out of 55-158 (${summary.length})`);
+    assert.notEqual(enH1, project.name, `${id} EN H1 should carry buyer intent`);
+    assert.notEqual(zhH1, project.name, `${id} ZH H1 should carry buyer intent`);
+    assertNoCjk({ title, summary, enH1 }, `${id} SEO-LOOP-03 EN`);
+  }
+
+  assert.equal(ossExtras('windmill').comparisons?.[0]?.otherId, 'appsmith');
+  const full = buildLlmsFullTxt();
+  assert.ok(full.includes('https://dceniac.com/oss/directus/#calculator'), 'llms-full.txt missing directus calculator');
+  assert.ok(full.includes('https://dceniac.com/oss/windmill/#calculator'), 'llms-full.txt missing windmill calculator');
+  assert.match(full, /### Directus[\s\S]*?- \*\*Price\*\*:[^\n]*\$499\/mo/, 'llms-full.txt must retain Directus dollar figures');
+  assert.match(full, /### Chatwoot[\s\S]*?- \*\*Price\*\*:[^\n]*\$19\/agent/, 'llms-full.txt must retain Chatwoot dollar figures');
+  assert.match(full, /### Windmill[\s\S]*?- \*\*Price\*\*:[^\n]*\$120\/month/, 'llms-full.txt must retain Windmill dollar figures');
 });

@@ -44,12 +44,15 @@ export function ReviewNav({ links, children }: { links: Jump[]; children?: React
   useEffect(() => {
     const bar = nav.current;
     if (!bar || !ids) return;
-    const sections = ids.split(' ').map((id) => document.getElementById(id));
+    const idList = ids.split(' ');
     let frame = 0;
     const readPosition = () => {
       frame = 0;
       const line = bar.getBoundingClientRect().bottom + 84;
-      const active = sections.filter((section) => section && section.getBoundingClientRect().top <= line).pop();
+      const active = idList
+        .map((id) => document.getElementById(id))
+        .filter((section): section is HTMLElement => Boolean(section && section.getBoundingClientRect().top <= line))
+        .pop();
       setSelected(active?.id ?? '');
     };
     const queue = () => { if (!frame) frame = requestAnimationFrame(readPosition); };

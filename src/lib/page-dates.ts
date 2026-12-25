@@ -28,13 +28,14 @@ function pageDates() {
     latest([
       p.checkedAt,
       p.id === 'livekit' || p.id === 'supabase' ? '2026-12-16' : undefined,
+      ['chatwoot', 'windmill', 'directus'].includes(p.id) ? '2026-12-25' : undefined,
       ...ossVsPairsForProject(p.id, 'en').map((v) => v.checkedAt),
       ...guidesForProject(p.id, 'en').map((g) => g.updatedAt),
     ]) ?? p.checkedAt;
 
   const guidesUpdatedAt = latest(guides.map((g) => g.updatedAt));
   const vsUpdatedAt = latest(vsPairs.map((v) => v.checkedAt));
-  const projectsUpdatedAt = latest(OSS_PROJECTS.map((p) => p.checkedAt));
+  const projectsUpdatedAt = latest(OSS_PROJECTS.map((p) => projectUpdatedAt(p)));
   const siteUpdatedAt = latest([guidesUpdatedAt, vsUpdatedAt, projectsUpdatedAt]);
 
   const enRoutes: Array<[string, string | undefined]> = [
@@ -48,13 +49,13 @@ function pageDates() {
     ...OSS_USES.filter((u) => ossProjectsOfUse(u.id).length > 0).map((u): [string, string | undefined] => [
       `/oss/${u.id}/`,
       latest([
-        ...ossProjectsOfUse(u.id).map((p) => p.checkedAt),
+        ...ossProjectsOfUse(u.id).map((p) => projectUpdatedAt(p)),
         ...vsPairs.filter((v) => v.categoryId === u.id).map((v) => v.checkedAt),
       ]),
     ]),
     ...OSS_INDUSTRIES.filter((i) => ossProjectsOfIndustry(i.id).length > 0).map((i): [string, string | undefined] => [
       `/for/${i.id}/`,
-      latest(ossProjectsOfIndustry(i.id).map((p) => p.checkedAt)),
+      latest(ossProjectsOfIndustry(i.id).map((p) => projectUpdatedAt(p))),
     ]),
     ...OSS_PROJECTS.map((p): [string, string | undefined] => [`/oss/${p.id}/`, projectUpdatedAt(p)]),
   ];

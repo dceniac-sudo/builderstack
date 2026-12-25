@@ -879,9 +879,11 @@ export function evaluateVsCalculator(
           ? `均计 $24 VPS：Windmill ${wmCostLabel} 对比 n8n ${n8nCostLabel}，Windmill 每月省约 $${diff.toLocaleString()}`
           : `With $24 VPS each: Windmill ${wmCostLabel} costs ~$${diff.toLocaleString()}/mo less than n8n ${n8nCostLabel}`;
       } else if (diff < 0) {
+        const triggerZh = saml && !sharing ? `${builders} 名开发启用 SAML` : `${builders} 人超 Windmill 10 人 SSO 上限`;
+        const triggerEn = saml && !sharing ? 'with SAML on Windmill EE' : 'past Windmill’s 10-user OAuth cap';
         deltaText = zh
-          ? `均计 $24 VPS：${builders} 人超 Windmill 10 人 SSO 上限且享 n8n 初创半价时，n8n ${n8nCostLabel} 较 Windmill ${wmCostLabel} 低约 $${Math.abs(diff).toLocaleString()}/月`
-          : `With $24 VPS each: past Windmill’s 10-user OAuth cap with n8n Startup 50% off, n8n ${n8nCostLabel} runs ~$${Math.abs(diff).toLocaleString()}/mo less than Windmill ${wmCostLabel}`;
+          ? `均计 $24 VPS：${triggerZh}且享 n8n 初创半价时，n8n ${n8nCostLabel} 较 Windmill ${wmCostLabel} 低约 $${Math.abs(diff).toLocaleString()}/月`
+          : `With $24 VPS each: ${triggerEn} and n8n Startup 50% off, n8n ${n8nCostLabel} runs ~$${Math.abs(diff).toLocaleString()}/mo less than Windmill ${wmCostLabel}`;
       } else if (sharing || saml) {
         deltaText = zh
           ? `均计 $24 VPS：${builders} 名开发叠加 n8n 初创五折时，两家月成本恰好持平（Windmill ${wmCostLabel} 对比 n8n ${n8nCostLabel}）`

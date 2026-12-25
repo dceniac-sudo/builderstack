@@ -584,6 +584,18 @@ const ALL_EXTRAS: Record<string, OssExtras> = {
       lookElsewhereIfEn: 'Non-technical ops staff will build most automations via drag-and-drop, compliance needs free SAML, SCIM, custom OAuth or audit logs (all Enterprise from $120/mo), or you need pure-AGPL binaries: official CE images bundle proprietary code, so pure AGPL means building from source without the enterprise flag.',
       confirmed: true,
     },
+    comparisons: [
+      {
+        otherId: 'appsmith',
+        heading: 'Windmill 对比 Appsmith：代码优先脚本后台 vs 拖拽式 Retool 替代品',
+        headingEn: 'Windmill vs Appsmith: code-first internal tools vs drag-and-drop Retool alternative',
+        pickThis: '研发团队习惯直接写 Python / TypeScript / SQL 并统一管理定时流与内部页面，且只需 PostgreSQL（每 Worker 限 2 GB 内存），同时希望在 10 人以内免费用到内置 OAuth SSO（注意官方 CE 镜像含专有代码，SAML/SCIM 需 $120+/月 EE）。',
+        pickThisEn: 'Pick Windmill when engineers write Python, TypeScript or SQL for both background flows and internal UIs on a Postgres-only stack (2 GB per worker) and fit CE caps (up to 10 built-in OAuth SSO users; SAML/SCIM and pure-AGPL binaries require EE or source builds).',
+        pickOther: '重点是让团队通过拖拽快速搭建面向运营/客服的内部 CRUD 面板替代 Retool，且需要宽松 Apache-2.0 核心、自建无限人数无席位墙（8 GB 内存 Docker 主机，无需为普通角色付费，仅 SAML/OIDC SSO 需企业版）。',
+        pickOtherEn: 'Pick Appsmith when you want a drag-and-drop self-hosted Retool alternative for CRUD admin screens under Apache-2.0 with unlimited self-hosted users on an 8 GB RAM Docker host (paid Business/Enterprise only for custom roles or SAML/OIDC SSO).',
+        confirmed: true,
+      },
+    ],
   },
   flagsmith: {
     fit: {
@@ -853,12 +865,17 @@ const ALL_EXTRAS: Record<string, OssExtras> = {
 const SEARCH_TITLE_ZH: Partial<Record<string, string>> = {
   activepieces: 'Activepieces 自建成本与团队版定价',
   bigbluebutton: 'BigBlueButton 课堂部署与带宽估算',
+  chatwoot: 'Chatwoot 价格与免费社区版边界',
+  directus: 'Directus 12 许可与免费资格试算',
   invoiceninja: 'Invoice Ninja 商用许可与去品牌费用',
   livetalking: 'LiveTalking 数字人部署与显存需求',
+  medusa: 'Medusa 无头电商价格与自建要求',
   openavatarchat: 'OpenAvatarChat 部署与模型商用限制',
   opensourcepos: 'OSPOS 开源收银系统的部署与商用条件',
   tastyigniter: 'TastyIgniter 餐厅点餐系统与扩展费用',
+  windmill: 'Windmill 社区版上限与企业版试算',
   woocommerce: 'WooCommerce 开店成本与付费扩展',
+  zammad: 'Zammad 免费社区版、许可与内存',
   supabase: '自建 Supabase 的主机配置和月费试算',
   'cal-com': 'Cal.com 价格与套餐，免费版限制和团队年费',
   'uptime-kuma': 'Uptime Kuma 自建监控与状态页成本',
@@ -867,9 +884,13 @@ const SEARCH_TITLE_ZH: Partial<Record<string, string>> = {
 const SEARCH_SUMMARY_ZH: Partial<Record<string, string>> = {
   kolibri: '断网时怎样给学生分发课程？了解 Kolibri 如何在本地网络提供离线学习，以及部署设备、内容授权和维护成本。',
   baserow: 'Baserow 自建版能存多少行？对比免费核心、Premium 和 Advanced，查清看板、日历、Excel 导出、SSO 与审计日志的收费门槛。',
-  directus: '用 Directus 给 SQL 数据库搭后台，先核对 Core 自建版的席位与表数量限制，再估算启用 SSO 或扩大团队的成本。',
+  chatwoot: '自建 Chatwoot 社区版（-ce）免费到哪一步？核对企业目录功能限制、服务器内存要求，以及自定义角色与 SAML 单点登录的收费门槛。',
+  directus: 'Directus 12 在 MSCL-1.0-GPL 下何时免费、何时触发付费升级？输入营收、人数、席位与表数量，即时核对免费资助资格与月费断崖。',
+  medusa: 'Medusa 核心采用 MIT 协议可免费自建（需 Postgres 与 Redis），核对后台店面成本、企业版 RBAC/SSO 门槛与官方托管月费。',
   nocodb: 'NocoDB 可将现有数据库变成协作表格。对比自建与托管方案的视图、席位限制和费用，了解 SAML 单点登录与行级权限分别在哪一档开放。',
   supabase: '用两档服务器配置估算自建 Supabase 的主机、备份和维护费用。按项目数和流量与 Pro 对比，算出每月能花多少时间维护。',
+  windmill: '官方 Windmill 社区版镜像含专有代码且设有席位与 OAuth 上限。按工程师与 Worker 数量试算自建免费边界与企业版月费。',
+  zammad: 'Zammad 社区版在 AGPL-3.0 下免费提供不限席位的 SAML 单点登录与工单规则，核对包含 Elasticsearch 的服务器内存门槛与官方托管价格。',
   'cal-com': 'Cal.com 一个人免费用到哪一步？调整接受预约的人数，对比轮流分配预约和单点登录的月费、年费，以及自建 cal.diy 的功能限制。',
 };
 
@@ -898,20 +919,20 @@ const SEARCH_SUMMARY_EN: Record<string, string> = {
   livetalking: 'Free under Apache-2.0, commercial use allowed. Videos you publish on video platforms must carry its watermark. Needs a GPU: RTX 3060 or better.',
   livekit: 'Apache-2.0 SFU & Egress. Allow 4 CPUs/4 GB per Egress instance. Cloud: 5k SFU min free then $50/mo. Agents: Build $0, Ship $50, Scale $500.',
   openavatarchat: 'The project is Apache-2.0. Two of its models need a license check before commercial use: SenseVoice and one FlashHead component. Needs a GPU or paid APIs.',
-  chatwoot: 'MIT core (-ce) is free on 2 cores/4 GB RAM. Roles & branding cost $19/agent/mo; SAML SSO & SLAs need $99 Enterprise. Cloud is free up to 2 agents.',
-  zammad: 'Zammad Community is $0 under AGPL-3.0 with unlimited roles, SLAs and SAML/OIDC SSO (needs 6 GB + 4 GB Elasticsearch RAM). Hosted starts at €7/agent/mo.',
+  chatwoot: 'Is Chatwoot Enterprise free to self-host? Check MIT (-ce) vs commercial limits, RAM sizing, and run the interactive agent & SSO bill calculator.',
+  zammad: 'Zammad Community includes uncapped SAML & OIDC SSO under AGPL-3.0, if your server fits Elasticsearch RAM rules. Check hardware sizing vs Hosted plans.',
   odoo: 'The Community edition is free under LGPL-3.0, but leaves out full accounting, barcode, shop floor, PLM and Quality. Enterprise is $31.10 per user a month.',
-  n8n: 'Free to self-host for internal use. Hosting for others or letting clients configure workflows requires a commercial license. Cloud starts at €20 a month, billed annually.',
+  n8n: 'Free to self-host for internal use; hosting for clients requires a commercial license. Cloud starts at €20/mo billed annually.',
   twenty: 'Twenty CRM is $0 to self-host under AGPL-3.0 (2 GB+ RAM, unlimited users). Self-hosted SSO & row permissions cost $19/user/mo; Cloud is $9 or $39/user/mo.',
   invoiceninja: 'Free to self-host under ELv2 for core invoicing; no reselling as SaaS. A $40/yr white-label key removes client branding and enables e-invoicing.',
   'cal-com': 'Cal.com pricing starts at $0 for one host. Calculate monthly and yearly costs for Teams or Organizations and see when round robin or SSO requires an upgrade.',
-  appsmith: 'Appsmith Community Edition is free under Apache-2.0 with unlimited self-hosted users (needs 8 GB RAM Docker host). Business is $15/user/mo; SAML SSO is $2,500/mo.',
+  appsmith: 'Appsmith CE is free under Apache-2.0 for unlimited users on an 8 GB Docker host. Business is $15/user/mo; SAML SSO needs Enterprise.',
   papermark: 'Papermark Cloud starts at €24/mo Pro and €59–€99/mo for Business/Data Rooms. Self-hosting AGPL core requires Postgres, S3/Blob, Resend and Tinybird.',
   activepieces: 'Activepieces core is free under MIT; production self-hosting needs Postgres, Redis and S3. Team is $200/mo for 25 users + SSO, capped at 50,000 credits/mo.',
-  windmill: 'Windmill CE is $0 on Postgres (50 users, 3 workspaces, 10-user OAuth SSO), but official Docker images bundle proprietary code. Self-hosted EE from $120/mo.',
+  windmill: 'Official Windmill CE Docker images bundle proprietary code and cap OAuth SSO and seats. Test your team size in the CE cap & EE bill calculator.',
   flagsmith: 'Flagsmith BSD-3 core is $0 unlimited self-hosted; on-prem SAML SSO & RBAC need Enterprise images. Cloud: $0 Free, $40/mo Start-Up & $250/mo Scale-Up.',
   'uptime-kuma': '100% free under MIT: unlimited monitors, custom status pages & 90+ alerts on a $5 VPS. Watch single-node limits, no NFS mounts & BYO voice/SMS paging.',
-  directus: 'Directus 12 uses MSCL-1.0-GPL: Core ($0) caps at 3 Studio seats & 25 tables; Team jumps to $499/mo annual ($0 Grant if <$5M rev & <50 staff).',
+  directus: 'Does your team qualify for free Directus 12 under MSCL-1.0-GPL, or hit the paid Team cliff? Check seat, table, Grant & SSO rules in the calculator.',
   nocodb: 'Free internal self-hosting under SUL 1.0 (unlimited rows & 6 views; 2 workflows/base). Self-hosted SSO/ACL is $24/seat & RLS/Audit $45/seat annual.',
   baserow: 'MIT core is $0 self-hosted with unlimited rows & API calls. Kanban/Excel export need $10/user Premium; RBAC, SSO & Audit Logs are $18/user annual.',
   supabase: 'How much does it cost to self-host Supabase? Price a 4 GB or 8 GB VPS, backups and maintenance, then compare with Pro by project count and egress.',
@@ -928,13 +949,13 @@ const SEARCH_TITLE_EN: Record<string, string> = {
   moodle: 'Moodle pricing: is it free? MoodleCloud plans and caveats',
   opensourcepos: 'Open Source Point of Sale: pricing, license and caveats',
   jupyterhub: 'What is JupyterHub? Free? Pricing, license and caveats',
-  medusa: 'Is the Medusa commerce platform free? Pricing and caveats',
-  chatwoot: 'Chatwoot Enterprise vs Free: self-hosted pricing & SSO',
+  medusa: 'Medusa Commerce Pricing, License & Cloud',
+  chatwoot: 'Chatwoot Pricing & Enterprise Free Limits',
   twenty: 'Twenty CRM pricing & SSO: AGPL-3.0 self-hosted vs Cloud',
-  windmill: 'Windmill CE license & pricing: AGPLv3, caps & caveats',
-  directus: 'Directus 12 license & pricing: MSCL-1.0-GPL & $499/mo Team',
+  windmill: 'Windmill CE Limits, License & EE Pricing',
+  directus: 'Directus 12 License, Free Limits & Pricing',
   livekit: 'Is LiveKit free? Apache-2.0, Egress pricing & Cloud tiers',
-  zammad: 'Zammad Community Edition: AGPL-3.0, $0 SAML SSO vs Hosted',
+  zammad: 'Zammad Free Edition, License & RAM Sizing',
   flagsmith: 'Flagsmith pricing: BSD-3, Enterprise SSO & $40/$250 Cloud',
   supabase: 'Self-Host Supabase or Use Pro? VPS Cost Calculator',
   'cal-com': 'Cal.com Pricing, Free Plan Limits and Team Costs',
@@ -962,10 +983,10 @@ const PRICE_ANSWER_EN: Record<string, string> = {
   appsmith: 'Self-hosting the Apache-2.0 Community edition (appsmith-ce) is free for unlimited users on an 8 GB+ RAM host. Appsmith Cloud Free covers up to 5 users; Business costs $15 per user a month (up to 99 users) and Enterprise starts at $2,500 a month for 100 users (required for SAML / OIDC SSO and SCIM). Prices checked November 15, 2026.',
   papermark: 'Self-hosting the AGPLv3 core has no license fee, though you pay for PostgreSQL, S3/Vercel Blob storage, Resend emails and Tinybird analytics pipelines. Official Papermark Cloud lists Free at €0/mo (1 user, 50 docs), Pro at €24/mo (1 user), Business at €59/mo (3 seats, +€20/extra seat) and Data Rooms Base Plus at €99/mo (3 seats, +€33/extra seat) billed annually. Prices checked November 15, 2026.',
   activepieces: 'Self-hosting the MIT Community edition costs $0 in software fees (production architecture requires PostgreSQL, Redis and S3 object storage). Official pricing lists Free at $0/mo (1,000 credits, up to 5 users), Plus at $20/mo (10,000 credits, up to 5 users) and Team at $200/mo on Cloud or on-prem ($166.67/mo billed annually; 25 users, unlimited projects, standard roles and SSO), capped at 50,000 credits/mo with $0.007/credit overage. Audit logs, custom RBAC, SCIM and Git Sync need Ultimate (custom quote); white-label Embed is about $36k/yr. Prices checked November 19, 2026.',
-  windmill: 'Windmill source is AGPLv3, but the official ghcr.io/windmill-labs/windmill CE images and GitHub binaries bundle proprietary non-public code (no resale, wrapping or modification); pure AGPL means building from source without the enterprise flag. CE is $0/month on a Postgres-only stack (2 GB RAM per worker) with caps: 3 workspaces, 50 users, 4 groups, 10 GiB storage, 100 email triggers/day, ≤30-day logs, built-in OAuth SSO for up to 10 users and no SAML, SCIM or custom OAuth. Self-Hosted Enterprise starts at $120/month (1 builder at $20 + 2 workers at $100); a 10-engineer team runs $300+/month. Prices checked November 19, 2026.',
+  windmill: 'Windmill source is AGPLv3, but the official ghcr.io/windmill-labs/windmill CE images and GitHub binaries bundle proprietary non-public code (no resale, wrapping or modification); pure AGPL means building from source without the enterprise flag. CE is $0/month on a Postgres-only stack (2 GB RAM per worker) with caps: 3 workspaces, 50 users, 4 groups, 10 GiB storage, 100 email triggers/day, ≤30-day logs, built-in OAuth SSO for up to 10 users and no SAML, SCIM or custom OAuth. Self-Hosted Enterprise starts at $120/month (1 builder at $20 + 2 workers at $100; non-builder operators $10/mo); a 10-engineer team runs $300+/month (<10 staff & <$250k rev may qualify for Self-Hosted Pro). Prices checked November 19, 2026.',
   flagsmith: 'Self-hosting BSD-3-Clause core is $0/mo (unlimited flags/calls); on-prem SAML SSO, LDAP, RBAC, Change Requests & Audit Logs use closed Enterprise images (Contact Sales). Flagsmith Cloud: Free $0 (50k calls, 1 user), Start-Up $40/mo yearly ($45 monthly; 1M calls, 3 users, Scheduled Flags) & Scale-Up $250/mo yearly ($300 monthly; 5M+ calls, 5–20 users +$50/mo each, Cloud SSO/RBAC/Audit). Checked Nov 29, 2026.',
   'uptime-kuma': '100% free forever under MIT: unlimited monitors, zero-branding status pages and 90+ alert channels on a ~$5–$12/mo Linux VPS (plus optional Twilio SMS/voice or a second VPS for cross-checks). No NFS mounts, native SAML SSO or subscriber mailers. Checked Nov 29, 2026.',
-  directus: 'Under MSCL-1.0-GPL, Self-Hosted Core is $0/mo (Cloud $89/mo yearly) with 3 Studio seats, 25 Collections, 5 Flows and zero SSO. Team jumps to $499/mo yearly ($5,988/yr; $599 monthly) with 10 SAML/OIDC seats & 50 Collections; 200+ tables or telemetry opt-out need Enterprise. Orgs <$5M rev & <50 staff get $0 Grant ($99 Cloud) with mandatory telemetry. Checked Nov 29, 2026.',
+  directus: 'Under MSCL-1.0-GPL, Self-Hosted Core is $0/mo (Cloud $89/mo yearly) with 3 Studio seats, 25 Collections, 5 Flows and zero SSO. Team jumps to $499/mo yearly ($5,988/yr; $599 monthly) with 10 SAML/OIDC seats (+$50/seat up to 20) & 50 Collections (+$100/25-pack up to 100); >20 seats, >100 tables (Enterprise tiers start at 200+) or telemetry opt-out need Enterprise. Orgs <$5M rev & <50 staff get $0 Grant ($99/mo flat Cloud hosting) with mandatory telemetry. Checked Nov 29, 2026.',
   nocodb: 'Self-Hosted Community is $0/mo for internal business use under SUL 1.0 (unlimited rows/seats, all 6 views, 2 workflows/base & 2 interfaces/workspace). Self-Hosted Business is $24/editor/mo yearly ($30 monthly; SAML/OIDC SSO & table/field ACLs, Postgres required) and Scale is $45/editor/mo yearly ($54 monthly, 3-seat min; RLS & Audit Logs). Cloud Plus/Business cap at 9 paid seats ($108/$216/mo yearly for unlimited users). Checked Dec 2, 2026.',
   baserow: 'Self-Hosted Open Source (MIT core) is $0/mo forever with unlimited rows, storage and API concurrency. Self-Hosted Premium costs $10/user/mo yearly ($12 monthly; Kanban/Calendar/Timeline views, row comments & Excel/JSON/XML export) and Advanced costs $18/user/mo yearly ($22 monthly; RBAC, field permissions, SAML/OIDC SSO, Audit Logs & free read/comment users). Cloud Free caps at 3,000 rows and 10 concurrent API calls. Checked Dec 2, 2026.',
   supabase: 'The self-hosted license costs $0. A 4 GB server at $24/month leaves just $1 for backups and upkeep before reaching the $25 Pro base price for one Micro project. These are different hardware configurations.',
@@ -981,6 +1002,19 @@ export function ossSearchSummaryEn(id: string): string | undefined {
 
 export function ossPriceAnswerEn(id: string): string | undefined {
   return PRICE_ANSWER_EN[id];
+}
+
+const PAGE_HEADINGS: Record<string, { en: string; zh: string }> = {
+  'cal-com': { en: 'Cal.com pricing', zh: 'Cal.com 价格与套餐' },
+  chatwoot: { en: 'Chatwoot pricing & Enterprise free limits', zh: 'Chatwoot 价格与社区版免费边界' },
+  windmill: { en: 'Windmill CE limits, license & pricing', zh: 'Windmill 社区版上限、许可与价格' },
+  directus: { en: 'Directus 12 license, free limits & pricing', zh: 'Directus 12 许可、免费资格与价格' },
+  zammad: { en: 'Zammad free edition, license & RAM sizing', zh: 'Zammad 免费社区版、许可与内存配置' },
+  medusa: { en: 'Medusa commerce pricing & self-hosting', zh: 'Medusa 无头电商价格与自建要求' },
+};
+
+export function ossPageHeading(id: string, name: string, lang: 'en' | 'zh'): string {
+  return PAGE_HEADINGS[id]?.[lang] ?? name;
 }
 
 export function ossSearchTitleEn(id: string, name: string): string {

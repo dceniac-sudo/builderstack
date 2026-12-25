@@ -31,27 +31,27 @@ export function CalPricing({ zh }: { zh: boolean }) {
         {zh ? '按需要的功能选一档。下表为每人每月的美元价格。只计算接受预约的人，访客免费。'
           : 'Choose the feature you need. Rates are in USD per host per month. Count people who take bookings. Guests are free.'}
       </p>
-      <div className="mt-4 overflow-hidden rounded-xl border border-[var(--card-border)]">
+      <div className="mt-4 overflow-hidden rounded-xl border border-[var(--card-border)] bg-white shadow-sm">
         <fieldset className="min-w-0">
           <legend className="sr-only">{zh ? '选套餐' : 'Choose a plan'}</legend>
-          <div className="grid grid-cols-[1fr_19%_19%] items-end gap-1 px-3 py-2.5 text-right text-xs font-medium leading-4 text-[var(--sub)] sm:px-5">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-end gap-x-3 gap-y-1 px-3 py-2.5 text-right text-xs font-medium leading-4 text-[var(--sub)] sm:grid-cols-[1fr_19%_19%] sm:gap-1 sm:px-5">
             <span className="text-left">{zh ? '套餐' : 'Plan'}</span>
-            <span>{zh ? '按月付' : 'Pay monthly'}</span>
-            <span>{zh ? '按年付' : 'Pay yearly'}</span>
+            <span className="whitespace-nowrap">{zh ? '按月付' : 'Monthly'}</span>
+            <span className="whitespace-nowrap">{zh ? '按年付' : 'Yearly'}</span>
           </div>
           {plans.map(({ name, en, zh: local }) => (
             <label key={name} className={cn(
-              'grid cursor-pointer grid-cols-[1fr_19%_19%] items-center gap-1 border-t border-[var(--line)] px-3 py-3 text-right text-sm tabular-nums sm:px-5',
-              plan === name ? 'bg-[var(--wash)] font-semibold' : 'hover:bg-zinc-50')}>
+              'grid cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1 border-t border-[var(--line)] px-3 py-3 text-right text-sm tabular-nums sm:grid-cols-[1fr_19%_19%] sm:gap-1 sm:px-5',
+              plan === name ? 'bg-[#fff9ee] font-semibold' : 'hover:bg-zinc-50')}>
               <span className="flex min-w-0 items-start gap-2 text-left sm:gap-3">
                 <input type="radio" name="cal-plan" value={name} aria-label={name} checked={plan === name}
-                  onChange={() => setPlan(name)} className="mt-1 h-3.5 w-3.5 shrink-0 accent-zinc-900" />
+                  onChange={() => setPlan(name)} className="mt-1 h-4 w-4 shrink-0 accent-[var(--ink)]" />
                 <span className="min-w-0 text-[13px] font-semibold sm:text-sm">{name}
                   <span className="mt-0.5 block text-xs font-normal leading-4 text-[var(--sub)]">{zh ? local : en}</span>
                 </span>
               </span>
-              <span>{money(calRates[name].monthly)}</span>
-              <span>{money(calRates[name].annual)}</span>
+              <span className="whitespace-nowrap">{money(calRates[name].monthly)}</span>
+              <span className="whitespace-nowrap">{money(calRates[name].annual)}</span>
             </label>
           ))}
         </fieldset>
@@ -90,7 +90,7 @@ export function CalPricing({ zh }: { zh: boolean }) {
           {zh ? '与 Calendly 比年费和迁移成本' : 'Compare annual costs with Calendly'} <ArrowRight size={14} aria-hidden="true" />
         </Link>
         <span className="text-[var(--sub)]">
-          <a href="https://cal.com/pricing" className={budgetLink}>{zh ? '官方价格' : 'Cal.com pricing'}</a>
+          <a href="https://cal.com/pricing" target="_blank" rel="noopener noreferrer" className={budgetLink}>{zh ? '官方价格' : 'Cal.com pricing'}</a>
           {zh ? ' · 2026-12-16 核对' : ' · Checked Dec 16, 2026'}
         </span>
       </div>
